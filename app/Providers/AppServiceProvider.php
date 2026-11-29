@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as BladeView;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +22,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('dashboard.layouts.*', function (BladeView $view): void {
+            $user = Auth::user();
+
+            $view->with([
+                'sidebarMenuView' => $user?->sidebarMenuView() ?? 'dashboard.layouts.menu.siswa',
+                'navUser' => $user,
+                'navUserName' => $user?->name ?? 'Nathan Grisella',
+                'navUserSubtitle' => $user?->profileSubtitle() ?? 'XII RPL 1 • SMK Antariksa 1 Sidoarjo',
+                'navUserInitials' => $user?->initials() ?? 'S',
+            ]);
+        });
     }
 }

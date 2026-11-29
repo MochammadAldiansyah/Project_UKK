@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Portal PKL SMK') }} - Temukan Tempat PKL Impianmu</title>
+    <title>{{ config('app.name', 'Portal PKL SMK') }} - @yield('page_title', 'Dashboard')</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,27 +23,28 @@
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
 </head>
 
-<body>
-    <div>
+<body class="bg-[#F8FAFC] font-['Plus_Jakarta_Sans'] text-slate-900 antialiased">
+    <div class="min-h-screen flex">
 
+        {{-- Sidebar --}}
+        @include('dashboard.layouts.sidebar')
 
-        <!-- Page Content -->
-        <main>
-            @yield('content')
-        </main>
+        {{-- Main Shell --}}
+        <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
+
+            {{-- Navbar --}}
+            @include('dashboard.layouts.navbar')
+
+            {{-- Page Content --}}
+            <main class="flex-1 p-4 sm:p-6 lg:p-8">
+                @yield('content')
+            </main>
+        </div>
     </div>
 
-
-    <!-- Lenis Smooth Scroll CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-
-
-    <!-- Main JavaScript -->
-    <script src="{{ asset('assets/js/main.js') }}"></script>
-
+    <script src="{{ asset('assets/js/dashboard.js') }}"></script>
     @stack('scripts')
 </body>
 

@@ -386,33 +386,25 @@
 
     /** Initialize show/hide password toggle buttons. */
     function initPasswordVisibilityToggles() {
-        /**
-         * @param {string} buttonId
-         * @param {string} inputId
-         * @param {string} eyeIconId
-         * @param {string} eyeSlashIconId
-         */
-        const registerToggle = (buttonId, inputId, eyeIconId, eyeSlashIconId) => {
-            const toggleButton = document.getElementById(buttonId);
+        window.togglePassword = (inputId, toggleButton) => {
             const targetInput = document.getElementById(inputId);
-            const eyeIcon = document.getElementById(eyeIconId);
-            const eyeSlashIcon = document.getElementById(eyeSlashIconId);
+            if (!targetInput || !toggleButton) return;
 
-            if (!toggleButton || !targetInput) return;
+            const showPassword = targetInput.type === 'password';
+            targetInput.type = showPassword ? 'text' : 'password';
 
-            toggleButton.addEventListener('click', () => {
-                const isCurrentlyPassword = targetInput.type === 'password';
-                targetInput.type = isCurrentlyPassword ? 'text' : 'password';
+            const eyeIcon = toggleButton.querySelector('.icon-eye');
+            const eyeOffIcon = toggleButton.querySelector('.icon-eye-off');
 
-                if (eyeIcon && eyeSlashIcon) {
-                    eyeIcon.classList.toggle('hidden', isCurrentlyPassword);
-                    eyeSlashIcon.classList.toggle('hidden', !isCurrentlyPassword);
-                }
-            });
+            if (eyeIcon) {
+                eyeIcon.classList.toggle('hidden', showPassword);
+            }
+            if (eyeOffIcon) {
+                eyeOffIcon.classList.toggle('hidden', !showPassword);
+            }
+
+            toggleButton.setAttribute('aria-pressed', String(showPassword));
         };
-
-        registerToggle('toggle-password-btn', 'password', 'eye-icon-password', 'eye-slash-icon-password');
-        registerToggle('toggle-confirm-btn', 'password_confirmation', 'eye-icon-confirm', 'eye-slash-icon-confirm');
     }
 
     // =========================================================================

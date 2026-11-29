@@ -27,26 +27,25 @@ class GoogleAuthController extends Controller
             if ($user) {
                 // Existing account: only link the google_id so the role stays intact
                 $user->update(['google_id' => $googleUser->getId()]);
+
+                if ($user->roles()->doesntExist()) {
+                    $user->assignRole('siswa');
+                }
             } else {
                 // Brand new email: register automatically with the 'siswa' role
                 $user = User::create([
                     'name' => $googleUser->getName(),
                     'email' => $googleUser->getEmail(),
                     'google_id' => $googleUser->getId(),
-                    'role' => 'siswa',
                 ]);
+
+                $user->assignRole('siswa');
             }
 
             Auth::login($user);
 
-            // Redirect to the dashboard for each role
-            return match ($user->role) {
-                'admin' => redirect('/admin/dashboard'),
-                'sekolah' => redirect('/sekolah/dashboard'),
-                'guru' => redirect('/guru/dashboard'),
-                'perusahaan' => redirect('/perusahaan/dashboard'),
-                default => redirect('/siswa/dashboard'),
-            };
+            // Redirect to the dashboard for the user's role
+            return redirect()->intended($user->dashboardRoute());
 
         } catch (\Exception $e) {
             return redirect('/login')->with('error', 'Login dengan Google dibatalkan atau gagal.');

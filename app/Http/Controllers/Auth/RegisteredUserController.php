@@ -54,6 +54,9 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Assign default role for self-registered users.
+        $user->assignRole('siswa');
+
         event(new Registered($user));
 
         return redirect()->route('login')->with('status', 'Registrasi berhasil! Silakan masuk dengan akun yang telah Anda daftarkan.');

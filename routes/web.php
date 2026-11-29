@@ -1,14 +1,41 @@
 <?php
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SiswaDashboardController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('landing.landing');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', function (Request $request) {
+    $user = $request->user();
+    if ($user->roles()->doesntExist()) {
+        $user->assignRole('siswa');
+    }
+
+    return redirect($user->dashboardRoute());
+})->middleware(['auth'])->name('dashboard');
+
+Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(function () {
+    Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard.siswa');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
+    Route::view('/', 'dashboard.admin.index')->name('admin.dashboard');
+});
+
+Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {
+    Route::view('/', 'dashboard.perusahaan.index')->name('perusahaan.dashboard');
+});
+
+Route::middleware(['auth', 'role:pembimbing'])->prefix('dashboard/pembimbing')->group(function () {
+    Route::view('/', 'dashboard.pembimbing.index')->name('pembimbing.dashboard');
+});
+
+Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(function () {
+    Route::view('/', 'dashboard.sekolah.index')->name('sekolah.dashboard');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
