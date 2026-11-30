@@ -10,4 +10,9 @@ class SiswaDashboardController extends Controller
     {
         return view('dashboard.siswa.index');
     }
+
+    public function absensi()
+    {
+        return view('dashboard.siswa.absensi');
+    }
 }

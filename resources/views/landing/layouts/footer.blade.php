@@ -29,14 +29,21 @@
                     <!-- Action buttons -->
                     <div
                         class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 w-full sm:w-auto md:w-[170px] lg:w-[184px]">
-                        <a href="{{ route('login') }}"
-                            class="w-full py-3 px-6 rounded-xl bg-[#2159D4] hover:bg-[#0051ff] active:bg-[#2159D4] text-white font-bold text-xl text-center shadow-md shadow-[#4F11F0]/30 hover:shadow-lg transition-all duration-200">
-                            Masuk
-                        </a>
-                        <a href="{{ route('register') }}"
-                            class="w-full py-3 px-6 rounded-xl bg-white hover:bg-slate-300 active:bg-slate-200 text-[#1E293B] font-bold text-xl text-center shadow-sm hover:shadow transition-all duration-200">
-                            Daftar
-                        </a>
+                        @auth
+                            <a href="{{ route('dashboard') }}"
+                                class="w-full py-3 px-6 rounded-xl bg-[#2159D4] hover:bg-[#0051ff] active:bg-[#2159D4] text-white font-bold text-xl text-center shadow-md shadow-[#4F11F0]/30 hover:shadow-lg transition-all duration-200">
+                                Dashboard
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="w-full py-3 px-6 rounded-xl bg-[#2159D4] hover:bg-[#0051ff] active:bg-[#2159D4] text-white font-bold text-xl text-center shadow-md shadow-[#4F11F0]/30 hover:shadow-lg transition-all duration-200">
+                                Masuk
+                            </a>
+                            <a href="{{ route('register') }}"
+                                class="w-full py-3 px-6 rounded-xl bg-white hover:bg-slate-300 active:bg-slate-200 text-[#1E293B] font-bold text-xl text-center shadow-sm hover:shadow transition-all duration-200">
+                                Daftar
+                            </a>
+                        @endauth
                     </div>
                 </div>
             </div>

@@ -7,6 +7,58 @@
     font-family: 'Urbanist', sans-serif;
 }
 
+.font-inter {
+    font-family: 'Inter', sans-serif;
+}
+
+/*
+   Dashboard Sidebar Menu Icons
+   Mask-based so the icon inherits the link's text color (white when active).
+   */
+.menu-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.menu-icon-dashboard {
+    -webkit-mask-image: url('../image/icon/dashboard.svg');
+    mask-image: url('../image/icon/dashboard.svg');
+}
+
+.menu-icon-absent {
+    -webkit-mask-image: url('../image/icon/absent.svg');
+    mask-image: url('../image/icon/absent.svg');
+}
+
+.menu-icon-journal {
+    -webkit-mask-image: url('../image/icon/journal.svg');
+    mask-image: url('../image/icon/journal.svg');
+}
+
+.menu-icon-mitra {
+    -webkit-mask-image: url('../image/icon/mitra_pkl.svg');
+    mask-image: url('../image/icon/mitra_pkl.svg');
+}
+
+.menu-icon-search {
+    -webkit-mask-image: url('../image/icon/magnifying_glass_dashboard.svg');
+    mask-image: url('../image/icon/magnifying_glass_dashboard.svg');
+}
+
+.menu-icon-company {
+    -webkit-mask-image: url('../image/icon/company_list.svg');
+    mask-image: url('../image/icon/company_list.svg');
+}
+
 .font-plex-serif {
     font-family: 'IBM Plex Serif', serif;
 }
