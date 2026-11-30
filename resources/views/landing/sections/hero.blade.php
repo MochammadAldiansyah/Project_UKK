@@ -12,9 +12,9 @@
 
     <!-- Main container -->
     <div
-        class="w-full max-w-[1512px] mx-auto px-4 sm:px-6 lg:px-8 xl:pl-[117px] xl:pr-[115px] flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-8 relative z-10">
+        class="w-full max-w-[1512px] mx-auto px-4 sm:px-6 lg:px-8 xl:pl-[117px] xl:pr-[80px] flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-8 relative z-10">
 
-        <!-- Hero text content -->  
+        <!-- Hero text content -->
         <div
             class="w-full lg:w-auto lg:max-w-[540px] xl:max-w-[620px] 2xl:max-w-[703px] lg:h-[351px] flex flex-col justify-between text-left z-10 py-2 lg:py-0 shrink-0 scroll-reveal">
             <div class="space-y-4 sm:space-y-6">

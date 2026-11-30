@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaDashboardController;
 use Illuminate\Http\Request;
@@ -7,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('landing.landing');
 });
+
+Route::get('/landing', [LandingController::class, 'index'])->name('landing');
 
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user();

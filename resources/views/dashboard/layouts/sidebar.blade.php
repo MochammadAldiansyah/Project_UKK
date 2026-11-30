@@ -12,7 +12,7 @@
 
     {{-- Brand Logo --}}
     <div class="h-20 px-6 flex items-center justify-between shrink-0">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+        <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
             <img src="{{ asset('assets/image/logo/logo.svg') }}" alt="Logo Portal PKL" class="h-8 w-auto select-none">
         </a>
 
