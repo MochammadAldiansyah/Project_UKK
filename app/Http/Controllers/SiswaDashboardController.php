@@ -15,4 +15,9 @@ class SiswaDashboardController extends Controller
     {
         return view('dashboard.siswa.absensi');
     }
+
+    public function jurnal()
+    {
+        return view('dashboard.siswa.jurnal');
+    }
 }

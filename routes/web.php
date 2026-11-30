@@ -24,6 +24,7 @@ Route::get('/dashboard', function (Request $request) {
 Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(function () {
     Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard.siswa');
     Route::get('/absensi', [SiswaDashboardController::class, 'absensi'])->name('dashboard.siswa.absensi');
+    Route::get('/jurnal', [SiswaDashboardController::class, 'jurnal'])->name('dashboard.siswa.jurnal');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
