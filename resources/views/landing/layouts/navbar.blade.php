@@ -7,7 +7,7 @@
             <a href="{{ route('landing') }}" class="flex items-center gap-2 group">
                 <img src="{{ asset('assets/image/logo/logo.svg') }}" alt="Logo Portal PKL" class="select-none">
             </a>
-            <div class="hidden md:flex items-center gap-8">
+            <div class="hidden lg:flex items-center gap-8">
                 <a href="{{ url('/') }}"
                     class="text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors">Beranda</a>
                 <a href="#lowongan"
@@ -19,7 +19,7 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="hidden md:flex items-center gap-4">
+            <div class="hidden lg:flex items-center gap-4">
                 @auth
                     <a href="{{ route('dashboard') }}" class="px-4 py-2.5 bg-[#2563EB] text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold">
                         Dashboard
@@ -38,7 +38,7 @@
             </div>
 
             <!-- Mobile menu button -->
-            <div class="flex md:hidden">
+            <div class="flex lg:hidden">
                 <button id="mobile-menu-btn" type="button"
                     class="relative w-10 h-10 flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 active:scale-95 transition-all duration-200 focus:outline-none"
                     aria-label="Toggle Menu" aria-expanded="false">
@@ -59,7 +59,7 @@
     </div>
 
     <!-- Mobile navigation dropdown -->
-    <div id="mobile-menu-wrapper" class="md:hidden">
+    <div id="mobile-menu-wrapper" class="lg:hidden">
         <div id="mobile-menu" class="px-5 pt-3 pb-6 space-y-1.5">
             <a href="{{ url('/') }}"
                 class="menu-item block px-4 py-2.5 rounded-xl text-base font-semibold text-blue-600 bg-blue-50/80 transition-colors">

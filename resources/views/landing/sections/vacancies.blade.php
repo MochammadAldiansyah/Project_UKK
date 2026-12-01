@@ -1,5 +1,5 @@
 <!-- Vacancies section -->
-<section id="vacancies" class="relative w-full bg-white py-16 sm:py-20 lg:py-24">
+<section id="vacancies" class="relative w-full overflow-x-clip bg-white py-16 sm:py-20 lg:py-24">
     <!-- Navigation anchor -->
     <div id="lowongan" class="absolute -top-24"></div>
 

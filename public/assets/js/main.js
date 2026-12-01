@@ -57,7 +57,7 @@ function initMobileMenu() {
 
     // Close on viewport resize to desktop
     window.addEventListener('resize', function () {
-        if (window.innerWidth >= 768 && menuWrapper.classList.contains('is-open')) {
+        if (window.innerWidth >= 1024 && menuWrapper.classList.contains('is-open')) {
             toggleMenu(false);
         }
     });
