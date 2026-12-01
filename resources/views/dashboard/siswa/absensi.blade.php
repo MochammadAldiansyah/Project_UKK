@@ -5,8 +5,25 @@
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
+        {{-- Welcome section --}}
+        <section
+            class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
+            <div class="relative z-10 flex flex-col gap-2">
+                <h1 class="text-2xl font-semibold leading-tight tracking-[-0.9px] text-[#3d444e] sm:text-4xl">Absensi
+                    Harian Siswa PKL</h1>
+                <div class="flex items-center gap-2 text-sm text-[#434655]">
+                    <span>Siswa PKL</span>
+                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
+                    <span>Absensi</span>
+                </div>
+            </div>
+            <div
+                class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
+            </div>
+        </section>
+
         {{-- Ringkasan Absensi --}}
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
 
             {{-- Total Absensi --}}
             <div class="relative h-[143px] overflow-clip rounded-xl bg-[#e9effd] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
@@ -15,7 +32,7 @@
                         width="26" height="26">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Absensi</p>
-                <p class="absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">60 Kali</p>
+                <p class="font-sans absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">60 Kali</p>
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
 
@@ -26,7 +43,7 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Kehadiran</p>
-                <p class="absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">48 Kali</p>
+                <p class="font-sans absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">48 Kali</p>
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
 
@@ -37,7 +54,7 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Izin &amp; Sakit</p>
-                <p class="absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">12 Kali</p>
+                <p class="font-sans absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">12 Kali</p>
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
 
@@ -48,98 +65,258 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Alpha</p>
-                <p class="absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">0 Kali</p>
+                <p class="font-sans absolute left-6 top-[86px] text-[26px] leading-none text-[#233b56]">0 Kali</p>
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
         </section>
 
         {{-- Aksi Absensi --}}
-        <div class="flex items-center justify-end gap-2 sm:gap-4">
+        <div class="flex items-center justify-end gap-3 sm:gap-4">
             <button type="button"
-                class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#00df52] px-3 py-2.5 text-xs font-medium text-white transition-all duration-200 hover:brightness-95 sm:px-4 sm:py-3 sm:text-sm">
+                class="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg bg-[#00df52] px-4 text-xs font-medium text-white transition-all duration-200 hover:brightness-95 sm:text-sm">
                 Absen
             </button>
             <button type="button"
-                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#fff7e6] px-3 py-2.5 text-xs font-medium text-[#e69d00] transition-all duration-200 hover:bg-[#ffecc7] sm:px-4 sm:py-3 sm:text-sm">
+                class="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#fff7e6] px-4 text-xs font-medium text-[#e69d00] transition-all duration-200 hover:bg-[#ffecc7] sm:text-sm">
                 <img src="{{ asset('assets/image/icon/export.svg') }}" alt="" class="size-6" width="24"
                     height="24">
                 Ekspor Absensi
             </button>
             <button type="button"
-                class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#2563eb] px-3 py-2.5 text-xs font-medium text-white transition-all duration-200 hover:bg-[#1e4fbc] sm:px-4 sm:py-3 sm:text-sm">
+                class="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg bg-[#2563eb] px-4 text-xs font-medium text-white transition-all duration-200 hover:bg-[#1e4fbc] sm:text-sm">
                 Buat Izin
             </button>
         </div>
 
-        {{-- Riwayat Absensi --}}
-        <section class="overflow-hidden rounded-[10px] border border-[#edf0f5] bg-white shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)]">
+        {{-- Daftar Kehadiran --}}
+        <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
+            <h2 class="mb-5 text-xl font-medium text-[#233b56] sm:text-2xl">Daftar Kehadiran</h2>
+
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[900px] border-collapse text-left text-sm">
                     <thead>
-                        <tr class="border-b border-[#e7edf5] text-[#667182]">
-                            <th class="px-6 py-6 font-medium">Nama</th>
-                            <th class="px-4 py-6 font-medium">Tanggal</th>
-                            <th class="px-4 py-6 font-medium">Status</th>
-                            <th class="px-4 py-6 font-medium">Masuk</th>
-                            <th class="px-4 py-6 font-medium">Pulang</th>
-                            <th class="px-4 py-6 font-medium">Keterangan</th>
+                        <tr class="text-[#667182]">
+                            <th
+                                class="w-[60px] rounded-l-lg border-y border-l border-[#dadfe6] px-4 py-2 font-medium">
+                                NO</th>
+                            <th class="w-[220px] border-y border-[#dadfe6] px-4 py-2 font-medium">Nama</th>
+                            <th class="w-[240px] border-y border-[#dadfe6] px-4 py-2 font-medium">Tanggal</th>
+                            <th class="w-[150px] border-y border-[#dadfe6] px-4 py-2 font-medium">Status</th>
+                            <th class="w-[150px] border-y border-[#dadfe6] px-4 py-2 font-medium">Masuk</th>
+                            <th class="w-[170px] border-y border-[#dadfe6] px-4 py-2 font-medium">Pulang</th>
+                            <th
+                                class="rounded-r-lg border-y border-r border-[#dadfe6] px-4 py-2 font-medium">
+                                Keterangan</th>
                         </tr>
                     </thead>
                     <tbody class="text-[#667182]">
                         <tr class="border-b border-[#e7edf5]">
-                            <td class="whitespace-nowrap px-6 py-6">NOVITA HERAWATI LIONO</td>
-                            <td class="whitespace-nowrap px-4 py-6">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-4 py-2 text-[#004e1d]">Hadir</span>
+                            <td class="px-4 py-4">1</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
                             </td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-2 text-[#004e1d]">07:51</span>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
                             </td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-2 text-[#004e1d]">15:03</span>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
                             </td>
-                            <td class="px-4 py-6"></td>
+                            <td class="px-4 py-4"></td>
                         </tr>
                         <tr class="border-b border-[#e7edf5]">
-                            <td class="whitespace-nowrap px-6 py-6">NOVITA HERAWATI LIONO</td>
-                            <td class="whitespace-nowrap px-4 py-6">Selasa, 24 November 2026</td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-4 py-2 text-[#004e1d]">Hadir</span>
+                            <td class="px-4 py-4">2</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
                             </td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-2 text-[#004e1d]">06:38</span>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
                             </td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-2 text-[#004e1d]">15:14</span>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
                             </td>
-                            <td class="px-4 py-6"></td>
+                            <td class="px-4 py-4"></td>
                         </tr>
                         <tr class="border-b border-[#e7edf5]">
-                            <td class="whitespace-nowrap px-6 py-6">NOVITA HERAWATI LIONO</td>
-                            <td class="whitespace-nowrap px-4 py-6">Senin, 23 November 2026</td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-4 py-2 text-[#004e1d]">Hadir</span>
+                            <td class="px-4 py-4">3</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
                             </td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-2 text-[#004e1d]">07:17</span>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
                             </td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-2 text-[#004e1d]">15:22</span>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
                             </td>
-                            <td class="px-4 py-6"></td>
+                            <td class="px-4 py-4"></td>
                         </tr>
                         <tr class="border-b border-[#e7edf5]">
-                            <td class="whitespace-nowrap px-6 py-6">NOVITA HERAWATI LIONO</td>
-                            <td class="whitespace-nowrap px-4 py-6">Jumat, 20 November 2026</td>
-                            <td class="px-4 py-6">
-                                <span class="inline-flex w-[84px] justify-center rounded bg-[#fff0d3] px-4 py-2 text-[#a66300]">Izin</span>
+                            <td class="px-4 py-4">4</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
                             </td>
-                            <td class="px-4 py-6"></td>
-                            <td class="px-4 py-6"></td>
-                            <td class="px-4 py-6"></td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                        <tr class="border-b border-[#e7edf5]">
+                            <td class="px-4 py-4">5</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                        <tr class="border-b border-[#e7edf5]">
+                            <td class="px-4 py-4">6</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                        <tr class="border-b border-[#e7edf5]">
+                            <td class="px-4 py-4">7</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                        <tr class="border-b border-[#e7edf5]">
+                            <td class="px-4 py-4">8</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                        <tr class="border-b border-[#e7edf5]">
+                            <td class="px-4 py-4">9</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                        <tr class="border-b border-[#e7edf5]">
+                            <td class="px-4 py-4">10</td>
+                            <td class="whitespace-nowrap px-4 py-4">NOVITA HERAWATI LIONO</td>
+                            <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span
+                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
+                            </td>
+                            <td class="px-4 py-4"></td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Pagination --}}
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <p class="text-sm text-[#6d798a]">1-10 dari 56 data</p>
+                <div class="flex items-center gap-2">
+                    <button type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-[#8897ad] px-2 py-2 text-sm text-[#3d444e] transition-all duration-200 hover:bg-slate-50">
+                        1
+                        <img src="{{ asset('assets/image/icon/chevron-down-muted.svg') }}" alt="" class="size-4"
+                            width="16" height="16">
+                    </button>
+                    <button type="button"
+                        class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50"
+                        aria-label="Halaman sebelumnya">
+                        <img src="{{ asset('assets/image/icon/chevron-down.svg') }}" alt=""
+                            class="size-4 rotate-90" width="16" height="16">
+                    </button>
+                    <button type="button"
+                        class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50"
+                        aria-label="Halaman berikutnya">
+                        <img src="{{ asset('assets/image/icon/chevron-down.svg') }}" alt=""
+                            class="size-4 -rotate-90" width="16" height="16">
+                    </button>
+                </div>
             </div>
         </section>
     </div>

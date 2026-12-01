@@ -31,7 +31,7 @@
                         class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 w-full sm:w-auto md:w-[170px] lg:w-[184px]">
                         @auth
                             <a href="{{ route('dashboard') }}"
-                                class="w-full py-3 px-6 rounded-xl bg-[#2159D4] hover:bg-[#0051ff] active:bg-[#2159D4] text-white font-bold text-xl text-center shadow-md shadow-[#4F11F0]/30 hover:shadow-lg transition-all duration-200">
+                                class="w-full py-3 px-6 rounded-lg bg-[#2159D4] hover:bg-[#0051ff] active:bg-[#2159D4] text-white font-bold text-xl text-center shadow-md shadow-[#4F11F0]/30 hover:shadow-lg transition-all duration-200">
                                 Dashboard
                             </a>
                         @else

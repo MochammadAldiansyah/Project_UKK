@@ -21,8 +21,8 @@
             <!-- Action Buttons -->
             <div class="hidden md:flex items-center gap-4">
                 @auth
-                    <a href="{{ router('dashboard') }}" class="px-4 ">
-                        dashboard
+                    <a href="{{ route('dashboard') }}" class="px-4 py-2.5 bg-[#2563EB] text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                        Dashboard
                     </a>
                 @else
                     <a href="{{ route('register') }}"
