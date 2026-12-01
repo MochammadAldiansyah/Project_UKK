@@ -1,0 +1,300 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Enums\AttendanceStatus;
+use App\Models\Absensi;
+use App\Models\Perusahaan;
+use App\Models\SiswaProfile;
+use App\Models\User;
+use Carbon\Carbon;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Class AttendanceTest
+ *
+ * Menguji seluruh alur absensi siswa PKL secara real-time, aturan jam masuk (05:00 - 07:00)
+ * dan jam pulang (15:00) perusahaan, integrasi ke halaman perusahaan, filter & pencarian,
+ * serta akurasi seluruh card ringkasan statistik.
+ */
+class AttendanceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Perusahaan $company;
+
+    private User $companyUser;
+
+    private User $student;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        $this->seed(RoleSeeder::class);
+
+        $this->companyUser = User::factory()->create(['name' => 'HRD Test']);
+        $this->companyUser->assignRole('perusahaan');
+
+        $this->company = Perusahaan::query()->create([
+            'user_id' => $this->companyUser->id,
+            'nama' => 'PT. HUMMA TEKNOLOGI INDONESIA',
+            'alamat' => 'Perum Gpa Blok A',
+            'jam_masuk_mulai' => '05:00:00',
+            'jam_masuk_selesai' => '07:00:00',
+            'jam_pulang' => '15:00:00',
+            'is_default' => true,
+        ]);
+
+        $this->student = User::factory()->create(['name' => 'NOVITA HERAWATI LIONO']);
+        $this->student->assignRole('siswa');
+
+        SiswaProfile::query()->create([
+            'user_id' => $this->student->id,
+            'perusahaan_id' => $this->company->id,
+            'nisn' => '0064821940',
+            'kelas' => 'XII RPL 1',
+            'sekolah' => 'SMK Antariksa 1 Sidoarjo',
+            'divisi' => 'Rekayasa Perangkat Lunak',
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_student_cannot_check_in_before_company_start_time(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 4, 59, 0, 'Asia/Jakarta'));
+
+        $response = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'));
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['absensi']);
+
+        $this->assertDatabaseCount('absensis', 0);
+    }
+
+    public function test_student_can_check_in_on_time_between_05_00_and_07_00(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 6, 45, 0, 'Asia/Jakarta'));
+
+        $response = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'));
+
+        $response->assertOk()
+            ->assertJsonPath('action_type', 'checkin')
+            ->assertJsonPath('buttonState.action', 'waiting_checkout')
+            ->assertJsonPath('buttonState.disabled', true)
+            ->assertJsonPath('summary.total_absensi', 1)
+            ->assertJsonPath('summary.total_kehadiran', 1)
+            ->assertJsonPath('rows.0.jam_masuk', '06:45')
+            ->assertJsonPath('rows.0.is_terlambat', false)
+            ->assertJsonPath('rows.0.jam_masuk_badge_class', 'bg-[#e6fcee] text-[#004e1d]');
+
+        $this->assertDatabaseHas('absensis', [
+            'user_id' => $this->student->id,
+            'perusahaan_id' => $this->company->id,
+            'status' => AttendanceStatus::Hadir->value,
+            'is_terlambat' => false,
+        ]);
+    }
+
+    public function test_student_check_in_at_07_01_is_marked_late_with_red_badge(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 7, 1, 0, 'Asia/Jakarta'));
+
+        $response = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'));
+
+        $response->assertOk()
+            ->assertJsonPath('action_type', 'checkin')
+            ->assertJsonPath('rows.0.jam_masuk', '07:01')
+            ->assertJsonPath('rows.0.is_terlambat', true)
+            ->assertJsonPath('rows.0.jam_masuk_badge_class', 'bg-[#fde6e6] text-[#6b0101]');
+
+        $this->assertDatabaseHas('absensis', [
+            'user_id' => $this->student->id,
+            'is_terlambat' => true,
+        ]);
+    }
+
+    public function test_student_cannot_check_out_before_15_00_and_can_check_out_at_15_00(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 6, 30, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertOk();
+
+        // Sebelum jam 15:00 harus ditolak
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 14, 59, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['absensi']);
+
+        // Tepat / lewat jam 15:00 tombol terbuka kembali dan berhasil absen pulang
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 15, 3, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'checkout')
+            ->assertJsonPath('buttonState.disabled', false);
+
+        $checkoutResponse = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'));
+
+        $checkoutResponse->assertOk()
+            ->assertJsonPath('action_type', 'checkout')
+            ->assertJsonPath('rows.0.jam_masuk', '06:30')
+            ->assertJsonPath('rows.0.jam_pulang', '15:03')
+            ->assertJsonPath('buttonState.action', 'done')
+            ->assertJsonPath('buttonState.disabled', true);
+    }
+
+    public function test_student_dashboard_and_database_seeder_work_idempotently(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 6, 45, 0, 'Asia/Jakarta'));
+
+        $this->seed();
+        $this->seed();
+
+        $seededStudent = User::query()->where('email', 'test@example.com')->firstOrFail();
+
+        $this->actingAs($seededStudent)
+            ->get(route('dashboard.siswa'))
+            ->assertOk()
+            ->assertSee('PT. HUMMA TEKNOLOGI INDONESIA');
+    }
+
+    public function test_student_attendance_integrates_in_realtime_with_company_table_and_cards(): void
+    {
+        $secondStudent = User::factory()->create(['name' => 'BIMA LALA LELE']);
+        $secondStudent->assignRole('siswa');
+        SiswaProfile::query()->create([
+            'user_id' => $secondStudent->id,
+            'perusahaan_id' => $this->company->id,
+            'divisi' => 'Multimedia',
+        ]);
+
+        $thirdStudent = User::factory()->create(['name' => 'JEKLI']);
+        $thirdStudent->assignRole('siswa');
+        SiswaProfile::query()->create([
+            'user_id' => $thirdStudent->id,
+            'perusahaan_id' => $this->company->id,
+            'divisi' => 'Rekayasa Perangkat Lunak',
+        ]);
+
+        // Siswa 1 absen tepat waktu
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 6, 55, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)->postJson(route('dashboard.siswa.absensi.store'))->assertOk();
+
+        // Siswa 2 mengajukan izin
+        $this->actingAs($secondStudent)->postJson(route('dashboard.siswa.absensi.izin'), [
+            'status' => 'izin',
+            'keterangan' => 'Acara keluarga',
+        ])->assertOk();
+
+        // Siswa 3 belum absen
+        $companyResponse = $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-01']));
+
+        $companyResponse->assertOk()
+            ->assertJsonPath('stats.total_siswa', 3)
+            ->assertJsonPath('stats.total_kehadiran', 1)
+            ->assertJsonPath('stats.belum_absen', 1)
+            ->assertJsonPath('stats.total_izin_sakit', 1)
+            ->assertJsonPath('stats.total_alpha', 0);
+
+        // Uji pencarian nama siswa di halaman perusahaan
+        $searchResponse = $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', [
+                'tanggal' => '2026-12-01',
+                'search' => 'NOVITA',
+            ]));
+
+        $searchResponse->assertOk()
+            ->assertJsonCount(1, 'rows')
+            ->assertJsonPath('rows.0.name', 'NOVITA HERAWATI LIONO')
+            ->assertJsonPath('rows.0.jam_masuk', '06:55');
+
+        // Uji filter divisi Multimedia
+        $divisiResponse = $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', [
+                'tanggal' => '2026-12-01',
+                'divisi' => 'Multimedia',
+            ]));
+
+        $divisiResponse->assertOk()
+            ->assertJsonCount(1, 'rows')
+            ->assertJsonPath('rows.0.name', 'BIMA LALA LELE')
+            ->assertJsonPath('rows.0.status_label', 'Izin');
+
+        // Uji filter status Belum Absen
+        $belumAbsenResponse = $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', [
+                'tanggal' => '2026-12-01',
+                'status' => 'belum_absen',
+            ]));
+
+        $belumAbsenResponse->assertOk()
+            ->assertJsonCount(1, 'rows')
+            ->assertJsonPath('rows.0.name', 'JEKLI')
+            ->assertJsonPath('rows.0.status_label', 'Belum Absen');
+    }
+
+    public function test_company_and_student_pages_render_and_export_csv(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 7, 10, 0, 'Asia/Jakarta'));
+
+        Absensi::query()->create([
+            'user_id' => $this->student->id,
+            'perusahaan_id' => $this->company->id,
+            'tanggal' => '2026-12-01',
+            'status' => AttendanceStatus::Hadir,
+            'jam_masuk' => '07:10:00',
+            'is_terlambat' => true,
+            'keterangan' => 'Terlambat 10 menit',
+        ]);
+
+        $this->actingAs($this->student)
+            ->get(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertSee('NOVITA HERAWATI LIONO')
+            ->assertSee('07:10');
+
+        $this->actingAs($this->companyUser)
+            ->get(route('perusahaan.absensi'))
+            ->assertOk()
+            ->assertSee('NOVITA HERAWATI LIONO')
+            ->assertSee('07:10');
+
+        $this->actingAs($this->student)
+            ->get(route('dashboard.siswa.absensi.export'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+        $this->actingAs($this->companyUser)
+            ->get(route('perusahaan.absensi.export', ['tanggal' => '2026-12-01']))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+    }
+
+    public function test_roles_are_enforced_for_attendance_routes(): void
+    {
+        $this->actingAs($this->student)
+            ->get(route('perusahaan.absensi'))
+            ->assertForbidden();
+
+        $this->actingAs($this->companyUser)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertForbidden();
+    }
+}

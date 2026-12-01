@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PerusahaanAbsensiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaDashboardController;
 use Illuminate\Http\Request;
@@ -24,6 +25,9 @@ Route::get('/dashboard', function (Request $request) {
 Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(function () {
     Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard.siswa');
     Route::get('/absensi', [SiswaDashboardController::class, 'absensi'])->name('dashboard.siswa.absensi');
+    Route::post('/absensi', [SiswaDashboardController::class, 'storeAbsensi'])->name('dashboard.siswa.absensi.store');
+    Route::post('/absensi/izin', [SiswaDashboardController::class, 'storeIzin'])->name('dashboard.siswa.absensi.izin');
+    Route::get('/absensi/export', [SiswaDashboardController::class, 'exportAbsensi'])->name('dashboard.siswa.absensi.export');
     Route::get('/jurnal', [SiswaDashboardController::class, 'jurnal'])->name('dashboard.siswa.jurnal');
 });
 
@@ -34,7 +38,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(func
 Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {
     Route::view('/', 'dashboard.perusahaan.index')->name('perusahaan.dashboard');
     Route::view('/kelola-siswa', 'dashboard.perusahaan.index')->name('perusahaan.kelola-siswa');
-    Route::view('/absensi', 'dashboard.perusahaan.absensi')->name('perusahaan.absensi');
+    Route::get('/absensi', [PerusahaanAbsensiController::class, 'index'])->name('perusahaan.absensi');
+    Route::get('/absensi/export', [PerusahaanAbsensiController::class, 'export'])->name('perusahaan.absensi.export');
     Route::view('/jurnal', 'dashboard.perusahaan.index')->name('perusahaan.jurnal');
     Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
     Route::view('/lowongan', 'dashboard.perusahaan.index')->name('perusahaan.lowongan');

@@ -45,6 +45,7 @@
     </div>
 
     <script src="{{ asset('assets/js/dashboard.js') }}"></script>
+    <script src="{{ asset('assets/js/attendance.js') }}"></script>
     @stack('scripts')
 </body>
 

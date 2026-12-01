@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Class SiswaProfile
+ *
+ * Menyimpan detail profil akademik siswa PKL (NISN, kelas, sekolah, divisi)
+ * serta penempatan perusahaan PKL siswa tersebut.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $perusahaan_id
+ * @property string|null $nisn
+ * @property string|null $kelas
+ * @property string|null $sekolah
+ * @property string $divisi
+ */
+class SiswaProfile extends Model
+{
+    use HasFactory;
+
+    /**
+     * Nama tabel di database.
+     *
+     * @var string
+     */
+    protected $table = 'siswa_profiles';
+
+    /**
+     * Atribut yang dapat diisi secara massal.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'perusahaan_id',
+        'nisn',
+        'kelas',
+        'sekolah',
+        'divisi',
+    ];
+
+    /**
+     * Akun user siswa pemilik profil ini.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Perusahaan tempat siswa melaksanakan PKL.
+     *
+     * @return BelongsTo<Perusahaan, $this>
+     */
+    public function perusahaan(): BelongsTo
+    {
+        return $this->belongsTo(Perusahaan::class, 'perusahaan_id');
+    }
+}

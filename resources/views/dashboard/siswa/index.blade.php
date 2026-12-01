@@ -3,6 +3,13 @@
 @section('page_title', 'Dashboard')
 
 @section('content')
+    @php
+        $profile = $student->siswaProfile;
+        $jamMasukToday = $todayAttendance?->formattedJamMasuk();
+        $jamPulangToday = $todayAttendance?->formattedJamPulang();
+        $completedSteps = ($jamMasukToday ? 1 : 0) + ($jamPulangToday ? 1 : 0);
+    @endphp
+
     <div class="flex flex-col gap-6 font-inter">
 
         {{-- Hero Welcome Card --}}
@@ -14,11 +21,11 @@
                 </h1>
 
                 <div class="flex flex-wrap items-center gap-2 text-sm text-[#434655]">
-                    <span class="font-semibold">Kelas XII RPL 1</span>
+                    <span class="font-semibold">{{ $profile?->kelas ?? 'Kelas XII RPL 1' }}</span>
                     <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>NISN: 0064821940</span>
+                    <span>NISN: {{ $profile?->nisn ?? '0064821940' }}</span>
                     <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>SMK Antartika 1 Sidoarjo</span>
+                    <span>{{ $profile?->sekolah ?? 'SMK Antartika 1 Sidoarjo' }}</span>
                 </div>
 
                 <div class="pt-2">
@@ -42,17 +49,17 @@
                 <div class="flex flex-col gap-3 pb-3">
                     <div class="flex items-center gap-3">
                         <img src="{{ asset('assets/image/logo/partner_hummatech_circle.webp') }}"
-                            alt="Logo PT. Humma Teknologi Indonesia" class="size-[70px] shrink-0 object-cover" width="70"
+                            alt="Logo {{ $company->nama }}" class="size-[70px] shrink-0 object-cover" width="70"
                             height="70">
 
                         <div class="min-w-0">
                             <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">Mitra PKL Saya</p>
                             <h2 class="text-lg font-semibold leading-snug text-[#171d1c] sm:text-xl">
-                                PT. HUMMA TEKNOLOGI INDONESIA
+                                {{ $company->nama }}
                             </h2>
                             <div class="mt-1 flex flex-wrap gap-2">
                                 <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">Divisi
-                                    Digital Marketing</span>
+                                    {{ $profile?->divisi ?? 'Digital Marketing' }}</span>
                                 <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">WFO</span>
                             </div>
                         </div>
@@ -67,23 +74,23 @@
                             <span class="w-[114px]">Hari Kerja</span>
                             <span>: Senin - Jumat</span>
                         </dt>
-                        <dd class="text-[11px] text-[#434655]">06:27 WIB</dd>
+                        <dd class="text-[11px] text-[#434655]">{{ $jamMasukToday ? "{$jamMasukToday} WIB" : '-' }}</dd>
                     </div>
                     <div class="flex items-center justify-between gap-3 py-1">
                         <dt class="flex items-center gap-2 text-sm text-[#171d1c]">
                             <img src="{{ asset('assets/image/icon/clock.svg') }}" alt="" class="size-6 shrink-0"
                                 width="24" height="24">
                             <span class="w-[114px]">Sesi / Jam Kerja</span>
-                            <span>: Sesi 1 / Jam 07:00 - 15:00 WIB</span>
+                            <span>: Sesi 1 / Jam {{ $company->jamMasukSelesaiFormatted() }} - {{ $company->jamPulangFormatted() }} WIB</span>
                         </dt>
-                        <dd class="text-[11px] text-[#434655]">15:12 WIB</dd>
+                        <dd class="text-[11px] text-[#434655]">{{ $jamPulangToday ? "{$jamPulangToday} WIB" : '-' }}</dd>
                     </div>
                     <div class="flex items-center justify-between gap-3 py-1">
                         <dt class="flex items-center gap-2 text-sm text-[#171d1c]">
                             <img src="{{ asset('assets/image/icon/location.svg') }}" alt="" class="size-6 shrink-0"
                                 width="24" height="24">
                             <span class="w-[115px]">Lokasi</span>
-                            <span>: Perum Gpa Blok A</span>
+                            <span>: {{ $company->alamat ?? 'Perum Gpa Blok A' }}</span>
                         </dt>
                         <dd class="text-[11px] text-[#434655]">Diunggah</dd>
                     </div>
@@ -100,12 +107,11 @@
                                     width="20" height="20">
                             </span>
                             <div>
-                                <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">Rabu, 25 November
-                                    2026</p>
+                                <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">{{ $todayLabel }}</p>
                                 <h2 class="text-lg font-semibold text-[#171d1c]">Aktivitas Hari ini</h2>
                             </div>
                         </div>
-                        <p class="text-2xl font-bold text-[#004ac6]">3/3</p>
+                        <p class="text-2xl font-bold text-[#004ac6]">{{ $completedSteps }}/3</p>
                     </div>
 
                     <ul class="flex flex-col gap-2">
@@ -115,7 +121,9 @@
                                     class="size-[15px] shrink-0" width="15" height="15">
                                 Absen Masuk
                             </span>
-                            <span class="text-[11px] text-[#434655]">06:27 WIB</span>
+                            <span class="text-[11px] text-[#434655]">
+                                {{ $jamMasukToday ? "{$jamMasukToday} WIB" : ($todayAttendance ? $todayAttendance->status->label() : 'Belum absen') }}
+                            </span>
                         </li>
                         <li class="flex items-center justify-between gap-2 py-1">
                             <span class="flex items-center gap-2 text-sm text-[#171d1c]">
@@ -123,7 +131,7 @@
                                     class="size-[15px] shrink-0" width="15" height="15">
                                 Absen Pulang
                             </span>
-                            <span class="text-[11px] text-[#434655]">15:12 WIB</span>
+                            <span class="text-[11px] text-[#434655]">{{ $jamPulangToday ? "{$jamPulangToday} WIB" : 'Belum absen' }}</span>
                         </li>
                         <li class="flex items-center justify-between gap-2 py-1">
                             <span class="flex items-center gap-2 text-sm text-[#171d1c]">
@@ -137,13 +145,13 @@
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                    <a href="#"
+                    <a href="{{ route('dashboard.siswa.absensi') }}"
                         class="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#2563eb] px-4 py-2 text-xs font-medium text-white transition-all duration-200 hover:bg-[#1e4fbc]">
                         Absen
                         <img src="{{ asset('assets/image/icon/arrow-right-white.svg') }}" alt="" class="size-4"
                             width="16" height="16">
                     </a>
-                    <a href="#"
+                    <a href="{{ route('dashboard.siswa.jurnal') }}"
                         class="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#e9effd] px-4 py-2 text-xs font-medium text-[#2563eb] transition-all duration-200 hover:bg-[#dadfe6]">
                         Unggah Laporan
                         <img src="{{ asset('assets/image/icon/arrow-right-blue.svg') }}" alt="" class="size-4"
@@ -165,11 +173,11 @@
                                 width="24" height="24">
                         </span>
                         <div class="min-w-0">
-                            <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">NOVEMBER 2026</p>
+                            <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">{{ $monthlyRecap['month_label'] }}</p>
                             <h2 class="text-lg font-semibold text-[#171d1c]">Rekapitulasi Absensi</h2>
                         </div>
                     </div>
-                    <p class="shrink-0 whitespace-nowrap text-xl font-bold text-[#1c4ab0]">22 hari</p>
+                    <p class="shrink-0 whitespace-nowrap text-xl font-bold text-[#1c4ab0]">{{ $monthlyRecap['total'] }} hari</p>
                 </div>
 
                 <dl class="flex flex-col gap-5 pt-4">
@@ -177,27 +185,27 @@
                         <dt class="w-[136px] shrink-0 text-[13px] text-[#171f26]">Izin</dt>
                         <dd class="flex flex-1 items-center gap-3">
                             <span class="h-3 flex-1 overflow-hidden rounded-full bg-[#e9effd]">
-                                <span class="block h-3 w-[9.1%] rounded-full bg-[#2563eb]"></span>
+                                <span class="block h-3 rounded-full bg-[#2563eb]" style="width: {{ $monthlyRecap['izin_sakit_percent'] }}%"></span>
                             </span>
-                            <span class="w-[49px] shrink-0 text-right text-xs font-semibold text-[#171f26]">2 hari</span>
+                            <span class="w-[49px] shrink-0 text-right text-xs font-semibold text-[#171f26]">{{ $monthlyRecap['izin_sakit'] }} hari</span>
                         </dd>
                     </div>
                     <div class="flex items-center gap-3">
                         <dt class="w-[136px] shrink-0 text-[13px] text-[#171f26]">Masuk</dt>
                         <dd class="flex flex-1 items-center gap-3">
                             <span class="h-3 flex-1 overflow-hidden rounded-full bg-[#e9effd]">
-                                <span class="block h-3 w-[86.4%] rounded-full bg-[#00a73e]"></span>
+                                <span class="block h-3 rounded-full bg-[#00a73e]" style="width: {{ $monthlyRecap['hadir_percent'] }}%"></span>
                             </span>
-                            <span class="w-[49px] shrink-0 text-right text-xs font-semibold text-[#171f26]">19 hari</span>
+                            <span class="w-[49px] shrink-0 text-right text-xs font-semibold text-[#171f26]">{{ $monthlyRecap['hadir'] }} hari</span>
                         </dd>
                     </div>
                     <div class="flex items-center gap-3">
                         <dt class="w-[136px] shrink-0 text-[13px] text-[#171f26]">Tanpa Keterangan</dt>
                         <dd class="flex flex-1 items-center gap-3">
                             <span class="h-3 flex-1 overflow-hidden rounded-full bg-[#e9effd]">
-                                <span class="block h-3 w-[4.5%] rounded-full bg-[#ee0202]"></span>
+                                <span class="block h-3 rounded-full bg-[#ee0202]" style="width: {{ $monthlyRecap['alpha_percent'] }}%"></span>
                             </span>
-                            <span class="w-[49px] shrink-0 text-right text-xs font-semibold text-[#171f26]">1 hari</span>
+                            <span class="w-[49px] shrink-0 text-right text-xs font-semibold text-[#171f26]">{{ $monthlyRecap['alpha'] }} hari</span>
                         </dd>
                     </div>
                 </dl>

@@ -3,7 +3,15 @@
 @section('page_title', 'Absensi')
 
 @section('content')
-    <div class="flex flex-col gap-6 font-inter">
+    <div id="perusahaan-absensi-page"
+        data-fetch-url="{{ route('perusahaan.absensi') }}"
+        data-export-url="{{ route('perusahaan.absensi.export') }}"
+        data-current-date="{{ $date_info['value'] }}"
+        data-prev-date="{{ $date_info['prev'] }}"
+        data-next-date="{{ $date_info['next'] }}"
+        data-current-page="{{ $pagination['current_page'] }}"
+        data-last-page="{{ $pagination['last_page'] }}"
+        class="flex flex-col gap-6 font-inter">
 
         <!-- Welcome section -->
         <section
@@ -33,7 +41,7 @@
                         width="26" height="26">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Siswa PKL</p>
-                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">60</p>
+                <p data-company-stat="total_siswa" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_siswa'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -45,7 +53,7 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Kehadiran</p>
-                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">43</p>
+                <p data-company-stat="total_kehadiran" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_kehadiran'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -57,7 +65,7 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Belum Absen</p>
-                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">5</p>
+                <p data-company-stat="belum_absen" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['belum_absen'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -69,7 +77,7 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Izin &amp; Sakit</p>
-                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">12</p>
+                <p data-company-stat="total_izin_sakit" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_izin_sakit'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -81,7 +89,7 @@
                         height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Alpha</p>
-                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">0</p>
+                <p data-company-stat="total_alpha" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_alpha'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
         </section>
@@ -94,17 +102,19 @@
                 class="flex items-center gap-2 rounded-lg border border-[#8897ad] px-4 py-2 focus-within:border-[#2563eb] lg:min-w-0 lg:flex-1 lg:max-w-[345px]">
                 <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-4" width="16"
                     height="16">
-                <input type="search" placeholder="Cari nama siswa..."
-                    class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0">
+                <input id="perusahaan-search-input" type="search" value="{{ $filters['search'] }}"
+                    placeholder="Cari nama siswa..."
+                    class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
             </label>
 
             <!-- Filter divisi -->
             <div class="relative lg:w-[168px] lg:shrink-0">
-                <select
+                <select id="perusahaan-divisi-select"
                     class="w-full appearance-none rounded-lg border border-[#8897ad] bg-none bg-white px-4 py-2 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0">
-                    <option>Semua Divisi</option>
-                    <option>Rekayasa Perangkat Lunak</option>
-                    <option>Multimedia</option>
+                    <option value="semua" @selected($filters['divisi'] === 'semua')>Semua Divisi</option>
+                    @foreach ($divisions as $division)
+                        <option value="{{ $division }}" @selected($filters['divisi'] === $division)>{{ $division }}</option>
+                    @endforeach
                 </select>
                 <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
                     class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" width="16"
@@ -113,13 +123,15 @@
 
             <!-- Filter status -->
             <div class="relative lg:w-[168px] lg:shrink-0">
-                <select
+                <select id="perusahaan-status-select"
                     class="w-full appearance-none rounded-lg border border-[#8897ad] bg-none bg-white px-4 py-2 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0">
-                    <option>Semua Status</option>
-                    <option>Hadir</option>
-                    <option>Izin</option>
-                    <option>Belum Absen</option>
-                    <option>Alpha</option>
+                    <option value="semua" @selected($filters['status'] === 'semua')>Semua Status</option>
+                    <option value="hadir" @selected($filters['status'] === 'hadir')>Hadir</option>
+                    <option value="terlambat" @selected($filters['status'] === 'terlambat')>Terlambat</option>
+                    <option value="izin" @selected($filters['status'] === 'izin')>Izin</option>
+                    <option value="sakit" @selected($filters['status'] === 'sakit')>Sakit</option>
+                    <option value="belum_absen" @selected($filters['status'] === 'belum_absen')>Belum Absen</option>
+                    <option value="alpha" @selected($filters['status'] === 'alpha')>Alpha</option>
                 </select>
                 <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
                     class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" width="16"
@@ -129,21 +141,25 @@
             <div class="flex flex-wrap items-center gap-3 lg:ml-auto lg:shrink-0">
                 <!-- Navigasi tanggal -->
                 <div class="flex items-center gap-2">
-                    <button type="button"
+                    <button id="perusahaan-prev-date" type="button"
                         class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0"
                         aria-label="Tanggal sebelumnya">
                         <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt="" class="size-4"
                             width="16" height="16">
                     </button>
 
-                    <button type="button"
-                        class="flex h-8 items-center gap-2 rounded-lg border border-[#8897ad] px-4 text-sm font-medium text-[#3d444e] transition-all duration-200 hover:bg-slate-50">
-                        <img src="{{ asset('assets/image/perusahaan/calendar.svg') }}" alt="" class="size-5"
-                            width="20" height="20">
-                        25/11/2026
-                    </button>
+                    <div class="relative">
+                        <button id="perusahaan-date-trigger" type="button"
+                            class="flex h-8 items-center gap-2 rounded-lg border border-[#8897ad] px-4 text-sm font-medium text-[#3d444e] transition-all duration-200 hover:bg-slate-50">
+                            <img src="{{ asset('assets/image/perusahaan/calendar.svg') }}" alt="" class="size-5"
+                                width="20" height="20">
+                            <span id="perusahaan-date-display">{{ $date_info['display'] }}</span>
+                        </button>
+                        <input id="perusahaan-date-input" type="date" value="{{ $date_info['value'] }}"
+                            aria-label="Pilih tanggal absensi" class="sr-only">
+                    </div>
 
-                    <button type="button"
+                    <button id="perusahaan-next-date" type="button"
                         class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0"
                         aria-label="Tanggal berikutnya">
                         <img src="{{ asset('assets/image/perusahaan/arrow-right.svg') }}" alt="" class="size-4"
@@ -151,12 +167,13 @@
                     </button>
                 </div>
 
-                <button type="button"
+                <a id="perusahaan-export-btn"
+                    href="{{ route('perusahaan.absensi.export', ['tanggal' => $date_info['value'], 'search' => $filters['search'], 'divisi' => $filters['divisi'], 'status' => $filters['status']]) }}"
                     class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-all duration-200 hover:bg-[#ffecc7]">
                     <img src="{{ asset('assets/image/perusahaan/export.svg') }}" alt="" class="size-6" width="24"
                         height="24">
                     Ekspor Rekap
-                </button>
+                </a>
             </div>
         </div>
 
@@ -183,216 +200,57 @@
                         </tr>
                     </thead>
 
-                    <tbody class="text-[#667182]">
-                        <!-- Baris 1 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">1</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 2 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">2</td>
-                            <td class="px-4 py-4">GABRIELA KATSEYE</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 3 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">3</td>
-                            <td class="px-4 py-4">BIMA LALA LELE</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#fff7e6] px-3.5 py-1.5 text-[#cc8b00]">Izin</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                            <td class="px-4 py-4"></td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 4 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">4</td>
-                            <td class="px-4 py-4">JEKLI</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#fde6e6] px-3.5 py-1.5 text-[#6b0101]">08:02</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 5 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">5</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 6 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">6</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 7 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">7</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 8 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">8</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 9 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">9</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
-
-                        <!-- Baris 10 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="px-4 py-4">10</td>
-                            <td class="px-4 py-4">NOVITA HERAWATI LIONO</td>
-                            <td class="px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="px-4 py-4 text-center">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">Hadir</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">07:51</span>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span
-                                    class="inline-flex w-[84px] justify-center rounded bg-[#e6fcee] px-3.5 py-1.5 text-[#004e1d]">15:03</span>
-                            </td>
-                            <td class="px-4 py-4"></td>
-                        </tr>
+                    <tbody id="perusahaan-attendance-tbody" class="text-[#667182]">
+                        @forelse ($rows as $index => $row)
+                            <tr class="border-b border-[#e7edf5]">
+                                <td class="px-4 py-4">{{ $pagination['from'] + $index }}</td>
+                                <td class="px-4 py-4">{{ $row['name'] }}</td>
+                                <td class="px-4 py-4">{{ $row['tanggal_formatted'] }}</td>
+                                <td class="px-4 py-4 text-center">
+                                    <span
+                                        class="inline-flex min-w-[84px] justify-center whitespace-nowrap rounded px-3.5 py-1.5 {{ $row['status_badge_class'] }}">{{ $row['status_label'] }}</span>
+                                </td>
+                                <td class="px-4 py-4">
+                                    @if ($row['jam_masuk'])
+                                        <span
+                                            class="inline-flex w-[84px] justify-center rounded px-3.5 py-1.5 {{ $row['jam_masuk_badge_class'] }}">{{ $row['jam_masuk'] }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-4">
+                                    @if ($row['jam_pulang'])
+                                        <span
+                                            class="inline-flex w-[84px] justify-center rounded px-3.5 py-1.5 {{ $row['jam_pulang_badge_class'] }}">{{ $row['jam_pulang'] }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-4">{{ $row['keterangan'] === '-' ? '' : $row['keterangan'] }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-4 py-8 text-center text-[#667182]">Tidak ada data siswa.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
 
             <!-- Pagination -->
             <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <p class="text-sm text-[#6d798a]">1-10 dari 56 data</p>
+                <p id="perusahaan-pagination-text" class="text-sm text-[#6d798a]">
+                    @if ($pagination['total'] > 0)
+                        {{ $pagination['from'] }}-{{ $pagination['to'] }} dari {{ $pagination['total'] }} data
+                    @else
+                        0 dari 0 data
+                    @endif
+                </p>
 
                 <div class="flex items-center gap-4 sm:ml-auto">
                     <div class="relative">
-                        <select
+                        <select id="perusahaan-page-select"
                             class="appearance-none rounded-lg border border-[#8897ad] bg-none bg-white py-2 pl-3 pr-8 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0"
                             aria-label="Halaman">
-                            <option>1</option>
-                            <option>2</option>
-                            <option>3</option>
+                            @for ($page = 1; $page <= max(1, $pagination['last_page']); $page++)
+                                <option value="{{ $page }}" @selected($page === $pagination['current_page'])>{{ $page }}</option>
+                            @endfor
                         </select>
                         <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
                             class="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2" width="16"
@@ -400,14 +258,16 @@
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <button type="button"
-                            class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0"
+                        <button id="perusahaan-prev-page" type="button"
+                            @disabled($pagination['current_page'] <= 1)
+                            class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0 {{ $pagination['current_page'] <= 1 ? 'opacity-40 cursor-not-allowed' : '' }}"
                             aria-label="Halaman sebelumnya">
                             <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt="" class="size-4"
                                 width="16" height="16">
                         </button>
-                        <button type="button"
-                            class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0"
+                        <button id="perusahaan-next-page" type="button"
+                            @disabled($pagination['current_page'] >= $pagination['last_page'])
+                            class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0 {{ $pagination['current_page'] >= $pagination['last_page'] ? 'opacity-40 cursor-not-allowed' : '' }}"
                             aria-label="Halaman berikutnya">
                             <img src="{{ asset('assets/image/perusahaan/arrow-right.svg') }}" alt="" class="size-4"
                                 width="16" height="16">

@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -62,12 +64,42 @@ class User extends Authenticatable
     }
 
     /**
+     * Profil PKL milik siswa.
+     *
+     * @return HasOne<SiswaProfile, $this>
+     */
+    public function siswaProfile(): HasOne
+    {
+        return $this->hasOne(SiswaProfile::class, 'user_id');
+    }
+
+    /**
+     * Data perusahaan yang dikelola oleh user ber-role perusahaan.
+     *
+     * @return HasOne<Perusahaan, $this>
+     */
+    public function perusahaan(): HasOne
+    {
+        return $this->hasOne(Perusahaan::class, 'user_id');
+    }
+
+    /**
+     * Riwayat absensi milik siswa.
+     *
+     * @return HasMany<Absensi, $this>
+     */
+    public function absensis(): HasMany
+    {
+        return $this->hasMany(Absensi::class, 'user_id');
+    }
+
+    /**
      * Format the navbar profile subtitle from class and school attributes.
      */
     public function profileSubtitle(): string
     {
-        $class = $this->kelas ?? 'XII RPL 1';
-        $school = $this->sekolah ?? 'SMK Antariksa 1 Sidoarjo';
+        $class = $this->siswaProfile?->kelas ?? $this->kelas ?? 'XII RPL 1';
+        $school = $this->siswaProfile?->sekolah ?? $this->sekolah ?? 'SMK Antariksa 1 Sidoarjo';
 
         return "{$class} • {$school}";
     }
