@@ -59,6 +59,43 @@
     mask-image: url('../image/icon/company_list.svg');
 }
 
+.menu-icon-perusahaan-dashboard {
+    width: 22px;
+    height: 22px;
+    -webkit-mask-image: url('../image/perusahaan/menu-dashboard.svg');
+    mask-image: url('../image/perusahaan/menu-dashboard.svg');
+}
+
+.menu-icon-perusahaan-siswa {
+    -webkit-mask-image: url('../image/perusahaan/menu-siswa.svg');
+    mask-image: url('../image/perusahaan/menu-siswa.svg');
+}
+
+.menu-icon-perusahaan-absensi {
+    -webkit-mask-image: url('../image/perusahaan/menu-absensi.svg');
+    mask-image: url('../image/perusahaan/menu-absensi.svg');
+}
+
+.menu-icon-perusahaan-jurnal {
+    -webkit-mask-image: url('../image/perusahaan/menu-jurnal.svg');
+    mask-image: url('../image/perusahaan/menu-jurnal.svg');
+}
+
+.menu-icon-perusahaan-divisi {
+    -webkit-mask-image: url('../image/perusahaan/menu-divisi.svg');
+    mask-image: url('../image/perusahaan/menu-divisi.svg');
+}
+
+.menu-icon-perusahaan-lowongan {
+    -webkit-mask-image: url('../image/perusahaan/menu-lowongan.svg');
+    mask-image: url('../image/perusahaan/menu-lowongan.svg');
+}
+
+.menu-icon-perusahaan-pengajuan {
+    -webkit-mask-image: url('../image/perusahaan/menu-pengajuan.svg');
+    mask-image: url('../image/perusahaan/menu-pengajuan.svg');
+}
+
 .font-plex-serif {
     font-family: 'IBM Plex Serif', serif;
 }
