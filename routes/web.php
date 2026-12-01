@@ -33,6 +33,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(func
 
 Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {
     Route::view('/', 'dashboard.perusahaan.index')->name('perusahaan.dashboard');
+    Route::view('/kelola-siswa', 'dashboard.perusahaan.index')->name('perusahaan.kelola-siswa');
+    Route::view('/absensi', 'dashboard.perusahaan.absensi')->name('perusahaan.absensi');
+    Route::view('/jurnal', 'dashboard.perusahaan.index')->name('perusahaan.jurnal');
+    Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
+    Route::view('/lowongan', 'dashboard.perusahaan.index')->name('perusahaan.lowongan');
+    Route::view('/pengajuan', 'dashboard.perusahaan.index')->name('perusahaan.pengajuan');
 });
 
 Route::middleware(['auth', 'role:pembimbing'])->prefix('dashboard/pembimbing')->group(function () {

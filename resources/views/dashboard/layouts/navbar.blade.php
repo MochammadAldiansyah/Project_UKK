@@ -19,7 +19,9 @@
             class="flex items-center gap-3 rounded-xl p-1.5 hover:bg-slate-50 transition-colors focus:outline-none">
             <div class="hidden sm:block text-right">
                 <p class="text-sm font-semibold text-slate-800 leading-tight">{{ $navUserName }}</p>
-                <p class="text-xs text-slate-500 mt-0.5">{{ $navUserSubtitle }}</p>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    {{ auth()->user()?->hasRole('perusahaan') ? 'HRD • PT Humma Teknologi Indonesia' : $navUserSubtitle }}
+                </p>
             </div>
 
             @if (!empty($navUser?->avatar))
