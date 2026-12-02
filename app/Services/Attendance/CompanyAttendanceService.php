@@ -198,6 +198,147 @@ class CompanyAttendanceService
     }
 
     /**
+     * Mengambil detail satu pengajuan ketidakhadiran (izin/sakit/dispensasi) yang
+     * diisi siswa untuk ditampilkan pada pop-up di halaman absensi perusahaan.
+     *
+     * Menggabungkan seluruh hari dalam satu pengajuan (status, keterangan, dan lampiran
+     * yang sama) menjadi satu rentang tanggal kontinu.
+     *
+     * @return array{
+     *     user_id: int,
+     *     nama: string,
+     *     sekolah: string,
+     *     divisi: string,
+     *     status_key: string,
+     *     status_label: string,
+     *     status_badge_class: string,
+     *     tanggal_mulai: string,
+     *     tanggal_selesai: string,
+     *     rentang_label: string,
+     *     jumlah_hari: int,
+     *     keterangan: string,
+     *     lampiran_url: string|null,
+     * }|null
+     */
+    public function getLeaveRequestDetail(Perusahaan $company, User $student, ?string $date = null): ?array
+    {
+        // Realtime: utamakan pengajuan pada tanggal terpilih. Bila tidak ada (mis. tanggal
+        // berubah sebelum tabel diperbarui), gunakan pengajuan izin aktif terbaru siswa.
+        $anchorQuery = Absensi::query()
+            ->where('user_id', $student->id)
+            ->whereIn('status', AttendanceStatus::excusedValues());
+
+        /** @var Absensi|null $anchor */
+        $anchor = null;
+
+        if ($date !== null && trim($date) !== '') {
+            $anchor = (clone $anchorQuery)->whereDate('tanggal', $date)->first();
+        }
+
+        $anchor ??= $anchorQuery->orderByDesc('tanggal')->first();
+
+        if ($anchor === null) {
+            return null;
+        }
+
+        $belongsToCompany = $anchor->perusahaan_id === $company->id
+            || ($company->is_default && $student->siswaProfile?->perusahaan_id === null);
+
+        if (! $belongsToCompany) {
+            return null;
+        }
+
+        // Kumpulkan seluruh hari pengajuan yang identik (status, keterangan, lampiran).
+        /** @var Collection<int, Absensi> $records */
+        $records = Absensi::query()
+            ->where('user_id', $student->id)
+            ->where('perusahaan_id', $anchor->perusahaan_id)
+            ->where('status', $anchor->status->value)
+            ->where('keterangan', $anchor->keterangan)
+            ->when(
+                $anchor->lampiran_path === null,
+                fn (Builder $query) => $query->whereNull('lampiran_path'),
+                fn (Builder $query) => $query->where('lampiran_path', $anchor->lampiran_path)
+            )
+            ->orderBy('tanggal')
+            ->get();
+
+        /** @var Collection<int, Absensi> $contiguous */
+        $contiguous = $this->contiguousRun($records, $anchor);
+
+        $start = $contiguous->first()?->tanggal ?? $anchor->tanggal;
+        $end = $contiguous->last()?->tanggal ?? $anchor->tanggal;
+
+        $lampiranUrl = null;
+        if (! empty($anchor->lampiran_path)) {
+            /** @var \Illuminate\Filesystem\FilesystemAdapter $publicDisk */
+            $publicDisk = \Illuminate\Support\Facades\Storage::disk('public');
+            $lampiranUrl = $publicDisk->url($anchor->lampiran_path);
+        }
+
+        $student->loadMissing('siswaProfile');
+
+        return [
+            'user_id' => $student->id,
+            'nama' => $student->name,
+            'sekolah' => $student->siswaProfile?->sekolah ?? '-',
+            'divisi' => $student->siswaProfile?->divisi ?? '-',
+            'status_key' => $anchor->status->value,
+            'status_label' => $anchor->status->label(),
+            'status_badge_class' => $anchor->status->badgeClasses(),
+            'tanggal_mulai' => $start->toDateString(),
+            'tanggal_selesai' => $end->toDateString(),
+            'rentang_label' => $start->copy()->locale('id')->translatedFormat('d F Y')
+                . ' - '
+                . $end->copy()->locale('id')->translatedFormat('d F Y'),
+            'jumlah_hari' => $contiguous->count(),
+            'keterangan' => $anchor->keterangan ?: '-',
+            'lampiran_url' => $lampiranUrl,
+        ];
+    }
+
+    /**
+     * Mengambil deretan tanggal berurutan (tanpa jeda) yang memuat tanggal anchor.
+     *
+     * @param  Collection<int, Absensi>  $records
+     * @return Collection<int, Absensi>
+     */
+    private function contiguousRun(Collection $records, Absensi $anchor): Collection
+    {
+        $sorted = $records->sortBy(fn (Absensi $item): string => $item->tanggal->toDateString())->values();
+
+        $anchorIndex = $sorted->search(fn (Absensi $item): bool => $item->id === $anchor->id);
+
+        if ($anchorIndex === false) {
+            return collect([$anchor]);
+        }
+
+        $run = collect([$sorted[$anchorIndex]]);
+
+        for ($index = $anchorIndex - 1; $index >= 0; $index--) {
+            $nextDate = $run->first()->tanggal->copy()->subDay()->toDateString();
+
+            if ($sorted[$index]->tanggal->toDateString() !== $nextDate) {
+                break;
+            }
+
+            $run->prepend($sorted[$index]);
+        }
+
+        for ($index = $anchorIndex + 1; $index < $sorted->count(); $index++) {
+            $lastDate = $run->last()->tanggal->copy()->addDay()->toDateString();
+
+            if ($sorted[$index]->tanggal->toDateString() !== $lastDate) {
+                break;
+            }
+
+            $run->push($sorted[$index]);
+        }
+
+        return $run->values();
+    }
+
+    /**
      * Mengambil daftar pilihan divisi yang unik dari profil siswa perusahaan,
      * digabung dengan daftar divisi bawaan.
      *

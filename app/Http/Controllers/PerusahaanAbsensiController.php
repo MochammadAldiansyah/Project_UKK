@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -82,6 +83,36 @@ class PerusahaanAbsensiController extends Controller
         }
 
         return view('dashboard.perusahaan.absensi', $payload);
+    }
+
+    /**
+     * Menampilkan detail izin/sakit/dispensasi satu siswa untuk pop-up di halaman absensi perusahaan.
+     */
+    public function leaveDetail(Request $request, User $student): JsonResponse
+    {
+        $company = $this->attendanceService->resolveCompanyForManager($request->user());
+        $rawDate = $request->query('tanggal');
+        $date = is_string($rawDate) && trim($rawDate) !== '' ? $rawDate : null;
+
+        // Pastikan siswa memang berada di bawah naungan perusahaan pengguna.
+        $referenceDate = $date !== null ? $this->parseDate($date) : $this->attendanceService->now();
+
+        $isManaged = $this->attendanceService
+            ->getCompanyAttendanceQuery($company, $referenceDate)
+            ->whereKey($student->id)
+            ->exists();
+
+        if (! $isManaged) {
+            return response()->json(['message' => 'Siswa tidak ditemukan pada perusahaan Anda.'], 404);
+        }
+
+        $detail = $this->attendanceService->getLeaveRequestDetail($company, $student, $date);
+
+        if ($detail === null) {
+            return response()->json(['message' => 'Siswa ini belum memiliki izin aktif.'], 404);
+        }
+
+        return response()->json($detail);
     }
 
     /**

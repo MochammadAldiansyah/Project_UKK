@@ -55,7 +55,17 @@
     };
 
     /**
+     * Status ketidakhadiran yang memiliki izin dan dapat dibuka detailnya.
+     *
+     * @type {string[]}
+     */
+    const LEAVE_STATUSES = ['izin', 'sakit', 'dispensasi'];
+
+    /**
      * Merender baris tabel daftar kehadiran untuk halaman siswa maupun perusahaan.
+     *
+     * Kolom terakhir berisi "Keterangan" pada tabel siswa dan "Aksi" (ikon mata biru
+     * untuk membuka detail izin) pada tabel perusahaan.
      *
      * @param {{
      *   tbody: HTMLElement|null,
@@ -66,6 +76,7 @@
      *   dateCellClass?: string,
      *   statusCellClass?: string,
      *   statusBadgeSizeClass?: string,
+     *   actionCell?: boolean,
      * }} params
      */
     app.renderAttendanceRows = function renderAttendanceRows({
@@ -77,6 +88,7 @@
         dateCellClass = 'px-4 py-4',
         statusCellClass = 'px-4 py-4',
         statusBadgeSizeClass = 'w-[84px]',
+        actionCell = false,
     }) {
         if (!tbody) {
             return;
@@ -103,7 +115,9 @@
                     ? `<span class="inline-flex w-[84px] justify-center rounded px-3.5 py-1.5 ${app.escapeHtml(row.jam_pulang_badge_class)}">${app.escapeHtml(row.jam_pulang)}</span>`
                     : '';
 
-                const ket = row.keterangan && row.keterangan !== '-' ? app.escapeHtml(row.keterangan) : '';
+                const lastCell = actionCell
+                    ? app.renderAttendanceActionCell(row)
+                    : (row.keterangan && row.keterangan !== '-' ? app.escapeHtml(row.keterangan) : '');
 
                 return `
                     <tr class="border-b border-[#e7edf5]">
@@ -115,11 +129,38 @@
                         </td>
                         <td class="px-4 py-4">${masukHtml}</td>
                         <td class="px-4 py-4">${pulangHtml}</td>
-                        <td class="px-4 py-4">${ket}</td>
+                        <td class="px-4 py-4">${lastCell}</td>
                     </tr>
                 `;
             })
             .join('');
+    };
+
+    /**
+     * Merender sel aksi tabel perusahaan: ikon mata biru untuk membuka pop-up izin.
+     *
+     * Ikon hanya muncul pada baris hasil izin/sakit/dispensasi siswa.
+     *
+     * @param {Object} row
+     * @returns {string}
+     */
+    app.renderAttendanceActionCell = function renderAttendanceActionCell(row) {
+        if (!LEAVE_STATUSES.includes(row.status_key)) {
+            return '';
+        }
+
+        return `
+            <div class="flex justify-center">
+                <button type="button"
+                    data-open-izin-detail
+                    data-student-id="${app.escapeHtml(row.user_id)}"
+                    data-date="${app.escapeHtml(row.tanggal_value || '')}"
+                    class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
+                    aria-label="Lihat detail ${app.escapeHtml(row.status_label)}">
+                    <img src="/assets/image/jurnal/icon-eye.svg" alt="" class="h-5 w-[22px]" width="22" height="20">
+                </button>
+            </div>
+        `;
     };
 
     /**

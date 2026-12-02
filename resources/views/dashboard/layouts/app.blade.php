@@ -49,6 +49,7 @@
     <script src="{{ asset('assets/js/attendance/student-leave-modal.js') }}"></script>
     <script src="{{ asset('assets/js/attendance/student.js') }}"></script>
     <script src="{{ asset('assets/js/attendance/company.js') }}"></script>
+    <script src="{{ asset('assets/js/attendance/company-izin-modal.js') }}"></script>
     <script src="{{ asset('assets/js/attendance.js') }}"></script>
     @stack('scripts')
 </body>

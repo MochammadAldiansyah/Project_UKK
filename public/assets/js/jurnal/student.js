@@ -150,25 +150,24 @@
         if (rows.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-[#667182]">Belum ada jurnal harian.</td>
+                    <td colspan="5" class="px-4 py-8 text-center text-[#667182]">Belum ada jurnal harian.</td>
                 </tr>
             `;
             return;
         }
 
-        tbody.innerHTML = rows.map((row, index) => {
+        tbody.innerHTML = rows.map((row) => {
             const bukti = row.bukti_url
                 ? `<img src="${app.escapeHtml(row.bukti_url)}" alt="Bukti jurnal ${app.escapeHtml(row.kegiatan)}"
                         class="h-[60px] w-[88px] rounded object-cover" width="88" height="60">`
                 : '';
 
             return `
-                <tr class="divide-x divide-[#e7edf5]">
-                    <td class="px-4 py-4">${index + 1}</td>
+                <tr class="border-b border-[#e7edf5]">
                     <td class="whitespace-nowrap px-4 py-4">${app.escapeHtml(row.tanggal_formatted)}</td>
-                    <td class="whitespace-nowrap px-4 py-4">${app.escapeHtml(row.waktu)}</td>
                     <td class="whitespace-nowrap px-4 py-4">${app.escapeHtml(row.kegiatan)}</td>
                     <td class="px-4 py-4">${bukti}</td>
+                    <td class="px-4 py-4">${app.escapeHtml(row.deskripsi)}</td>
                     <td class="px-4 py-4">
                         <div class="flex justify-center">
                             <button type="button"
