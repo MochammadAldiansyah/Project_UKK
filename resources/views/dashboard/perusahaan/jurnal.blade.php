@@ -34,8 +34,7 @@
                         width="26" height="26">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Siswa PKL</p>
-                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">60
-                </p>
+                <p class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">60</p>
             </div>
 
             {{-- Total Siswa Mengisi --}}

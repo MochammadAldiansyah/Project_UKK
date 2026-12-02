@@ -20,8 +20,8 @@
             <div
                 class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
             </div>
-
         </section>
+
         <!-- Ringkasan jurnal -->
         <section class="grid grid-cols-1 gap-6 md:grid-cols-3">
 
@@ -66,7 +66,6 @@
             </div>
         </section>
 
-
         <!-- Aksi jurnal -->
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
 
@@ -102,13 +101,13 @@
 
             <div class="flex flex-wrap items-center gap-3 lg:ml-auto lg:shrink-0">
                 <button type="button"
-                    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-all duration-200 hover:bg-[#ffecc7]">
+                    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-all duration-200 hover:bg-[#ffecc7] cursor-pointer">
                     <img src="{{ asset('assets/image/jurnal/icon-export-check.svg') }}" alt="" class="size-6"
                         width="24" height="24">
                     Ekspor Jurnal
                 </button>
-                <button type="button"
-                    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-[#1e4fbc]">
+                <button id="btn-open-jurnal-modal" type="button"
+                    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-[#1d4ed8] cursor-pointer">
                     <img src="{{ asset('assets/image/jurnal/icon-plus.svg') }}" alt="" class="size-[22px]"
                         width="22" height="22">
                     Buat Laporan
@@ -116,43 +115,40 @@
             </div>
         </div>
 
-        <!-- Riwayat jurnal -->
+        <!-- Daftar jurnal harian -->
         <section
             class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
-            <h2 class="mb-4 text-2xl font-medium text-[#233b56]">Riwayat Jurnal</h2>
+            <h2 class="mb-4 text-2xl font-medium text-[#233b56]">Daftar Jurnal Harian</h2>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto rounded-xl border border-[#e7edf5]">
                 <table class="w-full min-w-[900px] border-collapse text-left text-sm">
-                    <thead>
-                        <tr>
-                            <th
-                                class="rounded-l-lg border-y border-l border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">
-                                Tanggal</th>
-                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Judul</th>
-                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Bukti</th>
-                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Kegiatan</th>
-                            <th
-                                class="rounded-r-lg border-y border-r border-[#dadfe6] px-4 py-2 text-center font-medium text-[#667182]">
-                                Aksi</th>
+                    <thead class="border-b border-[#e7edf5]">
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <th class="px-4 py-3 font-medium text-[#667182]">No</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Tanggal</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Waktu Pengisian</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Kegiatan</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Bukti</th>
+                            <th class="px-4 py-3 text-center font-medium text-[#667182]">Aksi</th>
                         </tr>
                     </thead>
 
-                    <tbody class="text-[#667182]">
+                    <tbody class="divide-y divide-[#e7edf5] text-[#667182]">
                         <!-- Baris 1 -->
-                        <tr class="border-b border-[#e7edf5]">
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <td class="px-4 py-4">1</td>
                             <td class="whitespace-nowrap px-4 py-4">Rabu, 25 November 2026</td>
-                            <td class="whitespace-nowrap px-4 py-4">Bubut</td>
+                            <td class="whitespace-nowrap px-4 py-4">17:23</td>
+                            <td class="whitespace-nowrap px-4 py-4">Praktik Kerja</td>
                             <td class="px-4 py-4">
-                                <img src="{{ asset('assets/image/jurnal/bukti-1.png') }}" alt="Bukti jurnal Bubut"
+                                <img src="{{ asset('assets/image/jurnal/bukti-1.png') }}" alt="Bukti jurnal Praktik Kerja"
                                     class="h-[60px] w-[88px] rounded object-cover" width="88" height="60">
                             </td>
-                            <td class="px-4 py-4">Proses membubut permukaan benda kerja agar halus dan presisi sesuai
-                                ukuran.</td>
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
-                                        aria-label="Lihat jurnal Bubut">
+                                        aria-label="Lihat jurnal Praktik Kerja">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
                                             class="h-5 w-[22px]" width="22" height="20">
                                     </button>
@@ -161,20 +157,21 @@
                         </tr>
 
                         <!-- Baris 2 -->
-                        <tr class="border-b border-[#e7edf5]">
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <td class="px-4 py-4">2</td>
                             <td class="whitespace-nowrap px-4 py-4">Selasa, 24 November 2026</td>
-                            <td class="whitespace-nowrap px-4 py-4">Penggunaan CNC</td>
+                            <td class="whitespace-nowrap px-4 py-4">16:56</td>
+                            <td class="whitespace-nowrap px-4 py-4">Pengerjaan Proyek/Tugas</td>
                             <td class="px-4 py-4">
                                 <img src="{{ asset('assets/image/jurnal/bukti-2.png') }}"
-                                    alt="Bukti jurnal Penggunaan CNC" class="h-[60px] w-[88px] rounded object-cover"
+                                    alt="Bukti jurnal Pengerjaan Proyek/Tugas" class="h-[60px] w-[88px] rounded object-cover"
                                     width="88" height="60">
                             </td>
-                            <td class="px-4 py-4">Hari ini saya membuat benda kerja dengan mesin CNC.</td>
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
-                                        aria-label="Lihat jurnal Penggunaan CNC">
+                                        aria-label="Lihat jurnal Pengerjaan Proyek/Tugas">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
                                             class="h-5 w-[22px]" width="22" height="20">
                                     </button>
@@ -183,20 +180,21 @@
                         </tr>
 
                         <!-- Baris 3 -->
-                        <tr class="border-b border-[#e7edf5]">
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <td class="px-4 py-4">3</td>
                             <td class="whitespace-nowrap px-4 py-4">Senin, 23 November 2026</td>
-                            <td class="whitespace-nowrap px-4 py-4">Penggunaan CNC</td>
+                            <td class="whitespace-nowrap px-4 py-4">22:11</td>
+                            <td class="whitespace-nowrap px-4 py-4">Pelatihan</td>
                             <td class="px-4 py-4">
                                 <img src="{{ asset('assets/image/jurnal/bukti-3.png') }}"
-                                    alt="Bukti jurnal Penggunaan CNC" class="h-[60px] w-[88px] rounded object-cover"
+                                    alt="Bukti jurnal Pelatihan" class="h-[60px] w-[88px] rounded object-cover"
                                     width="88" height="60">
                             </td>
-                            <td class="px-4 py-4">Hari ini saya membuat benda kerja dengan mesin CNC.</td>
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
-                                        aria-label="Lihat jurnal Penggunaan CNC">
+                                        aria-label="Lihat jurnal Pelatihan">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
                                             class="h-5 w-[22px]" width="22" height="20">
                                     </button>
@@ -205,20 +203,21 @@
                         </tr>
 
                         <!-- Baris 4 -->
-                        <tr class="border-b border-[#e7edf5]">
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <td class="px-4 py-4">4</td>
                             <td class="whitespace-nowrap px-4 py-4">Jumat, 20 November 2026</td>
-                            <td class="whitespace-nowrap px-4 py-4">Penggunaan CNC</td>
+                            <td class="whitespace-nowrap px-4 py-4">22:46</td>
+                            <td class="whitespace-nowrap px-4 py-4">Pelatihan</td>
                             <td class="px-4 py-4">
                                 <img src="{{ asset('assets/image/jurnal/bukti-4.png') }}"
-                                    alt="Bukti jurnal Penggunaan CNC" class="h-[60px] w-[88px] rounded object-cover"
+                                    alt="Bukti jurnal Pelatihan" class="h-[60px] w-[88px] rounded object-cover"
                                     width="88" height="60">
                             </td>
-                            <td class="px-4 py-4">Hari ini saya membuat benda kerja dengan mesin CNC.</td>
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
-                                        aria-label="Lihat jurnal Penggunaan CNC">
+                                        aria-label="Lihat jurnal Pelatihan">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
                                             class="h-5 w-[22px]" width="22" height="20">
                                     </button>
@@ -227,42 +226,21 @@
                         </tr>
 
                         <!-- Baris 5 -->
-                        <tr class="border-b border-[#e7edf5]">
-                            <td class="whitespace-nowrap px-4 py-4">Kamis, 19 November 2026</td>
-                            <td class="whitespace-nowrap px-4 py-4">Penggunaan CNC</td>
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <td class="px-4 py-4">5</td>
+                            <td class="whitespace-nowrap px-4 py-4">Jumat, 20 November 2026</td>
+                            <td class="whitespace-nowrap px-4 py-4">19:00</td>
+                            <td class="whitespace-nowrap px-4 py-4">Pelatihan</td>
                             <td class="px-4 py-4">
                                 <img src="{{ asset('assets/image/jurnal/bukti-4.png') }}"
-                                    alt="Bukti jurnal Penggunaan CNC" class="h-[60px] w-[88px] rounded object-cover"
+                                    alt="Bukti jurnal Pelatihan" class="h-[60px] w-[88px] rounded object-cover"
                                     width="88" height="60">
                             </td>
-                            <td class="px-4 py-4">Hari ini saya membuat benda kerja dengan mesin CNC.</td>
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
-                                        aria-label="Lihat jurnal Penggunaan CNC">
-                                        <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
-                                            class="h-5 w-[22px]" width="22" height="20">
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <!-- Baris 6 -->
-                        <tr>
-                            <td class="whitespace-nowrap px-4 py-4">Rabu, 18 November 2026</td>
-                            <td class="whitespace-nowrap px-4 py-4">Penggunaan CNC</td>
-                            <td class="px-4 py-4">
-                                <img src="{{ asset('assets/image/jurnal/bukti-4.png') }}"
-                                    alt="Bukti jurnal Penggunaan CNC" class="h-[60px] w-[88px] rounded object-cover"
-                                    width="88" height="60">
-                            </td>
-                            <td class="px-4 py-4">Hari ini saya membuat benda kerja dengan mesin CNC.</td>
-                            <td class="px-4 py-4">
-                                <div class="flex justify-center">
-                                    <button type="button"
-                                        class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
-                                        aria-label="Lihat jurnal Penggunaan CNC">
+                                        aria-label="Lihat jurnal Pelatihan">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
                                             class="h-5 w-[22px]" width="22" height="20">
                                     </button>
@@ -274,4 +252,72 @@
             </div>
         </section>
     </div>
+
+    {{-- Modal Buat Laporan Harian PKL --}}
+    <div id="jurnal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <div class="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-xl">
+            <div class="mb-5">
+                <h3 class="text-xl font-medium text-[#233b56]">Buat Laporan Harian PKL</h3>
+                <p class="mt-1 text-xs text-[#667182]">Jumat, 20 November 2026</p>
+            </div>
+
+            <form id="jurnal-form" class="space-y-4">
+                {{-- Kegiatan --}}
+                <div>
+                    <label for="jurnal-kegiatan" class="mb-2 block text-sm font-medium text-[#233b56]">Kegiatan</label>
+                    <select id="jurnal-kegiatan" name="kegiatan" required
+                        class="w-full rounded-lg border border-[#dadfe6] bg-white px-3.5 py-2.5 text-sm text-[#3d444e] focus:border-[#4F11F0] focus:outline-none">
+                        <option value="" disabled selected>Pilih Kegiatan</option>
+                        <option value="Praktik Kerja">Praktik Kerja</option>
+                        <option value="Pengerjaan Proyek/Tugas">Pengerjaan Proyek/Tugas</option>
+                        <option value="Rapat/Koordinasi">Rapat/Koordinasi</option>
+                        <option value="Pelatihan">Pelatihan</option>
+                        <option value="Pengenalan Lingkungan Kerja">Pengenalan Lingkungan Kerja</option>
+                        <option value="Evaluasi dan Monitoring">Evaluasi dan Monitoring</option>
+                    </select>
+                </div>
+
+                {{-- Deskripsi Kegiatan --}}
+                <div>
+                    <label for="jurnal-deskripsi" class="mb-2 block text-sm font-medium text-[#233b56]">Deskripsi Kegiatan</label>
+                    <textarea id="jurnal-deskripsi" name="deskripsi" rows="4" required maxlength="500"
+                        placeholder="Tuliskan detail kegiatan yang dilakukan"
+                        class="w-full rounded-xl border border-[#dadfe6] bg-white px-3.5 py-2.5 text-sm text-[#3d444e] placeholder:text-[#98a2b3] focus:border-[#4F11F0] focus:outline-none"></textarea>
+                    <p class="mt-1 text-right text-[11px] text-[#667182]">
+                        <span id="jurnal-char-count">0</span>/500 Karakter
+                    </p>
+                </div>
+
+                {{-- Lampiran Bukti Pendukung --}}
+                <div>
+                    <p class="mb-2 text-sm font-medium text-[#233b56]">Lampiran Bukti Pendukung</p>
+                    <label for="jurnal-bukti"
+                        class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#c7d0dd] bg-white px-4 py-6 text-center transition-colors hover:border-[#4F11F0] hover:bg-slate-50/50">
+                        <img src="{{ asset('assets/image/icon/upload_image.svg') }}" alt="" class="mb-2 size-8" width="32" height="32">
+                        <span class="text-xs font-medium text-[#3d444e]">
+                            Seret file Anda atau <span class="font-semibold text-[#2563EB] underline-offset-2 hover:underline">browse</span>
+                        </span>
+                        <span id="jurnal-file-name" class="mt-1 text-[11px] text-[#98a2b3]">Ukuran maksimal file 10 MB</span>
+                        <input id="jurnal-bukti" type="file" name="bukti" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only">
+                    </label>
+                </div>
+
+                {{-- Action Buttons --}}
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" data-close-jurnal-modal
+                        class="w-full cursor-pointer rounded-lg border border-[#dadfe6] bg-white px-4 py-2 text-xs font-medium text-[#3d444e] transition-colors hover:bg-slate-50 sm:text-sm">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="w-full cursor-pointer rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#2563EB] sm:text-sm">
+                        Kirim Laporan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/jurnal.js') }}"></script>
+@endpush

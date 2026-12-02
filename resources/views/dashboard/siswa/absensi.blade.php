@@ -209,12 +209,12 @@
 
     {{-- Modal Buat Izin Ketidakhadiran PKL --}}
     <div id="izin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-        <div class="w-full max-w-[460px] rounded-2xl bg-white p-6 shadow-xl">
+        <div class="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-xl">
             <h3 class="mb-5 text-xl font-medium text-[#233b56]">Buat Izin Ketidakhadiran PKL</h3>
 
             <div id="izin-form-error" class="mb-4 hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"></div>
 
-            <form id="izin-form" method="POST" action="{{ route('dashboard.siswa.absensi.izin') }}" enctype="multipart/form-data" class="space-y-5">
+            <form id="izin-form" method="POST" action="{{ route('dashboard.siswa.absensi.izin') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
 
                 {{-- Jenis Ketidakhadiran --}}
@@ -223,7 +223,7 @@
                     <div class="flex flex-wrap items-center gap-5">
                         <label class="inline-flex cursor-pointer items-center gap-2.5 select-none">
                             <input type="radio" name="status" value="sakit" checked class="peer sr-only">
-                            <span class="flex size-5 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#4F11F0] peer-checked:bg-[#4F11F0]">
+                            <span class="flex size-5 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#4F11F0] peer-checked:bg-[#2563EB]">
                                 <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -233,7 +233,7 @@
 
                         <label class="inline-flex cursor-pointer items-center gap-2.5 select-none">
                             <input type="radio" name="status" value="izin" class="peer sr-only">
-                            <span class="flex size-5 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#4F11F0] peer-checked:bg-[#4F11F0]">
+                            <span class="flex size-5 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#4F11F0] peer-checked:bg-[#2563EB]">
                                 <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -243,7 +243,7 @@
 
                         <label class="inline-flex cursor-pointer items-center gap-2.5 select-none">
                             <input type="radio" name="status" value="dispensasi" class="peer sr-only">
-                            <span class="flex size-5 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#4F11F0] peer-checked:bg-[#4F11F0]">
+                            <span class="flex size-5 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#4F11F0] peer-checked:bg-[#2563EB]">
                                 <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -261,12 +261,10 @@
                             <label for="izin-tanggal-mulai" class="mb-1 block text-xs text-[#667182]">Tanggal Mulai :</label>
                             <div class="relative">
                                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#434655]">
-                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
+                                    <img src="{{ asset('assets/image/icon/calendar-days-muted.svg') }}" alt="">
                                 </span>
                                 <input id="izin-tanggal-mulai" type="date" name="tanggal_mulai"
-                                    class="w-full rounded-lg border border-[#dadfe6] bg-white py-2 pl-9 pr-3 text-xs text-[#3d444e] focus:border-[#4F11F0] focus:outline-none">
+                                    class="w-full rounded-lg border border-[#dadfe6] bg-white py-2 pl-9 pr-3 text-xs text-[#3d444e] focus:border-[#4F11F0] focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0">
                             </div>
                         </div>
 
@@ -274,12 +272,10 @@
                             <label for="izin-tanggal-selesai" class="mb-1 block text-xs text-[#667182]">Tanggal Selesai :</label>
                             <div class="relative">
                                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#434655]">
-                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
+                                    <img src="{{ asset('assets/image/icon/calendar-days-muted.svg')}}" alt="">
                                 </span>
                                 <input id="izin-tanggal-selesai" type="date" name="tanggal_selesai"
-                                    class="w-full rounded-lg border border-[#dadfe6] bg-white py-2 pl-9 pr-3 text-xs text-[#3d444e] focus:border-[#4F11F0] focus:outline-none">
+                                    class="w-full rounded-lg border border-[#dadfe6] bg-white py-2 pl-9 pr-3 text-xs text-[#3d444e] focus:border-[#2563EB] focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0">
                             </div>
                         </div>
                     </div>
@@ -288,9 +284,9 @@
                 {{-- Alasan/Keterangan Lengkap --}}
                 <div>
                     <label for="izin-keterangan" class="mb-2 block text-sm font-medium text-[#233b56]">Alasan/Keterangan Lengkap</label>
-                    <textarea id="izin-keterangan" name="keterangan" rows="4" required minlength="10" maxlength="500"
+                    <textarea id="izin-keterangan" name="keterangan" rows="3" required minlength="10" maxlength="500"
                         placeholder="Tuliskan alasan ketidakhadiran"
-                        class="w-full rounded-xl border border-[#dadfe6] bg-white px-3.5 py-2.5 text-sm text-[#3d444e] placeholder:text-[#98a2b3] focus:border-[#4F11F0] focus:outline-none"></textarea>
+                        class="w-full rounded-xl border border-[#dadfe6] bg-white px-3.5 py-2.5 text-sm text-[#3d444e] placeholder:text-[#98a2b3] focus:border-[#2563EB] focus:outline-none"></textarea>
                     <p id="izin-keterangan-error" class="mt-1.5 {{ $errors->has('keterangan') ? '' : 'hidden' }} text-xs font-medium text-red-500">
                         {{ $errors->first('keterangan') }}
                     </p>
@@ -300,12 +296,10 @@
                 <div>
                     <p class="mb-2 text-sm font-medium text-[#233b56]">Lampiran Bukti Pendukung</p>
                     <label for="izin-lampiran"
-                        class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#c7d0dd] bg-white px-4 py-6 text-center transition-colors hover:border-[#4F11F0] hover:bg-slate-50/50">
-                        <span class="mb-2 flex size-9 items-center justify-center rounded-full bg-[#4F11F0]/10 text-[#4F11F0]">
-                            <img src="{{ asset('assets/image/icon/upload_image.svg') }}" alt="">
-                        </span>
+                        class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#c7d0dd] bg-white px-4 py-6 text-center transition-colors hover:border-[#2563EB] hover:bg-slate-50/50">
+                        <img src="{{ asset('assets/image/icon/upload_image.svg') }}" alt="" class="mb-2 size-8" width="32" height="32">
                         <span class="text-xs font-medium text-[#3d444e]">
-                            Seret file Anda atau <span class="font-semibold text-[#4F11F0] underline-offset-2 hover:underline">browse</span>
+                            Seret file Anda atau <span class="font-semibold text-[#2563EB] underline-offset-2 hover:underline">browse</span>
                         </span>
                         <span class="mt-1 text-[11px] text-[#98a2b3]">Ukuran maksimal file 10 MB</span>
                         <input id="izin-lampiran" type="file" name="lampiran" class="sr-only">
@@ -315,11 +309,11 @@
                 {{-- Action Buttons --}}
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <button type="button" data-close-izin-modal
-                        class="w-full cursor-pointer rounded-lg border border-[#dadfe6] bg-white px-4 py-2.5 text-xs font-medium text-[#3d444e] transition-colors hover:bg-slate-50 sm:text-sm">
+                        class="w-full cursor-pointer rounded-lg border border-[#dadfe6] bg-white px-4 py-2 text-xs font-medium text-[#3d444e] transition-colors hover:bg-slate-50 sm:text-sm">
                         Batal
                     </button>
                     <button id="btn-submit-izin" type="submit"
-                        class="w-full cursor-pointer rounded-lg bg-[#4F11F0] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#3f0ec4] sm:text-sm">
+                        class="w-full cursor-pointer rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8] sm:text-sm">
                         Kirim Izin
                     </button>
                 </div>
