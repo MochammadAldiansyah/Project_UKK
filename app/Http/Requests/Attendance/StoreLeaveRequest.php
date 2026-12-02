@@ -12,7 +12,8 @@ use Illuminate\Validation\Rule;
 /**
  * Class StoreLeaveRequest
  *
- * Validasi pengajuan izin atau sakit oleh siswa PKL.
+ * Validasi pengajuan izin, sakit, atau dispensasi sekolah oleh siswa PKL,
+ * termasuk rentang tanggal ketidakhadiran dan lampiran bukti pendukung.
  */
 class StoreLeaveRequest extends FormRequest
 {
@@ -25,7 +26,7 @@ class StoreLeaveRequest extends FormRequest
     }
 
     /**
-     * Aturan validasi input pengajuan izin/sakit.
+     * Aturan validasi input pengajuan ketidakhadiran siswa.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -35,10 +36,17 @@ class StoreLeaveRequest extends FormRequest
             'status' => [
                 'required',
                 'string',
-                Rule::in([AttendanceStatus::Izin->value, AttendanceStatus::Sakit->value]),
+                Rule::in([
+                    AttendanceStatus::Izin->value,
+                    AttendanceStatus::Sakit->value,
+                    AttendanceStatus::Dispensasi->value,
+                ]),
             ],
-            'keterangan' => ['required', 'string', 'min:3', 'max:500'],
+            'tanggal_mulai' => ['nullable', 'date', 'required_with:tanggal_selesai'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'tanggal' => ['nullable', 'date'],
+            'keterangan' => ['required', 'string', 'min:10', 'max:500'],
+            'lampiran' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx'],
         ];
     }
 
@@ -50,12 +58,19 @@ class StoreLeaveRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.required' => 'Jenis keterangan (Izin atau Sakit) wajib dipilih.',
-            'status.in' => 'Jenis keterangan hanya boleh Izin atau Sakit.',
-            'keterangan.required' => 'Alasan atau keterangan wajib diisi.',
-            'keterangan.min' => 'Keterangan minimal berisi 3 karakter.',
-            'keterangan.max' => 'Keterangan maksimal 500 karakter.',
+            'status.required' => 'Jenis ketidakhadiran wajib dipilih.',
+            'status.in' => 'Jenis ketidakhadiran hanya boleh Sakit, Izin, atau Dispensasi Sekolah.',
+            'tanggal_mulai.required_with' => 'Tanggal mulai wajib diisi jika tanggal selesai dipilih.',
+            'tanggal_mulai.date' => 'Format tanggal mulai tidak valid.',
+            'tanggal_selesai.date' => 'Format tanggal selesai tidak valid.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
             'tanggal.date' => 'Format tanggal tidak valid.',
+            'keterangan.required' => 'Alasan atau keterangan wajib diisi.',
+            'keterangan.min' => 'Keterangan terlalu singkat, mohon jelaskan minimal 10 karakter.',
+            'keterangan.max' => 'Keterangan maksimal 500 karakter.',
+            'lampiran.file' => 'Lampiran harus berupa berkas yang valid.',
+            'lampiran.max' => 'Ukuran file lampiran maksimal 10 MB.',
+            'lampiran.mimes' => 'Format lampiran yang didukung: JPG, JPEG, PNG, WEBP, PDF, DOC, atau DOCX.',
         ];
     }
 }

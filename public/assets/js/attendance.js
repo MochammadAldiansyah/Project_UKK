@@ -103,13 +103,21 @@
         const prevBtn = document.getElementById('siswa-prev-page');
         const nextBtn = document.getElementById('siswa-next-page');
 
-        // Modal Izin / Sakit
+        // Modal Izin / Sakit / Dispensasi
         const openLeaveBtn = document.getElementById('btn-open-izin-modal');
         const leaveModal = document.getElementById('izin-modal');
         const closeLeaveBtns = document.querySelectorAll('[data-close-izin-modal]');
         const leaveForm = document.getElementById('izin-form');
         const leaveSubmitBtn = document.getElementById('btn-submit-izin');
         const leaveErrorBox = document.getElementById('izin-form-error');
+        const leaveStartDate = document.getElementById('izin-tanggal-mulai');
+        const leaveEndDate = document.getElementById('izin-tanggal-selesai');
+        const leaveReasonInput = document.getElementById('izin-keterangan');
+        const leaveReasonError = document.getElementById('izin-keterangan-error');
+        const leaveFileInput = document.getElementById('izin-lampiran');
+        const leaveFileLabel = leaveFileInput?.closest('label');
+        const leaveFilePrompt = leaveFileLabel?.querySelector('span.text-xs');
+        const defaultFilePromptHtml = leaveFilePrompt?.innerHTML || '';
 
         const endpoints = {
             fetchUrl: root.dataset.fetchUrl,
@@ -290,6 +298,20 @@
         };
 
         /**
+         * Memperbarui status disabled tombol "Buat Izin" jika siswa masih dalam masa izin aktif.
+         *
+         * @param {{disabled: boolean, hint: string}} leaveButtonState
+         */
+        const updateLeaveButton = (leaveButtonState) => {
+            if (!openLeaveBtn || !leaveButtonState) {
+                return;
+            }
+
+            openLeaveBtn.disabled = Boolean(leaveButtonState.disabled);
+            openLeaveBtn.title = leaveButtonState.hint || '';
+        };
+
+        /**
          * Menerapkan payload JSON terbaru ke seluruh bagian halaman siswa.
          *
          * @param {Object} data
@@ -297,6 +319,7 @@
         const applyPayload = (data) => {
             updateSummaryCards(data.summary);
             updateAbsenButton(data.buttonState || data.button_state);
+            updateLeaveButton(data.leaveButtonState);
             renderRows(data.rows, data.pagination);
             updatePagination(data.pagination);
         };
@@ -374,6 +397,70 @@
             }
         });
 
+        // Nonaktifkan validasi tooltip bawaan browser agar pesan error tampil rapi di bawah textarea
+        if (leaveForm) {
+            leaveForm.noValidate = true;
+        }
+
+        /**
+         * Mengembalikan tanggal hari ini sesuai zona waktu Asia/Jakarta (YYYY-MM-DD).
+         *
+         * @returns {string}
+         */
+        const getTodayJakartaDate = () => {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            }).formatToParts(new Date());
+
+            const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+            return `${map.year}-${map.month}-${map.day}`;
+        };
+
+        /**
+         * Menampilkan atau menyembunyikan pesan error inline di bawah input keterangan.
+         *
+         * @param {string} message
+         */
+        const setReasonError = (message = '') => {
+            if (!leaveReasonError) {
+                return;
+            }
+
+            if (message) {
+                leaveReasonError.textContent = message;
+                leaveReasonError.classList.remove('hidden');
+                leaveReasonInput?.classList.add('border-red-400');
+                leaveReasonInput?.classList.remove('border-[#dadfe6]');
+            } else {
+                leaveReasonError.textContent = '';
+                leaveReasonError.classList.add('hidden');
+                leaveReasonInput?.classList.remove('border-red-400');
+                leaveReasonInput?.classList.add('border-[#dadfe6]');
+            }
+        };
+
+        /**
+         * Memperbarui teks nama file yang dipilih/dijatuhkan pada area lampiran.
+         *
+         * @param {File|null} file
+         */
+        const updateSelectedFileDisplay = (file) => {
+            if (!leaveFilePrompt) {
+                return;
+            }
+
+            if (!file) {
+                leaveFilePrompt.innerHTML = defaultFilePromptHtml;
+                return;
+            }
+
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            leaveFilePrompt.innerHTML = `File dipilih: <span class="font-semibold text-[#4F11F0]">${escapeHtml(file.name)}</span> (${sizeMb} MB)`;
+        };
+
         // Kontrol Modal Buat Izin
         const toggleLeaveModal = (isOpen) => {
             if (!leaveModal) {
@@ -382,13 +469,34 @@
 
             leaveModal.classList.toggle('hidden', !isOpen);
             leaveModal.classList.toggle('flex', isOpen);
+
+            if (isOpen) {
+                const today = getTodayJakartaDate();
+                if (leaveStartDate && !leaveStartDate.value) {
+                    leaveStartDate.value = today;
+                }
+                if (leaveEndDate) {
+                    const baseStart = leaveStartDate?.value || today;
+                    leaveEndDate.min = baseStart;
+                    if (!leaveEndDate.value || leaveEndDate.value < baseStart) {
+                        leaveEndDate.value = baseStart;
+                    }
+                }
+            }
+
             if (leaveErrorBox) {
                 leaveErrorBox.classList.add('hidden');
                 leaveErrorBox.textContent = '';
             }
+            setReasonError('');
         };
 
-        openLeaveBtn?.addEventListener('click', () => toggleLeaveModal(true));
+        openLeaveBtn?.addEventListener('click', () => {
+            if (openLeaveBtn.disabled) {
+                return;
+            }
+            toggleLeaveModal(true);
+        });
         closeLeaveBtns.forEach((btn) => btn.addEventListener('click', () => toggleLeaveModal(false)));
         leaveModal?.addEventListener('click', (event) => {
             if (event.target === leaveModal) {
@@ -396,17 +504,92 @@
             }
         });
 
+        leaveStartDate?.addEventListener('change', () => {
+            if (!leaveEndDate || !leaveStartDate.value) {
+                return;
+            }
+
+            leaveEndDate.min = leaveStartDate.value;
+            if (!leaveEndDate.value || leaveEndDate.value < leaveStartDate.value) {
+                leaveEndDate.value = leaveStartDate.value;
+            }
+        });
+
+        leaveReasonInput?.addEventListener('input', () => {
+            const val = leaveReasonInput.value.trim();
+            if (val.length >= 10) {
+                setReasonError('');
+            }
+        });
+
+        leaveFileInput?.addEventListener('change', () => {
+            const selected = leaveFileInput.files?.[0] || null;
+            updateSelectedFileDisplay(selected);
+        });
+
+        if (leaveFileLabel && leaveFileInput) {
+            ['dragenter', 'dragover'].forEach((eventName) => {
+                leaveFileLabel.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    leaveFileLabel.classList.add('border-[#4F11F0]', 'bg-slate-50/50');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach((eventName) => {
+                leaveFileLabel.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    leaveFileLabel.classList.remove('border-[#4F11F0]', 'bg-slate-50/50');
+                });
+            });
+
+            leaveFileLabel.addEventListener('drop', (event) => {
+                const droppedFiles = event.dataTransfer?.files;
+                if (droppedFiles && droppedFiles.length > 0) {
+                    const transfer = new DataTransfer();
+                    transfer.items.add(droppedFiles[0]);
+                    leaveFileInput.files = transfer.files;
+                    updateSelectedFileDisplay(droppedFiles[0]);
+                }
+            });
+        }
+
         leaveForm?.addEventListener('submit', async (event) => {
             event.preventDefault();
             if (!endpoints.izinUrl) {
                 return;
             }
 
+            if (leaveErrorBox) {
+                leaveErrorBox.classList.add('hidden');
+                leaveErrorBox.textContent = '';
+            }
+            setReasonError('');
+
+            // Validasi keterangan di sisi client agar langsung tampil di bawah textarea
+            const reasonText = (leaveReasonInput?.value || '').trim();
+            if (reasonText.length === 0) {
+                setReasonError('Alasan/keterangan wajib diisi agar pengajuan dapat diproses.');
+                leaveReasonInput?.focus();
+                return;
+            }
+            if (reasonText.length < 10) {
+                setReasonError('Keterangan terlalu singkat, mohon jelaskan minimal 10 karakter.');
+                leaveReasonInput?.focus();
+                return;
+            }
+
+            // Validasi ukuran file maksimal 10 MB sebelum diunggah
+            const selectedFile = leaveFileInput?.files?.[0];
+            if (selectedFile && selectedFile.size > 10 * 1024 * 1024) {
+                if (leaveErrorBox) {
+                    leaveErrorBox.textContent = 'Ukuran file lampiran maksimal 10 MB.';
+                    leaveErrorBox.classList.remove('hidden');
+                }
+                return;
+            }
+
             const formData = new FormData(leaveForm);
-            const payload = {
-                status: formData.get('status'),
-                keterangan: formData.get('keterangan'),
-            };
+            const previousSubmitText = leaveSubmitBtn?.textContent || 'Kirim Izin';
 
             if (leaveSubmitBtn) {
                 leaveSubmitBtn.disabled = true;
@@ -418,17 +601,28 @@
                     method: 'POST',
                     headers: {
                         Accept: 'application/json',
-                        'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': getCsrfToken(),
                         'X-Requested-With': 'XMLHttpRequest',
                     },
-                    body: JSON.stringify(payload),
+                    body: formData,
                 });
 
                 const data = await response.json();
 
                 if (!response.ok) {
-                    if (leaveErrorBox) {
+                    const errors = data.errors || {};
+                    if (errors.keterangan && errors.keterangan.length > 0) {
+                        setReasonError(errors.keterangan[0]);
+                    }
+
+                    const otherErrors = Object.entries(errors)
+                        .filter(([field]) => field !== 'keterangan')
+                        .flatMap(([, messages]) => messages);
+
+                    if (otherErrors.length > 0 && leaveErrorBox) {
+                        leaveErrorBox.textContent = otherErrors[0];
+                        leaveErrorBox.classList.remove('hidden');
+                    } else if (!errors.keterangan && leaveErrorBox) {
                         leaveErrorBox.textContent = data.message || 'Gagal menyimpan pengajuan.';
                         leaveErrorBox.classList.remove('hidden');
                     }
@@ -436,6 +630,8 @@
                 }
 
                 leaveForm.reset();
+                updateSelectedFileDisplay(null);
+                setReasonError('');
                 toggleLeaveModal(false);
                 applyPayload(data);
                 showAlert(data.message || 'Pengajuan berhasil disimpan.', 'success');
@@ -447,7 +643,7 @@
             } finally {
                 if (leaveSubmitBtn) {
                     leaveSubmitBtn.disabled = false;
-                    leaveSubmitBtn.textContent = 'Kirim Pengajuan';
+                    leaveSubmitBtn.textContent = previousSubmitText;
                 }
             }
         });

@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -110,27 +111,46 @@ class SiswaDashboardController extends Controller
     }
 
     /**
-     * Menyimpan pengajuan izin atau sakit dari siswa.
+     * Menyimpan pengajuan izin, sakit, atau dispensasi sekolah dari siswa
+     * beserta rentang tanggal dan lampiran bukti pendukung (opsional).
      */
     public function storeIzin(StoreLeaveRequest $request): JsonResponse|RedirectResponse
     {
         /** @var User $student */
         $student = $request->user();
         $validated = $request->validated();
+        $timezone = $this->attendanceService->timezone();
 
         $status = AttendanceStatus::from($validated['status']);
-        $targetDate = ! empty($validated['tanggal'])
-            ? Carbon::parse($validated['tanggal'], $this->attendanceService->timezone())
+        $rawStart = $validated['tanggal_mulai'] ?? $validated['tanggal'] ?? null;
+        $startDate = ! empty($rawStart)
+            ? Carbon::parse($rawStart, $timezone)
             : $this->attendanceService->now();
 
+        $endDate = ! empty($validated['tanggal_selesai'])
+            ? Carbon::parse($validated['tanggal_selesai'], $timezone)
+            : $startDate->copy();
+
+        $lampiranPath = null;
+        if ($request->hasFile('lampiran')) {
+            $lampiranPath = $request->file('lampiran')?->store('absensi-lampiran', 'public');
+        }
+
         try {
-            $this->attendanceService->recordStudentLeave(
+            $createdRecords = $this->attendanceService->recordStudentLeave(
                 $student,
                 $status,
                 $validated['keterangan'],
-                $targetDate
+                $startDate,
+                $endDate,
+                $lampiranPath
             );
         } catch (ValidationException $exception) {
+            // Hapus file lampiran yang baru terunggah jika penyimpanan dibatalkan oleh validasi bisnis
+            if ($lampiranPath !== null) {
+                Storage::disk('public')->delete($lampiranPath);
+            }
+
             $errorMessage = $exception->validator->errors()->first() ?: 'Gagal menyimpan pengajuan.';
 
             if ($request->expectsJson()) {
@@ -140,10 +160,13 @@ class SiswaDashboardController extends Controller
                 ], 422);
             }
 
-            return back()->withErrors($exception->errors());
+            return back()->withErrors($exception->errors())->withInput();
         }
 
-        $successMessage = "Pengajuan {$status->label()} berhasil disimpan.";
+        $daysCount = $createdRecords->count();
+        $successMessage = $daysCount > 1
+            ? "Pengajuan {$status->label()} selama {$daysCount} hari berhasil disimpan."
+            : "Pengajuan {$status->label()} berhasil disimpan.";
 
         if ($request->expectsJson()) {
             return response()->json(array_merge(
@@ -223,6 +246,7 @@ class SiswaDashboardController extends Controller
         $company = $this->attendanceService->resolveCompanyForStudent($student);
         $todayAttendance = $this->attendanceService->getStudentAttendanceForDate($student, $now);
         $buttonState = $this->attendanceService->getStudentButtonState($student, $todayAttendance, $company, $now);
+        $leaveButtonState = $this->attendanceService->getStudentLeaveButtonState($student, $now);
         $summary = $this->attendanceService->getStudentSummary($student);
         $attendances = $this->attendanceService->getStudentAttendanceHistory($student, 10);
 
@@ -237,6 +261,7 @@ class SiswaDashboardController extends Controller
             'summary' => $summary,
             'todayAttendance' => $todayAttendance,
             'buttonState' => $buttonState,
+            'leaveButtonState' => $leaveButtonState,
             'attendances' => $attendances,
             'rows' => $rows,
             'pagination' => [

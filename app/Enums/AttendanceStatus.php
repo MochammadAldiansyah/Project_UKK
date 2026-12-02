@@ -14,6 +14,7 @@ enum AttendanceStatus: string
     case Hadir = 'hadir';
     case Izin = 'izin';
     case Sakit = 'sakit';
+    case Dispensasi = 'dispensasi';
     case Alpha = 'alpha';
 
     /**
@@ -25,6 +26,7 @@ enum AttendanceStatus: string
             self::Hadir => 'Hadir',
             self::Izin => 'Izin',
             self::Sakit => 'Sakit',
+            self::Dispensasi => 'Dispensasi',
             self::Alpha => 'Alpha',
         };
     }
@@ -37,6 +39,7 @@ enum AttendanceStatus: string
         return match ($this) {
             self::Hadir => 'bg-[#e6fcee] text-[#004e1d]',
             self::Izin, self::Sakit => 'bg-[#fff7e6] text-[#cc8b00]',
+            self::Dispensasi => 'bg-[#e9effd] text-[#1e4fbc]',
             self::Alpha => 'bg-[#fde6e6] text-[#6b0101]',
         };
     }

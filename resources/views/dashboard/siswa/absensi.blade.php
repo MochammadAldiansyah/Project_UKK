@@ -107,7 +107,9 @@
                 Ekspor Absensi
             </a>
             <button id="btn-open-izin-modal" type="button"
-                class="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg bg-[#2563eb] px-4 text-xs font-medium text-white transition-all duration-200 hover:bg-[#1e4fbc] sm:text-sm cursor-pointer">
+                title="{{ $leaveButtonState['hint'] }}"
+                @disabled($leaveButtonState['disabled'])
+                class="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg bg-[#2563eb] px-4 text-xs font-medium text-white transition-all duration-200 hover:bg-[#1e4fbc] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm cursor-pointer">
                 Buat Izin
             </button>
         </div>
@@ -286,9 +288,12 @@
                 {{-- Alasan/Keterangan Lengkap --}}
                 <div>
                     <label for="izin-keterangan" class="mb-2 block text-sm font-medium text-[#233b56]">Alasan/Keterangan Lengkap</label>
-                    <textarea id="izin-keterangan" name="keterangan" rows="4" required minlength="3" maxlength="500"
+                    <textarea id="izin-keterangan" name="keterangan" rows="4" required minlength="10" maxlength="500"
                         placeholder="Tuliskan alasan ketidakhadiran"
                         class="w-full rounded-xl border border-[#dadfe6] bg-white px-3.5 py-2.5 text-sm text-[#3d444e] placeholder:text-[#98a2b3] focus:border-[#4F11F0] focus:outline-none"></textarea>
+                    <p id="izin-keterangan-error" class="mt-1.5 {{ $errors->has('keterangan') ? '' : 'hidden' }} text-xs font-medium text-red-500">
+                        {{ $errors->first('keterangan') }}
+                    </p>
                 </div>
 
                 {{-- Lampiran Bukti Pendukung --}}

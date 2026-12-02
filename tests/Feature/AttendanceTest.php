@@ -12,6 +12,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -296,5 +298,149 @@ class AttendanceTest extends TestCase
         $this->actingAs($this->companyUser)
             ->postJson(route('dashboard.siswa.absensi.store'))
             ->assertForbidden();
+    }
+
+    public function test_leave_modal_validates_short_reason_and_invalid_date_range(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 8, 0, 0, 'Asia/Jakarta'));
+
+        // Keterangan terlalu singkat (< 10 karakter) harus mengembalikan pesan error pada field keterangan
+        $shortReasonResponse = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'sakit',
+                'tanggal_mulai' => '2026-12-02',
+                'tanggal_selesai' => '2026-12-02',
+                'keterangan' => 'Demam',
+            ]);
+
+        $shortReasonResponse->assertStatus(422)
+            ->assertJsonValidationErrors(['keterangan']);
+
+        // Tanggal selesai lebih awal dari tanggal mulai harus ditolak
+        $invalidRangeResponse = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'izin',
+                'tanggal_mulai' => '2026-12-05',
+                'tanggal_selesai' => '2026-12-03',
+                'keterangan' => 'Keperluan keluarga mendadak di luar kota.',
+            ]);
+
+        $invalidRangeResponse->assertStatus(422)
+            ->assertJsonValidationErrors(['tanggal_selesai']);
+    }
+
+    public function test_student_can_submit_dispensasi_date_range_with_attachment_and_syncs_with_company(): void
+    {
+        Storage::fake('public');
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 8, 0, 0, 'Asia/Jakarta'));
+
+        $file = UploadedFile::fake()->create('surat-tugas.pdf', 512, 'application/pdf');
+
+        $response = $this->actingAs($this->student)
+            ->post(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'dispensasi',
+                'tanggal_mulai' => '2026-12-02',
+                'tanggal_selesai' => '2026-12-04',
+                'keterangan' => 'Mengikuti lomba kompetensi siswa tingkat provinsi.',
+                'lampiran' => $file,
+            ], ['Accept' => 'application/json']);
+
+        $response->assertOk()
+            ->assertJsonPath('summary.total_absensi', 3)
+            ->assertJsonPath('summary.total_izin_sakit', 3)
+            ->assertJsonPath('buttonState.action', 'leave')
+            ->assertJsonPath('buttonState.disabled', true);
+
+        $this->assertDatabaseCount('absensis', 3);
+
+        $firstRecord = Absensi::query()->where('user_id', $this->student->id)->firstOrFail();
+        $this->assertNotNull($firstRecord->lampiran_path);
+        Storage::disk('public')->assertExists($firstRecord->lampiran_path);
+
+        // Pastikan status dispensasi juga terintegrasi ke halaman perusahaan pada tanggal dalam rentang
+        $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-03']))
+            ->assertOk()
+            ->assertJsonPath('stats.total_izin_sakit', 1)
+            ->assertJsonPath('stats.belum_absen', 0)
+            ->assertJsonPath('rows.0.status_label', 'Dispensasi');
+    }
+
+    public function test_overlapping_leave_date_cleans_up_uploaded_attachment(): void
+    {
+        Storage::fake('public');
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 6, 30, 0, 'Asia/Jakarta'));
+
+        // Siswa sudah absen masuk pada 2026-12-02
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertOk();
+
+        $file = UploadedFile::fake()->create('surat-sakit.pdf', 256, 'application/pdf');
+
+        $response = $this->actingAs($this->student)
+            ->post(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'sakit',
+                'tanggal_mulai' => '2026-12-02',
+                'tanggal_selesai' => '2026-12-03',
+                'keterangan' => 'Sakit demam dan harus istirahat di rumah.',
+                'lampiran' => $file,
+            ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['tanggal_mulai']);
+
+        // Pastikan record tetap hanya 1 dan file orphan dihapus
+        $this->assertDatabaseCount('absensis', 1);
+        $this->assertSame([], Storage::disk('public')->allFiles('absensi-lampiran'));
+    }
+
+    public function test_leave_button_is_disabled_during_active_leave_range_and_re_enables_on_return_date(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 8, 0, 0, 'Asia/Jakarta'));
+
+        // Sebelum mengajukan izin, tombol Buat Izin aktif
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('leaveButtonState.disabled', false);
+
+        // Siswa mengajukan izin dari tanggal 2 s/d 5 Desember 2026
+        $submitResponse = $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'izin',
+                'tanggal_mulai' => '2026-12-02',
+                'tanggal_selesai' => '2026-12-05',
+                'keterangan' => 'Menghadiri acara keluarga di luar kota.',
+            ]);
+
+        $submitResponse->assertOk()
+            ->assertJsonPath('leaveButtonState.disabled', true)
+            ->assertJsonPath('leaveButtonState.until', '2026-12-05')
+            ->assertJsonPath('leaveButtonState.return_date', '2026-12-06');
+
+        // Pada tanggal 4 Desember (masih masa izin), tombol tetap disable dan pengajuan baru ditolak
+        Carbon::setTestNow(Carbon::create(2026, 12, 4, 8, 0, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('leaveButtonState.disabled', true);
+
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'sakit',
+                'tanggal_mulai' => '2026-12-04',
+                'tanggal_selesai' => '2026-12-04',
+                'keterangan' => 'Masih kurang sehat dan butuh istirahat.',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['status']);
+
+        // Pada tanggal 6 Desember (kembali masuk), tombol Buat Izin otomatis terbuka kembali
+        Carbon::setTestNow(Carbon::create(2026, 12, 6, 8, 0, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('leaveButtonState.disabled', false);
     }
 }

@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $jam_pulang
  * @property bool $is_terlambat
  * @property string|null $keterangan
+ * @property string|null $lampiran_path
  */
 class Absensi extends Model
 {
@@ -50,6 +51,7 @@ class Absensi extends Model
         'jam_pulang',
         'is_terlambat',
         'keterangan',
+        'lampiran_path',
     ];
 
     /**

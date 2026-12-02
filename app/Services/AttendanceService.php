@@ -10,10 +10,12 @@ use App\Models\Perusahaan;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -272,7 +274,10 @@ class AttendanceService
     }
 
     /**
-     * Mencatat pengajuan izin atau sakit siswa untuk tanggal hari ini (atau tanggal pilihan).
+     * Mencatat pengajuan ketidakhadiran siswa (Izin, Sakit, atau Dispensasi Sekolah)
+     * untuk satu hari maupun rentang tanggal tertentu beserta lampiran bukti opsional.
+     *
+     * @return Collection<int, Absensi>
      *
      * @throws ValidationException
      */
@@ -280,41 +285,99 @@ class AttendanceService
         User $student,
         AttendanceStatus $status,
         string $keterangan,
-        ?CarbonInterface $date = null
-    ): Absensi {
-        if (! in_array($status, [AttendanceStatus::Izin, AttendanceStatus::Sakit], true)) {
+        ?CarbonInterface $startDate = null,
+        ?CarbonInterface $endDate = null,
+        ?string $lampiranPath = null
+    ): Collection {
+        if (! in_array($status, [AttendanceStatus::Izin, AttendanceStatus::Sakit, AttendanceStatus::Dispensasi], true)) {
             throw ValidationException::withMessages([
-                'status' => 'Status pengajuan hanya boleh Izin atau Sakit.',
+                'status' => 'Status pengajuan hanya boleh Izin, Sakit, atau Dispensasi Sekolah.',
             ]);
         }
 
-        $targetDate = ($date !== null ? Carbon::instance($date) : $this->now())
+        $timezone = $this->timezone();
+        $start = ($startDate !== null ? Carbon::instance($startDate) : $this->now())
             ->copy()
-            ->timezone($this->timezone())
-            ->toDateString();
+            ->timezone($timezone)
+            ->startOfDay();
+
+        $end = ($endDate !== null ? Carbon::instance($endDate) : $start->copy())
+            ->copy()
+            ->timezone($timezone)
+            ->startOfDay();
+
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages([
+                'tanggal_selesai' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+            ]);
+        }
+
+        $totalDays = (int) $start->diffInDays($end) + 1;
+
+        if ($totalDays > 31) {
+            throw ValidationException::withMessages([
+                'tanggal_selesai' => 'Rentang pengajuan izin maksimal 31 hari dalam satu pengajuan.',
+            ]);
+        }
 
         $company = $this->resolveCompanyForStudent($student);
+        $todayString = $this->now()->toDateString();
+        $dates = collect(CarbonPeriod::create($start, $end))
+            ->map(fn (CarbonInterface $day): string => $day->format('Y-m-d'))
+            ->values();
 
-        return DB::transaction(function () use ($student, $company, $targetDate, $status, $keterangan): Absensi {
-            $existing = Absensi::query()
+        return DB::transaction(function () use ($student, $company, $dates, $todayString, $status, $keterangan, $lampiranPath): Collection {
+            $activeLeave = Absensi::query()
                 ->where('user_id', $student->id)
-                ->whereDate('tanggal', $targetDate)
+                ->whereDate('tanggal', '>=', $todayString)
+                ->whereIn('status', [
+                    AttendanceStatus::Izin->value,
+                    AttendanceStatus::Sakit->value,
+                    AttendanceStatus::Dispensasi->value,
+                ])
+                ->orderByDesc('tanggal')
                 ->lockForUpdate()
                 ->first();
 
-            if ($existing !== null) {
+            if ($activeLeave !== null) {
+                $returnDate = $activeLeave->tanggal->copy()->addDay()->format('d/m/Y');
+
                 throw ValidationException::withMessages([
-                    'status' => 'Absensi pada tanggal tersebut sudah tercatat sebelumnya.',
+                    'status' => "Anda masih dalam masa izin hingga {$activeLeave->tanggal->format('d/m/Y')}. Pengajuan baru dapat dilakukan mulai {$returnDate}.",
                 ]);
             }
 
-            return Absensi::query()->create([
-                'user_id' => $student->id,
-                'perusahaan_id' => $company->id,
-                'tanggal' => $targetDate,
-                'status' => $status,
-                'keterangan' => trim($keterangan),
-            ]);
+            $conflicts = Absensi::query()
+                ->where('user_id', $student->id)
+                ->whereBetween('tanggal', [$dates->first(), $dates->last()])
+                ->lockForUpdate()
+                ->get();
+
+            if ($conflicts->isNotEmpty()) {
+                $conflictDates = $conflicts
+                    ->map(fn (Absensi $item): string => $item->tanggal->format('d/m/Y'))
+                    ->implode(', ');
+
+                throw ValidationException::withMessages([
+                    'tanggal_mulai' => "Absensi atau izin pada tanggal {$conflictDates} sudah tercatat sebelumnya.",
+                ]);
+            }
+
+            $created = collect();
+            $cleanReason = trim($keterangan);
+
+            foreach ($dates as $dateString) {
+                $created->push(Absensi::query()->create([
+                    'user_id' => $student->id,
+                    'perusahaan_id' => $company->id,
+                    'tanggal' => $dateString,
+                    'status' => $status,
+                    'keterangan' => $cleanReason,
+                    'lampiran_path' => $lampiranPath,
+                ]));
+            }
+
+            return $created;
         });
     }
 
@@ -407,6 +470,57 @@ class AttendanceService
     }
 
     /**
+     * Menentukan status tombol "Buat Izin" siswa secara real-time.
+     * Jika siswa masih berada dalam masa izin/sakit/dispensasi (mis. tanggal 2-5),
+     * tombol dinonaktifkan otomatis hingga tanggal kembali masuk (tanggal 6).
+     *
+     * @return array{
+     *     disabled: bool,
+     *     until: string|null,
+     *     return_date: string|null,
+     *     hint: string,
+     * }
+     */
+    public function getStudentLeaveButtonState(
+        User $student,
+        ?CarbonInterface $currentTime = null
+    ): array {
+        $today = ($currentTime !== null ? Carbon::instance($currentTime) : $this->now())
+            ->copy()
+            ->timezone($this->timezone())
+            ->startOfDay();
+
+        $latestActiveLeave = Absensi::query()
+            ->where('user_id', $student->id)
+            ->whereDate('tanggal', '>=', $today->toDateString())
+            ->whereIn('status', [
+                AttendanceStatus::Izin->value,
+                AttendanceStatus::Sakit->value,
+                AttendanceStatus::Dispensasi->value,
+            ])
+            ->orderByDesc('tanggal')
+            ->first();
+
+        if ($latestActiveLeave === null) {
+            return [
+                'disabled' => false,
+                'until' => null,
+                'return_date' => null,
+                'hint' => 'Ajukan izin, sakit, atau dispensasi sekolah.',
+            ];
+        }
+
+        $returnDate = $latestActiveLeave->tanggal->copy()->addDay();
+
+        return [
+            'disabled' => true,
+            'until' => $latestActiveLeave->tanggal->toDateString(),
+            'return_date' => $returnDate->toDateString(),
+            'hint' => "Izin aktif s/d {$latestActiveLeave->tanggal->format('d/m/Y')}. Tombol aktif kembali pada {$returnDate->format('d/m/Y')}.",
+        ];
+    }
+
+    /**
      * Menghitung ringkasan total absensi untuk 4 card di halaman Absensi Siswa secara real-time.
      *
      * @return array{
@@ -427,12 +541,13 @@ class AttendanceService
         $hadir = (int) ($counts[AttendanceStatus::Hadir->value] ?? 0);
         $izin = (int) ($counts[AttendanceStatus::Izin->value] ?? 0);
         $sakit = (int) ($counts[AttendanceStatus::Sakit->value] ?? 0);
+        $dispensasi = (int) ($counts[AttendanceStatus::Dispensasi->value] ?? 0);
         $alpha = (int) ($counts[AttendanceStatus::Alpha->value] ?? 0);
 
         return [
-            'total_absensi' => $hadir + $izin + $sakit + $alpha,
+            'total_absensi' => $hadir + $izin + $sakit + $dispensasi + $alpha,
             'total_kehadiran' => $hadir,
-            'total_izin_sakit' => $izin + $sakit,
+            'total_izin_sakit' => $izin + $sakit + $dispensasi,
             'total_alpha' => $alpha,
         ];
     }
@@ -469,7 +584,8 @@ class AttendanceService
 
         $hadir = (int) ($counts[AttendanceStatus::Hadir->value] ?? 0);
         $izinSakit = (int) ($counts[AttendanceStatus::Izin->value] ?? 0)
-            + (int) ($counts[AttendanceStatus::Sakit->value] ?? 0);
+            + (int) ($counts[AttendanceStatus::Sakit->value] ?? 0)
+            + (int) ($counts[AttendanceStatus::Dispensasi->value] ?? 0);
         $alpha = (int) ($counts[AttendanceStatus::Alpha->value] ?? 0);
         $total = $hadir + $izinSakit + $alpha;
 
@@ -579,7 +695,8 @@ class AttendanceService
 
         $hadir = (int) ($statusCounts[AttendanceStatus::Hadir->value] ?? 0);
         $izinSakit = (int) ($statusCounts[AttendanceStatus::Izin->value] ?? 0)
-            + (int) ($statusCounts[AttendanceStatus::Sakit->value] ?? 0);
+            + (int) ($statusCounts[AttendanceStatus::Sakit->value] ?? 0)
+            + (int) ($statusCounts[AttendanceStatus::Dispensasi->value] ?? 0);
         $alpha = (int) ($statusCounts[AttendanceStatus::Alpha->value] ?? 0);
         $belumAbsen = max(0, $totalSiswa - ($hadir + $izinSakit + $alpha));
 
@@ -712,6 +829,7 @@ class AttendanceService
      *     jam_pulang: string|null,
      *     jam_pulang_badge_class: string,
      *     keterangan: string,
+     *     lampiran_url: string|null,
      * }
      */
     public function formatCompanyRow(User $student, CarbonInterface $date): array
@@ -737,6 +855,7 @@ class AttendanceService
                 'jam_pulang' => null,
                 'jam_pulang_badge_class' => '',
                 'keterangan' => '-',
+                'lampiran_url' => null,
             ];
         }
 
@@ -759,6 +878,7 @@ class AttendanceService
             'jam_pulang' => $jamPulang,
             'jam_pulang_badge_class' => 'bg-[#e6fcee] text-[#004e1d]',
             'keterangan' => $absensi->keterangan ?: '-',
+            'lampiran_url' => $absensi->lampiran_path ? Storage::disk('public')->url($absensi->lampiran_path) : null,
         ];
     }
 
@@ -779,6 +899,7 @@ class AttendanceService
      *     jam_pulang: string|null,
      *     jam_pulang_badge_class: string,
      *     keterangan: string,
+     *     lampiran_url: string|null,
      * }
      */
     public function formatStudentRow(Absensi $absensi, string $studentName): array
@@ -798,6 +919,7 @@ class AttendanceService
             'jam_pulang' => $absensi->formattedJamPulang(),
             'jam_pulang_badge_class' => 'bg-[#e6fcee] text-[#004e1d]',
             'keterangan' => $absensi->keterangan ?: '-',
+            'lampiran_url' => $absensi->lampiran_path ? Storage::disk('public')->url($absensi->lampiran_path) : null,
         ];
     }
 }
