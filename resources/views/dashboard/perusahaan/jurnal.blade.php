@@ -161,6 +161,14 @@
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
+                                        data-open-jurnal-detail
+                                        data-tanggal="Rabu, 25 November 2026"
+                                        data-nama="NATHAN GRISELLA"
+                                        data-sekolah="SMK ANTARTIKA 1 SIDOARJO"
+                                        data-kegiatan="Bubut"
+                                        data-waktu="17:23"
+                                        data-deskripsi="Proses membubut permukaan benda kerja agar halus dan presisi sesuai ukuran."
+                                        data-bukti="{{ asset('assets/image/jurnal/bukti-1.png') }}"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
                                         aria-label="Lihat jurnal Bubut">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -183,6 +191,14 @@
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
+                                        data-open-jurnal-detail
+                                        data-tanggal="Jum'at, 20 November 2026"
+                                        data-nama="NATHAN GRISELLA"
+                                        data-sekolah="SMK ANTARTIKA 1 SIDOARJO"
+                                        data-kegiatan="Pelatihan"
+                                        data-waktu="19:00"
+                                        data-deskripsi="Mengikuti pelatihan internal untuk meningkatkan pemahaman, keterampilan, dan kesiapan dalam menjalankan tugas kerja."
+                                        data-bukti="{{ asset('assets/image/jurnal/bukti-4.png') }}"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
                                         aria-label="Lihat jurnal Penggunaan CNC">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -205,6 +221,14 @@
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
+                                        data-open-jurnal-detail
+                                        data-tanggal="Jum'at, 20 November 2026"
+                                        data-nama="NATHAN GRISELLA"
+                                        data-sekolah="SMK ANTARTIKA 1 SIDOARJO"
+                                        data-kegiatan="Pelatihan"
+                                        data-waktu="19:00"
+                                        data-deskripsi="Mengikuti pelatihan internal untuk meningkatkan pemahaman, keterampilan, dan kesiapan dalam menjalankan tugas kerja."
+                                        data-bukti="{{ asset('assets/image/jurnal/bukti-4.png') }}"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
                                         aria-label="Lihat jurnal Penggunaan CNC">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -227,6 +251,14 @@
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
+                                        data-open-jurnal-detail
+                                        data-tanggal="Jum'at, 20 November 2026"
+                                        data-nama="NATHAN GRISELLA"
+                                        data-sekolah="SMK ANTARTIKA 1 SIDOARJO"
+                                        data-kegiatan="Pelatihan"
+                                        data-waktu="19:00"
+                                        data-deskripsi="Mengikuti pelatihan internal untuk meningkatkan pemahaman, keterampilan, dan kesiapan dalam menjalankan tugas kerja."
+                                        data-bukti="{{ asset('assets/image/jurnal/bukti-4.png') }}"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
                                         aria-label="Lihat jurnal Penggunaan CNC">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -249,6 +281,14 @@
                             <td class="px-4 py-4">
                                 <div class="flex justify-center">
                                     <button type="button"
+                                        data-open-jurnal-detail
+                                        data-tanggal="Jum'at, 20 November 2026"
+                                        data-nama="NATHAN GRISELLA"
+                                        data-sekolah="SMK ANTARTIKA 1 SIDOARJO"
+                                        data-kegiatan="Pelatihan"
+                                        data-waktu="19:00"
+                                        data-deskripsi="Mengikuti pelatihan internal untuk meningkatkan pemahaman, keterampilan, dan kesiapan dalam menjalankan tugas kerja."
+                                        data-bukti="{{ asset('assets/image/jurnal/bukti-4.png') }}"
                                         class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
                                         aria-label="Lihat jurnal Penggunaan CNC">
                                         <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -292,4 +332,10 @@
             </div>
         </section>
     </div>
+
+    <x-jurnal-detail-modal />
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/jurnal.js') }}"></script>
+@endpush
