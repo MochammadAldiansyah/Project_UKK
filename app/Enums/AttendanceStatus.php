@@ -32,6 +32,20 @@ enum AttendanceStatus: string
     }
 
     /**
+     * Mengembalikan daftar nilai status ketidakhadiran yang sah (izin, sakit, dispensasi).
+     *
+     * @return list<string>
+     */
+    public static function excusedValues(): array
+    {
+        return [
+            self::Izin->value,
+            self::Sakit->value,
+            self::Dispensasi->value,
+        ];
+    }
+
+    /**
      * Mengembalikan kelas Tailwind untuk badge status pada tabel absensi.
      */
     public function badgeClasses(): string

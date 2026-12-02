@@ -54,14 +54,7 @@ class PerusahaanAbsensiController extends Controller
             'divisions' => $divisions,
             'rows' => $rows,
             'paginator' => $paginator,
-            'pagination' => [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-                'from' => $paginator->firstItem() ?? 0,
-                'to' => $paginator->lastItem() ?? 0,
-            ],
+            'pagination' => $this->attendanceService->formatPagination($paginator),
             'filters' => [
                 'search' => $filters['search'],
                 'divisi' => $filters['divisi'],
@@ -76,16 +69,6 @@ class PerusahaanAbsensiController extends Controller
                 'next' => $selectedDate->copy()->addDay()->toDateString(),
                 'is_today' => $selectedDate->isSameDay($now),
             ],
-            'schedule' => [
-                'jam_masuk_mulai' => $company->jamMasukMulaiFormatted(),
-                'jam_masuk_selesai' => $company->jamMasukSelesaiFormatted(),
-                'jam_pulang' => $company->jamPulangFormatted(),
-            ],
-            'server_now' => [
-                'iso' => $now->toIso8601String(),
-                'time' => $now->format('H:i:s'),
-                'date_label' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
-            ],
         ];
 
         if ($request->expectsJson()) {
@@ -95,8 +78,6 @@ class PerusahaanAbsensiController extends Controller
                 'pagination' => $payload['pagination'],
                 'filters' => $payload['filters'],
                 'date_info' => $payload['date_info'],
-                'schedule' => $payload['schedule'],
-                'server_now' => $payload['server_now'],
             ]);
         }
 
@@ -118,41 +99,31 @@ class PerusahaanAbsensiController extends Controller
 
         $filename = 'rekap-absensi-' . $selectedDate->format('Y-m-d') . '.csv';
 
-        return response()->streamDownload(function () use ($students, $selectedDate): void {
-            $handle = fopen('php://output', 'w');
+        $csvRows = $students->values()->map(function ($student, int $index) use ($selectedDate): array {
+            $row = $this->attendanceService->formatCompanyRow($student, $selectedDate);
+            $statusText = $row['status_label'];
 
-            if ($handle === false) {
-                return;
+            if ($row['is_terlambat']) {
+                $statusText .= ' (Terlambat)';
             }
 
-            // UTF-8 BOM agar Excel mengenali karakter Unicode dengan tepat
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, ['No', 'Nama Siswa', 'Divisi', 'Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan']);
+            return [
+                $index + 1,
+                $row['name'],
+                $row['divisi'],
+                $row['tanggal_formatted'],
+                $statusText,
+                $row['jam_masuk'] ?? '-',
+                $row['jam_pulang'] ?? '-',
+                $row['keterangan'],
+            ];
+        });
 
-            foreach ($students as $index => $student) {
-                $row = $this->attendanceService->formatCompanyRow($student, $selectedDate);
-                $statusText = $row['status_label'];
-
-                if ($row['is_terlambat']) {
-                    $statusText .= ' (Terlambat)';
-                }
-
-                fputcsv($handle, [
-                    $index + 1,
-                    $row['name'],
-                    $row['divisi'],
-                    $row['tanggal_formatted'],
-                    $statusText,
-                    $row['jam_masuk'] ?? '-',
-                    $row['jam_pulang'] ?? '-',
-                    $row['keterangan'],
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return $this->attendanceService->streamCsvDownload(
+            $filename,
+            ['No', 'Nama Siswa', 'Divisi', 'Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan'],
+            $csvRows
+        );
     }
 
     /**

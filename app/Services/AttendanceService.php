@@ -10,13 +10,14 @@ use App\Models\Perusahaan;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
-use Carbon\CarbonPeriod;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Class AttendanceService
@@ -59,6 +60,7 @@ class AttendanceService
      */
     public function getDefaultCompany(): Perusahaan
     {
+        /** @var Perusahaan|null $company */
         $company = Perusahaan::query()
             ->where('is_default', true)
             ->first()
@@ -68,6 +70,7 @@ class AttendanceService
             return $company;
         }
 
+        /** @var Perusahaan */
         return Perusahaan::query()->create([
             'nama' => 'PT. HUMMA TEKNOLOGI INDONESIA',
             'alamat' => 'Perum Gpa Blok A',
@@ -111,6 +114,7 @@ class AttendanceService
             ->timezone($this->timezone())
             ->toDateString();
 
+        /** @var Absensi|null */
         return Absensi::query()
             ->where('user_id', $student->id)
             ->whereDate('tanggal', $targetDate)
@@ -185,6 +189,7 @@ class AttendanceService
     ): array {
         $startMinute = $company->jamMasukMulaiFormatted();
         $endMinute = $company->jamMasukSelesaiFormatted();
+        $checkoutMinute = $company->jamPulangFormatted();
 
         if ($timeMinute < $startMinute) {
             throw ValidationException::withMessages([
@@ -192,15 +197,22 @@ class AttendanceService
             ]);
         }
 
+        if ($timeMinute >= $checkoutMinute) {
+            throw ValidationException::withMessages([
+                'absensi' => "Waktu absen masuk telah ditutup karena sudah memasuki jam pulang ({$checkoutMinute} WIB).",
+            ]);
+        }
+
         $isTerlambat = $timeMinute > $endMinute;
         $keterangan = null;
 
         if ($isTerlambat) {
-            $deadline = Carbon::createFromFormat('Y-m-d H:i', "{$today} {$endMinute}", $this->timezone());
+            $deadline = Carbon::parse("{$today} {$endMinute}", $this->timezone());
             $lateMinutes = (int) $deadline->diffInMinutes($now);
             $keterangan = $this->formatLateDuration($lateMinutes);
         }
 
+        /** @var Absensi $absensi */
         $absensi = Absensi::query()->create([
             'user_id' => $student->id,
             'perusahaan_id' => $company->id,
@@ -249,7 +261,7 @@ class AttendanceService
 
         return [
             'type' => 'checkout',
-            'absensi' => $absensi->fresh(),
+            'absensi' => $absensi->fresh() ?? $absensi,
             'message' => "Absen pulang berhasil dicatat pada {$timeMinute} WIB.",
         ];
     }
@@ -322,19 +334,20 @@ class AttendanceService
 
         $company = $this->resolveCompanyForStudent($student);
         $todayString = $this->now()->toDateString();
-        $dates = collect(CarbonPeriod::create($start, $end))
-            ->map(fn (CarbonInterface $day): string => $day->format('Y-m-d'))
-            ->values();
+        $startString = $start->toDateString();
+        $endString = $end->toDateString();
+        $dates = [];
 
-        return DB::transaction(function () use ($student, $company, $dates, $todayString, $status, $keterangan, $lampiranPath): Collection {
+        for ($cursor = $start->copy(); $cursor->lte($end); $cursor->addDay()) {
+            $dates[] = $cursor->toDateString();
+        }
+
+        return DB::transaction(function () use ($student, $company, $dates, $startString, $endString, $todayString, $status, $keterangan, $lampiranPath): Collection {
+            /** @var Absensi|null $activeLeave */
             $activeLeave = Absensi::query()
                 ->where('user_id', $student->id)
                 ->whereDate('tanggal', '>=', $todayString)
-                ->whereIn('status', [
-                    AttendanceStatus::Izin->value,
-                    AttendanceStatus::Sakit->value,
-                    AttendanceStatus::Dispensasi->value,
-                ])
+                ->whereIn('status', AttendanceStatus::excusedValues())
                 ->orderByDesc('tanggal')
                 ->lockForUpdate()
                 ->first();
@@ -347,9 +360,10 @@ class AttendanceService
                 ]);
             }
 
+            /** @var Collection<int, Absensi> $conflicts */
             $conflicts = Absensi::query()
                 ->where('user_id', $student->id)
-                ->whereBetween('tanggal', [$dates->first(), $dates->last()])
+                ->whereBetween('tanggal', [$startString, $endString])
                 ->lockForUpdate()
                 ->get();
 
@@ -363,6 +377,7 @@ class AttendanceService
                 ]);
             }
 
+            /** @var Collection<int, Absensi> $created */
             $created = collect();
             $cleanReason = trim($keterangan);
 
@@ -387,10 +402,8 @@ class AttendanceService
      *
      * @return array{
      *     action: string,
-     *     label: string,
      *     disabled: bool,
      *     hint: string,
-     *     button_class: string,
      * }
      */
     public function getStudentButtonState(
@@ -414,33 +427,33 @@ class AttendanceService
             if ($timeMinute < $startMinute) {
                 return [
                     'action' => 'waiting_checkin',
-                    'label' => 'Absen Masuk',
                     'disabled' => true,
                     'hint' => "Absen masuk dibuka pukul {$startMinute} - {$endMinute} WIB.",
-                    'button_class' => 'bg-slate-300 text-slate-600 cursor-not-allowed',
                 ];
             }
 
-            $isLateWindow = $timeMinute > $endMinute;
+            if ($timeMinute >= $checkoutMinute) {
+                return [
+                    'action' => 'closed',
+                    'disabled' => true,
+                    'hint' => "Waktu absen masuk hari ini sudah ditutup (batas pulang {$checkoutMinute} WIB).",
+                ];
+            }
 
             return [
                 'action' => 'checkin',
-                'label' => 'Absen Masuk',
                 'disabled' => false,
-                'hint' => $isLateWindow
+                'hint' => $timeMinute > $endMinute
                     ? "Melewati batas {$endMinute} WIB (tercatat terlambat)."
                     : "Batas tepat waktu hingga pukul {$endMinute} WIB.",
-                'button_class' => 'bg-[#00df52] text-white hover:brightness-95 cursor-pointer',
             ];
         }
 
         if ($todayAttendance->status !== AttendanceStatus::Hadir) {
             return [
                 'action' => 'leave',
-                'label' => "Status: {$todayAttendance->status->label()}",
                 'disabled' => true,
                 'hint' => 'Anda sudah mengajukan keterangan untuk hari ini.',
-                'button_class' => 'bg-amber-100 text-amber-800 cursor-not-allowed',
             ];
         }
 
@@ -449,23 +462,17 @@ class AttendanceService
 
             return [
                 'action' => $canCheckout ? 'checkout' : 'waiting_checkout',
-                'label' => 'Absen Pulang',
                 'disabled' => ! $canCheckout,
                 'hint' => $canCheckout
                     ? 'Silakan lakukan absen pulang sekarang.'
                     : "Absen pulang dibuka mulai pukul {$checkoutMinute} WIB.",
-                'button_class' => $canCheckout
-                    ? 'bg-[#2563eb] text-white hover:bg-[#1e4fbc] cursor-pointer'
-                    : 'bg-slate-200 text-slate-500 cursor-not-allowed',
             ];
         }
 
         return [
             'action' => 'done',
-            'label' => 'Sudah Absen Hari Ini',
             'disabled' => true,
             'hint' => "Masuk {$todayAttendance->formattedJamMasuk()} WIB • Pulang {$todayAttendance->formattedJamPulang()} WIB",
-            'button_class' => 'bg-emerald-100 text-emerald-800 cursor-not-allowed',
         ];
     }
 
@@ -490,14 +497,11 @@ class AttendanceService
             ->timezone($this->timezone())
             ->startOfDay();
 
+        /** @var Absensi|null $latestActiveLeave */
         $latestActiveLeave = Absensi::query()
             ->where('user_id', $student->id)
             ->whereDate('tanggal', '>=', $today->toDateString())
-            ->whereIn('status', [
-                AttendanceStatus::Izin->value,
-                AttendanceStatus::Sakit->value,
-                AttendanceStatus::Dispensasi->value,
-            ])
+            ->whereIn('status', AttendanceStatus::excusedValues())
             ->orderByDesc('tanggal')
             ->first();
 
@@ -797,11 +801,12 @@ class AttendanceService
      */
     public function getAvailableDivisions(Perusahaan $company): Collection
     {
+        /** @var Collection<int, string> $dbDivisions */
         $dbDivisions = $this->baseCompanyStudentsQuery($company)
             ->with('siswaProfile')
             ->get()
             ->pluck('siswaProfile.divisi')
-            ->filter()
+            ->filter(fn (mixed $divisi): bool => is_string($divisi) && $divisi !== '')
             ->unique()
             ->values();
 
@@ -809,6 +814,53 @@ class AttendanceService
             ->merge($dbDivisions)
             ->unique()
             ->values();
+    }
+
+    /**
+     * Memformat metadata paginasi Laravel ke struktur array konsisten untuk view dan JSON.
+     *
+     * @param  LengthAwarePaginator<int, mixed>  $paginator
+     * @return array{current_page: int, last_page: int, per_page: int, total: int, from: int, to: int}
+     */
+    public function formatPagination(LengthAwarePaginator $paginator): array
+    {
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'from' => $paginator->firstItem() ?? 0,
+            'to' => $paginator->lastItem() ?? 0,
+        ];
+    }
+
+    /**
+     * Menghasilkan response unduhan CSV UTF-8 BOM yang kompatibel dengan Excel.
+     *
+     * @param  list<string>  $headers
+     * @param  iterable<int, list<string|int>>  $rows
+     */
+    public function streamCsvDownload(string $filename, array $headers, iterable $rows): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($headers, $rows): void {
+            $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                return;
+            }
+
+            // UTF-8 BOM agar Excel membaca karakter Indonesia dengan tepat
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $headers);
+
+            foreach ($rows as $row) {
+                fputcsv($handle, $row);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     /**
@@ -835,17 +887,13 @@ class AttendanceService
     public function formatCompanyRow(User $student, CarbonInterface $date): array
     {
         $absensi = $student->absensis->first();
-        $tanggalFormatted = Carbon::instance($date)
-            ->copy()
-            ->locale('id')
-            ->translatedFormat('l, d F Y');
 
         if ($absensi === null) {
             return [
                 'user_id' => $student->id,
                 'name' => $student->name,
                 'divisi' => $student->siswaProfile?->divisi ?? '-',
-                'tanggal_formatted' => $tanggalFormatted,
+                'tanggal_formatted' => Carbon::instance($date)->copy()->locale('id')->translatedFormat('l, d F Y'),
                 'status_key' => 'belum_absen',
                 'status_label' => 'Belum Absen',
                 'status_badge_class' => 'bg-[#ffe3fc] text-[#9c128d]',
@@ -859,27 +907,14 @@ class AttendanceService
             ];
         }
 
-        $jamMasuk = $absensi->formattedJamMasuk();
-        $jamPulang = $absensi->formattedJamPulang();
-
-        return [
-            'user_id' => $student->id,
-            'name' => $student->name,
-            'divisi' => $student->siswaProfile?->divisi ?? '-',
-            'tanggal_formatted' => $absensi->formattedTanggal(),
-            'status_key' => $absensi->status->value,
-            'status_label' => $absensi->status->label(),
-            'status_badge_class' => $absensi->status->badgeClasses(),
-            'jam_masuk' => $jamMasuk,
-            'is_terlambat' => $absensi->is_terlambat,
-            'jam_masuk_badge_class' => $absensi->is_terlambat
-                ? 'bg-[#fde6e6] text-[#6b0101]'
-                : 'bg-[#e6fcee] text-[#004e1d]',
-            'jam_pulang' => $jamPulang,
-            'jam_pulang_badge_class' => 'bg-[#e6fcee] text-[#004e1d]',
-            'keterangan' => $absensi->keterangan ?: '-',
-            'lampiran_url' => $absensi->lampiran_path ? Storage::disk('public')->url($absensi->lampiran_path) : null,
-        ];
+        return array_merge(
+            [
+                'user_id' => $student->id,
+                'name' => $student->name,
+                'divisi' => $student->siswaProfile?->divisi ?? '-',
+            ],
+            $this->formatAbsensiFields($absensi)
+        );
     }
 
     /**
@@ -904,9 +939,42 @@ class AttendanceService
      */
     public function formatStudentRow(Absensi $absensi, string $studentName): array
     {
+        return array_merge(
+            [
+                'id' => $absensi->id,
+                'name' => $studentName,
+            ],
+            $this->formatAbsensiFields($absensi)
+        );
+    }
+
+    /**
+     * Memformat atribut inti model Absensi yang dipakai bersama oleh tabel siswa dan perusahaan.
+     *
+     * @return array{
+     *     tanggal_formatted: string,
+     *     status_key: string,
+     *     status_label: string,
+     *     status_badge_class: string,
+     *     jam_masuk: string|null,
+     *     is_terlambat: bool,
+     *     jam_masuk_badge_class: string,
+     *     jam_pulang: string|null,
+     *     jam_pulang_badge_class: string,
+     *     keterangan: string,
+     *     lampiran_url: string|null,
+     * }
+     */
+    protected function formatAbsensiFields(Absensi $absensi): array
+    {
+        $lampiranUrl = null;
+        if (! empty($absensi->lampiran_path)) {
+            /** @var FilesystemAdapter $publicDisk */
+            $publicDisk = Storage::disk('public');
+            $lampiranUrl = $publicDisk->url($absensi->lampiran_path);
+        }
+
         return [
-            'id' => $absensi->id,
-            'name' => $studentName,
             'tanggal_formatted' => $absensi->formattedTanggal(),
             'status_key' => $absensi->status->value,
             'status_label' => $absensi->status->label(),
@@ -919,7 +987,7 @@ class AttendanceService
             'jam_pulang' => $absensi->formattedJamPulang(),
             'jam_pulang_badge_class' => 'bg-[#e6fcee] text-[#004e1d]',
             'keterangan' => $absensi->keterangan ?: '-',
-            'lampiran_url' => $absensi->lampiran_path ? Storage::disk('public')->url($absensi->lampiran_path) : null,
+            'lampiran_url' => $lampiranUrl,
         ];
     }
 }

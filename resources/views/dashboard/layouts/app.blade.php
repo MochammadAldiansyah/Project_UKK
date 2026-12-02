@@ -45,6 +45,10 @@
     </div>
 
     <script src="{{ asset('assets/js/dashboard.js') }}"></script>
+    <script src="{{ asset('assets/js/attendance/utils.js') }}"></script>
+    <script src="{{ asset('assets/js/attendance/student-leave-modal.js') }}"></script>
+    <script src="{{ asset('assets/js/attendance/student.js') }}"></script>
+    <script src="{{ asset('assets/js/attendance/company.js') }}"></script>
     <script src="{{ asset('assets/js/attendance.js') }}"></script>
     @stack('scripts')
 </body>

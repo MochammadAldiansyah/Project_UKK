@@ -85,16 +85,7 @@ class SiswaDashboardController extends Controller
         try {
             $result = $this->attendanceService->recordStudentAttendance($student);
         } catch (ValidationException $exception) {
-            $errorMessage = $exception->validator->errors()->first() ?: 'Gagal mencatat absensi.';
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $errorMessage,
-                    'errors' => $exception->errors(),
-                ], 422);
-            }
-
-            return back()->withErrors($exception->errors());
+            return $this->validationErrorResponse($request, $exception, 'Gagal mencatat absensi.');
         }
 
         if ($request->expectsJson()) {
@@ -151,16 +142,7 @@ class SiswaDashboardController extends Controller
                 Storage::disk('public')->delete($lampiranPath);
             }
 
-            $errorMessage = $exception->validator->errors()->first() ?: 'Gagal menyimpan pengajuan.';
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $errorMessage,
-                    'errors' => $exception->errors(),
-                ], 422);
-            }
-
-            return back()->withErrors($exception->errors())->withInput();
+            return $this->validationErrorResponse($request, $exception, 'Gagal menyimpan pengajuan.', true);
         }
 
         $daysCount = $createdRecords->count();
@@ -192,39 +174,29 @@ class SiswaDashboardController extends Controller
 
         $filename = 'absensi-' . Str::slug($student->name) . '-' . $this->attendanceService->now()->format('Ymd') . '.csv';
 
-        return response()->streamDownload(function () use ($records, $student): void {
-            $handle = fopen('php://output', 'w');
+        $csvRows = $records->values()->map(function ($absensi, int $index) use ($student): array {
+            $statusLabel = $absensi->status->label();
 
-            if ($handle === false) {
-                return;
+            if ($absensi->status === AttendanceStatus::Hadir && $absensi->is_terlambat) {
+                $statusLabel .= ' (Terlambat)';
             }
 
-            // Tambahkan UTF-8 BOM agar Excel membaca karakter Indonesia dengan benar
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, ['No', 'Nama', 'Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan']);
+            return [
+                $index + 1,
+                $student->name,
+                $absensi->formattedTanggal(),
+                $statusLabel,
+                $absensi->formattedJamMasuk() ?? '-',
+                $absensi->formattedJamPulang() ?? '-',
+                $absensi->keterangan ?? '-',
+            ];
+        });
 
-            foreach ($records as $index => $absensi) {
-                $statusLabel = $absensi->status->label();
-
-                if ($absensi->status === AttendanceStatus::Hadir && $absensi->is_terlambat) {
-                    $statusLabel .= ' (Terlambat)';
-                }
-
-                fputcsv($handle, [
-                    $index + 1,
-                    $student->name,
-                    $absensi->formattedTanggal(),
-                    $statusLabel,
-                    $absensi->formattedJamMasuk() ?? '-',
-                    $absensi->formattedJamPulang() ?? '-',
-                    $absensi->keterangan ?? '-',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return $this->attendanceService->streamCsvDownload(
+            $filename,
+            ['No', 'Nama', 'Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan'],
+            $csvRows
+        );
     }
 
     /**
@@ -233,6 +205,29 @@ class SiswaDashboardController extends Controller
     public function jurnal(): View
     {
         return view('dashboard.siswa.jurnal');
+    }
+
+    /**
+     * Menghasilkan response error validasi yang konsisten untuk request JSON maupun web.
+     */
+    private function validationErrorResponse(
+        Request $request,
+        ValidationException $exception,
+        string $fallbackMessage,
+        bool $withInput = false
+    ): JsonResponse|RedirectResponse {
+        $errorMessage = $exception->validator->errors()->first() ?: $fallbackMessage;
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $errorMessage,
+                'errors' => $exception->errors(),
+            ], 422);
+        }
+
+        $redirect = back()->withErrors($exception->errors());
+
+        return $withInput ? $redirect->withInput() : $redirect;
     }
 
     /**
@@ -264,24 +259,7 @@ class SiswaDashboardController extends Controller
             'leaveButtonState' => $leaveButtonState,
             'attendances' => $attendances,
             'rows' => $rows,
-            'pagination' => [
-                'current_page' => $attendances->currentPage(),
-                'last_page' => $attendances->lastPage(),
-                'per_page' => $attendances->perPage(),
-                'total' => $attendances->total(),
-                'from' => $attendances->firstItem() ?? 0,
-                'to' => $attendances->lastItem() ?? 0,
-            ],
-            'schedule' => [
-                'jam_masuk_mulai' => $company->jamMasukMulaiFormatted(),
-                'jam_masuk_selesai' => $company->jamMasukSelesaiFormatted(),
-                'jam_pulang' => $company->jamPulangFormatted(),
-            ],
-            'server_now' => [
-                'iso' => $now->toIso8601String(),
-                'time' => $now->format('H:i:s'),
-                'date_label' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
-            ],
+            'pagination' => $this->attendanceService->formatPagination($attendances),
         ];
     }
 }

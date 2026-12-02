@@ -75,10 +75,34 @@ class AttendanceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::create(2026, 12, 1, 4, 59, 0, 'Asia/Jakarta'));
 
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'waiting_checkin')
+            ->assertJsonPath('buttonState.disabled', true);
+
         $response = $this->actingAs($this->student)
             ->postJson(route('dashboard.siswa.absensi.store'));
 
         $response->assertStatus(422)
+            ->assertJsonValidationErrors(['absensi']);
+
+        $this->assertDatabaseCount('absensis', 0);
+    }
+
+    public function test_student_cannot_check_in_at_or_after_checkout_time(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 15, 0, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'closed')
+            ->assertJsonPath('buttonState.disabled', true);
+
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertStatus(422)
             ->assertJsonValidationErrors(['absensi']);
 
         $this->assertDatabaseCount('absensis', 0);
