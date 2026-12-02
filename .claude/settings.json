@@ -1,0 +1,15 @@
+{
+    "hooks": {
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Figma design refresh: before slicing any UI in this project, call mcp__plugin_figma_figma__get_metadata on fileKey cW0f9jBD0qZE1QWC4SHN33 (nodeId 0:1) to pull the current frame list. The designer keeps adding and renaming frames, so cached or older metadata may be missing pages. Figma MCP runs on the Starter plan and hits a per-call limit; when a call returns the rate-limit error, do not retry in a loop - tell the user and ask for a screenshot or a node link instead.\"}}'",
+                        "timeout": 10
+                    }
+                ]
+            }
+        ]
+    }
+}

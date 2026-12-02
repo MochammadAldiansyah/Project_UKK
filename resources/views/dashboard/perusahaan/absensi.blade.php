@@ -3,14 +3,10 @@
 @section('page_title', 'Absensi')
 
 @section('content')
-    <div id="perusahaan-absensi-page"
-        data-fetch-url="{{ route('perusahaan.absensi') }}"
-        data-export-url="{{ route('perusahaan.absensi.export') }}"
-        data-current-date="{{ $date_info['value'] }}"
-        data-prev-date="{{ $date_info['prev'] }}"
-        data-next-date="{{ $date_info['next'] }}"
-        data-current-page="{{ $pagination['current_page'] }}"
-        data-last-page="{{ $pagination['last_page'] }}"
+    <div id="perusahaan-absensi-page" data-fetch-url="{{ route('perusahaan.absensi') }}"
+        data-export-url="{{ route('perusahaan.absensi.export') }}" data-current-date="{{ $date_info['value'] }}"
+        data-prev-date="{{ $date_info['prev'] }}" data-next-date="{{ $date_info['next'] }}"
+        data-current-page="{{ $pagination['current_page'] }}" data-last-page="{{ $pagination['last_page'] }}"
         class="flex flex-col gap-6 font-inter">
 
         <!-- Welcome section -->
@@ -41,7 +37,9 @@
                         width="26" height="26">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Siswa PKL</p>
-                <p data-company-stat="total_siswa" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_siswa'] }}</p>
+                <p data-company-stat="total_siswa"
+                    class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">
+                    {{ $stats['total_siswa'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -49,11 +47,13 @@
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#e6fcee] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#00df52]">
-                    <img src="{{ asset('assets/image/perusahaan/stat-hadir.svg') }}" alt="" class="size-6" width="24"
-                        height="24">
+                    <img src="{{ asset('assets/image/perusahaan/stat-hadir.svg') }}" alt="" class="size-6"
+                        width="24" height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Kehadiran</p>
-                <p data-company-stat="total_kehadiran" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_kehadiran'] }}</p>
+                <p data-company-stat="total_kehadiran"
+                    class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">
+                    {{ $stats['total_kehadiran'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -61,11 +61,13 @@
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#ffe3fc] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#eb25d7]">
-                    <img src="{{ asset('assets/image/perusahaan/stat-belum.svg') }}" alt="" class="size-6" width="24"
-                        height="24">
+                    <img src="{{ asset('assets/image/perusahaan/stat-belum.svg') }}" alt="" class="size-6"
+                        width="24" height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Belum Absen</p>
-                <p data-company-stat="belum_absen" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['belum_absen'] }}</p>
+                <p data-company-stat="belum_absen"
+                    class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">
+                    {{ $stats['belum_absen'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -73,11 +75,13 @@
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#fff7e6] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#ffae00]">
-                    <img src="{{ asset('assets/image/perusahaan/stat-izin.svg') }}" alt="" class="size-6" width="24"
-                        height="24">
+                    <img src="{{ asset('assets/image/perusahaan/stat-izin.svg') }}" alt="" class="size-6"
+                        width="24" height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Izin &amp; Sakit</p>
-                <p data-company-stat="total_izin_sakit" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_izin_sakit'] }}</p>
+                <p data-company-stat="total_izin_sakit"
+                    class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">
+                    {{ $stats['total_izin_sakit'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
@@ -85,11 +89,13 @@
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#fde6e6] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#ee0202]">
-                    <img src="{{ asset('assets/image/perusahaan/stat-alpha.svg') }}" alt="" class="size-6" width="24"
-                        height="24">
+                    <img src="{{ asset('assets/image/perusahaan/stat-alpha.svg') }}" alt="" class="size-6"
+                        width="24" height="24">
                 </span>
                 <p class="absolute left-[70px] top-[35px] text-base text-[#233b56]">Total Alpha</p>
-                <p data-company-stat="total_alpha" class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">{{ $stats['total_alpha'] }}</p>
+                <p data-company-stat="total_alpha"
+                    class="font-inter absolute left-6 top-[86px] text-[32px] font-semibold leading-none text-[#233b56]">
+                    {{ $stats['total_alpha'] }}</p>
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
         </section>
@@ -117,7 +123,7 @@
                     @endforeach
                 </select>
                 <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
-                    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" width="16"
+                    class="pointer-events-none absolute right-4 -mt-3 size-4 -translate-y-1/2" width="16"
                     height="16">
             </div>
 
@@ -134,7 +140,7 @@
                     <option value="alpha" @selected($filters['status'] === 'alpha')>Alpha</option>
                 </select>
                 <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
-                    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" width="16"
+                    class="pointer-events-none absolute right-4 -mt-3 size-4 -translate-y-1/2" width="16"
                     height="16">
             </div>
 
@@ -170,8 +176,8 @@
                 <a id="perusahaan-export-btn"
                     href="{{ route('perusahaan.absensi.export', ['tanggal' => $date_info['value'], 'search' => $filters['search'], 'divisi' => $filters['divisi'], 'status' => $filters['status']]) }}"
                     class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-all duration-200 hover:bg-[#ffecc7]">
-                    <img src="{{ asset('assets/image/perusahaan/export.svg') }}" alt="" class="size-6" width="24"
-                        height="24">
+                    <img src="{{ asset('assets/image/perusahaan/export.svg') }}" alt="" class="size-6"
+                        width="24" height="24">
                     Ekspor Rekap
                 </a>
             </div>
@@ -186,7 +192,8 @@
                 <table class="w-full min-w-[1000px] border-collapse text-left text-sm">
                     <thead>
                         <tr>
-                            <th class="rounded-l-lg border-y border-l border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">
+                            <th
+                                class="rounded-l-lg border-y border-l border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">
                                 NO</th>
                             <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Nama</th>
                             <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Tanggal</th>
@@ -244,33 +251,27 @@
                 </p>
 
                 <div class="flex items-center gap-4 sm:ml-auto">
-                    <div class="relative">
-                        <select id="perusahaan-page-select"
-                            class="appearance-none rounded-lg border border-[#8897ad] bg-none bg-white py-2 pl-3 pr-8 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0"
-                            aria-label="Halaman">
-                            @for ($page = 1; $page <= max(1, $pagination['last_page']); $page++)
-                                <option value="{{ $page }}" @selected($page === $pagination['current_page'])>{{ $page }}</option>
-                            @endfor
-                        </select>
-                        <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
-                            class="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2" width="16"
-                            height="16">
-                    </div>
+                    <select id="perusahaan-page-select"
+                        class="h-8 rounded-lg border border-[#8897ad] bg-white py-0 pl-2.5 pr-8 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0"
+                        aria-label="Halaman">
+                        @for ($page = 1; $page <= max(1, $pagination['last_page']); $page++)
+                            <option value="{{ $page }}" @selected($page === $pagination['current_page'])>{{ $page }}
+                            </option>
+                        @endfor
+                    </select>
 
                     <div class="flex items-center gap-2">
-                        <button id="perusahaan-prev-page" type="button"
-                            @disabled($pagination['current_page'] <= 1)
+                        <button id="perusahaan-prev-page" type="button" @disabled($pagination['current_page'] <= 1)
                             class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0 {{ $pagination['current_page'] <= 1 ? 'opacity-40 cursor-not-allowed' : '' }}"
                             aria-label="Halaman sebelumnya">
-                            <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt="" class="size-4"
-                                width="16" height="16">
+                            <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt=""
+                                class="size-4" width="16" height="16">
                         </button>
-                        <button id="perusahaan-next-page" type="button"
-                            @disabled($pagination['current_page'] >= $pagination['last_page'])
+                        <button id="perusahaan-next-page" type="button" @disabled($pagination['current_page'] >= $pagination['last_page'])
                             class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0 {{ $pagination['current_page'] >= $pagination['last_page'] ? 'opacity-40 cursor-not-allowed' : '' }}"
                             aria-label="Halaman berikutnya">
-                            <img src="{{ asset('assets/image/perusahaan/arrow-right.svg') }}" alt="" class="size-4"
-                                width="16" height="16">
+                            <img src="{{ asset('assets/image/perusahaan/arrow-right.svg') }}" alt=""
+                                class="size-4" width="16" height="16">
                         </button>
                     </div>
                 </div>

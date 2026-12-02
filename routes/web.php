@@ -40,7 +40,7 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
     Route::view('/kelola-siswa', 'dashboard.perusahaan.index')->name('perusahaan.kelola-siswa');
     Route::get('/absensi', [PerusahaanAbsensiController::class, 'index'])->name('perusahaan.absensi');
     Route::get('/absensi/export', [PerusahaanAbsensiController::class, 'export'])->name('perusahaan.absensi.export');
-    Route::view('/jurnal', 'dashboard.perusahaan.index')->name('perusahaan.jurnal');
+    Route::view('/jurnal', 'dashboard.perusahaan.jurnal')->name('perusahaan.jurnal');
     Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
     Route::view('/lowongan', 'dashboard.perusahaan.index')->name('perusahaan.lowongan');
     Route::view('/pengajuan', 'dashboard.perusahaan.index')->name('perusahaan.pengajuan');
