@@ -118,21 +118,17 @@
         <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
             <h2 class="mb-5 text-xl font-medium text-[#233b56] sm:text-2xl">Daftar Kehadiran</h2>
 
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[900px] border-collapse text-left text-sm">
+            <div class="w-full overflow-x-auto">
+                <table class="w-full border-collapse text-left text-sm">
                     <thead>
                         <tr class="text-[#667182]">
-                            <th
-                                class="w-[60px] rounded-l-lg border-y border-l border-[#dadfe6] px-4 py-2 font-medium">
-                                NO</th>
-                            <th class="w-[220px] border-y border-[#dadfe6] px-4 py-2 font-medium">Nama</th>
-                            <th class="w-[240px] border-y border-[#dadfe6] px-4 py-2 font-medium">Tanggal</th>
-                            <th class="w-[150px] border-y border-[#dadfe6] px-4 py-2 font-medium">Status</th>
-                            <th class="w-[150px] border-y border-[#dadfe6] px-4 py-2 font-medium">Masuk</th>
-                            <th class="w-[170px] border-y border-[#dadfe6] px-4 py-2 font-medium">Pulang</th>
-                            <th
-                                class="rounded-r-lg border-y border-r border-[#dadfe6] px-4 py-2 font-medium">
-                                Keterangan</th>
+                            <th class="border-y border-l border-[#dadfe6] px-4 py-2 font-medium">NO</th>
+                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium">Nama</th>
+                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium">Tanggal</th>
+                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium">Status</th>
+                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium">Masuk</th>
+                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium">Pulang</th>
+                            <th class="border-y border-r border-[#dadfe6] px-4 py-2 font-medium">Keterangan</th>
                         </tr>
                     </thead>
                     <tbody id="siswa-attendance-tbody" class="text-[#667182]">
