@@ -7,7 +7,7 @@
         <div class="mb-4 flex items-start justify-between gap-4 border-b border-[#e7edf5] pb-4">
             <div>
                 <h3 class="text-xl font-medium text-[#233b56]">Detail Laporan Harian</h3>
-                <p id="detail-jurnal-tanggal" class="mt-1 text-xs text-[#667182]">Jum'at, 20 November 2026</p>
+                <p id="detail-jurnal-tanggal" class="mt-1 text-xs text-[#667182]">-</p>
             </div>
             <button type="button" data-close-jurnal-detail
                 class="rounded-lg p-1 text-[#667182] transition-colors hover:bg-slate-100 hover:text-[#233b56] cursor-pointer"
@@ -22,37 +22,33 @@
         <div class="space-y-3.5">
             <div>
                 <p class="text-xs font-medium text-[#233b56]">Nama</p>
-                <p id="detail-jurnal-nama" class="mt-0.5 text-sm text-[#667182]">NATHAN GRISELLA</p>
+                <p id="detail-jurnal-nama" class="mt-0.5 text-sm text-[#667182]">-</p>
             </div>
 
             <div>
                 <p class="text-xs font-medium text-[#233b56]">Sekolah</p>
-                <p id="detail-jurnal-sekolah" class="mt-0.5 text-sm text-[#667182]">SMK ANTARTIKA 1 SIDOARJO</p>
+                <p id="detail-jurnal-sekolah" class="mt-0.5 text-sm text-[#667182]">-</p>
             </div>
 
             <div>
                 <p class="text-xs font-medium text-[#233b56]">Kegiatan</p>
-                <p id="detail-jurnal-kegiatan" class="mt-0.5 text-sm text-[#667182]">Pelatihan</p>
+                <p id="detail-jurnal-kegiatan" class="mt-0.5 text-sm text-[#667182]">-</p>
             </div>
 
             <div>
                 <p class="text-xs font-medium text-[#233b56]">Waktu Pengisian</p>
-                <p id="detail-jurnal-waktu" class="mt-0.5 text-sm text-[#667182]">19:00</p>
+                <p id="detail-jurnal-waktu" class="mt-0.5 text-sm text-[#667182]">-</p>
             </div>
 
             <div>
                 <p class="text-xs font-medium text-[#233b56]">Deskripsi Kegiatan</p>
-                <p id="detail-jurnal-deskripsi" class="mt-1 text-sm leading-relaxed text-[#667182]">
-                    Mengikuti pelatihan internal untuk meningkatkan pemahaman, keterampilan, dan kesiapan dalam menjalankan tugas kerja.
-                </p>
+                <p id="detail-jurnal-deskripsi" class="mt-1 text-sm leading-relaxed text-[#667182]">-</p>
             </div>
 
             <div>
                 <p class="mb-2 text-xs font-medium text-[#233b56]">Lampiran Bukti Pendukung</p>
-                <img id="detail-jurnal-bukti"
-                    src="{{ asset('assets/image/jurnal/bukti-4.png') }}"
-                    alt="Lampiran Bukti Pendukung"
-                    class="max-h-[240px] w-full rounded-xl object-cover">
+                <img id="detail-jurnal-bukti" src="" alt="Lampiran Bukti Pendukung"
+                    class="hidden max-h-[240px] w-full rounded-xl object-cover">
             </div>
         </div>
     </div>

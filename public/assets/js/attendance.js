@@ -9,5 +9,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         window.AttendanceApp?.initStudentAttendancePage?.();
         window.AttendanceApp?.initCompanyAttendancePage?.();
+        window.AttendanceApp?.initCompanyIzinModal?.();
     });
 })();

@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PerusahaanAbsensiController;
+use App\Http\Controllers\PerusahaanJurnalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaDashboardController;
+use App\Http\Controllers\SiswaJurnalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -28,7 +30,10 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::post('/absensi', [SiswaDashboardController::class, 'storeAbsensi'])->name('dashboard.siswa.absensi.store');
     Route::post('/absensi/izin', [SiswaDashboardController::class, 'storeIzin'])->name('dashboard.siswa.absensi.izin');
     Route::get('/absensi/export', [SiswaDashboardController::class, 'exportAbsensi'])->name('dashboard.siswa.absensi.export');
-    Route::get('/jurnal', [SiswaDashboardController::class, 'jurnal'])->name('dashboard.siswa.jurnal');
+    Route::get('/jurnal', [SiswaJurnalController::class, 'index'])->name('dashboard.siswa.jurnal');
+    Route::post('/jurnal', [SiswaJurnalController::class, 'store'])->name('dashboard.siswa.jurnal.store');
+    Route::get('/jurnal/export', [SiswaJurnalController::class, 'export'])->name('dashboard.siswa.jurnal.export');
+    Route::get('/jurnal/{jurnal}', [SiswaJurnalController::class, 'show'])->name('dashboard.siswa.jurnal.show');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
@@ -40,7 +45,10 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
     Route::view('/kelola-siswa', 'dashboard.perusahaan.index')->name('perusahaan.kelola-siswa');
     Route::get('/absensi', [PerusahaanAbsensiController::class, 'index'])->name('perusahaan.absensi');
     Route::get('/absensi/export', [PerusahaanAbsensiController::class, 'export'])->name('perusahaan.absensi.export');
-    Route::view('/jurnal', 'dashboard.perusahaan.jurnal')->name('perusahaan.jurnal');
+    Route::get('/absensi/izin/{student}', [PerusahaanAbsensiController::class, 'leaveDetail'])->name('perusahaan.absensi.izin.detail');
+    Route::get('/jurnal', [PerusahaanJurnalController::class, 'index'])->name('perusahaan.jurnal');
+    Route::get('/jurnal/export', [PerusahaanJurnalController::class, 'export'])->name('perusahaan.jurnal.export');
+    Route::get('/jurnal/{jurnal}', [PerusahaanJurnalController::class, 'show'])->name('perusahaan.jurnal.show');
     Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
     Route::view('/lowongan', 'dashboard.perusahaan.index')->name('perusahaan.lowongan');
     Route::view('/pengajuan', 'dashboard.perusahaan.index')->name('perusahaan.pengajuan');

@@ -263,6 +263,31 @@ class AttendanceService
     }
 
     /**
+     * Mengambil detail satu pengajuan ketidakhadiran siswa (izin/sakit/dispensasi)
+     * untuk ditampilkan pada pop-up di halaman absensi perusahaan.
+     *
+     * @return array{
+     *     user_id: int,
+     *     nama: string,
+     *     sekolah: string,
+     *     divisi: string,
+     *     status_key: string,
+     *     status_label: string,
+     *     status_badge_class: string,
+     *     tanggal_mulai: string,
+     *     tanggal_selesai: string,
+     *     rentang_label: string,
+     *     jumlah_hari: int,
+     *     keterangan: string,
+     *     lampiran_url: string|null,
+     * }|null
+     */
+    public function getLeaveRequestDetail(Perusahaan $company, User $student, ?string $date = null): ?array
+    {
+        return $this->companyAttendanceService->getLeaveRequestDetail($company, $student, $date);
+    }
+
+    /**
      * Mengambil daftar pilihan divisi yang unik dari profil siswa perusahaan.
      *
      * @return Collection<int, string>

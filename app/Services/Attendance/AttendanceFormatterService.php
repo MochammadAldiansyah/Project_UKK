@@ -102,6 +102,7 @@ class AttendanceFormatterService
                 'user_id' => $student->id,
                 'name' => $student->name,
                 'divisi' => $student->siswaProfile?->divisi ?? '-',
+                'tanggal_value' => Carbon::instance($date)->toDateString(),
                 'tanggal_formatted' => Carbon::instance($date)->copy()->locale('id')->translatedFormat('l, d F Y'),
                 'status_key' => 'belum_absen',
                 'status_label' => 'Belum Absen',
@@ -121,6 +122,7 @@ class AttendanceFormatterService
                 'user_id' => $student->id,
                 'name' => $student->name,
                 'divisi' => $student->siswaProfile?->divisi ?? '-',
+                'tanggal_value' => Carbon::instance($date)->toDateString(),
             ],
             $this->formatAbsensiFields($absensi)
         );

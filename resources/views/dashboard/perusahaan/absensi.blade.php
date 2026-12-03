@@ -7,6 +7,7 @@
         data-export-url="{{ route('perusahaan.absensi.export') }}" data-current-date="{{ $date_info['value'] }}"
         data-prev-date="{{ $date_info['prev'] }}" data-next-date="{{ $date_info['next'] }}"
         data-current-page="{{ $pagination['current_page'] }}" data-last-page="{{ $pagination['last_page'] }}"
+        data-izin-detail-url-template="{{ route('perusahaan.absensi.izin.detail', ['student' => '__ID__']) }}"
         class="flex flex-col gap-6 font-inter">
 
         <!-- Welcome section -->
@@ -202,8 +203,8 @@
                             <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Masuk</th>
                             <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Pulang</th>
                             <th
-                                class="rounded-r-lg border-y border-r border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">
-                                Keterangan</th>
+                                class="rounded-r-lg border-y border-r border-[#dadfe6] px-4 py-2 text-center font-medium text-[#667182]">
+                                Aksi</th>
                         </tr>
                     </thead>
 
@@ -229,7 +230,21 @@
                                             class="inline-flex w-[84px] justify-center rounded px-3.5 py-1.5 {{ $row['jam_pulang_badge_class'] }}">{{ $row['jam_pulang'] }}</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-4">{{ $row['keterangan'] === '-' ? '' : $row['keterangan'] }}</td>
+                                <td class="px-4 py-4">
+                                    <div class="flex justify-center">
+                                        @if (in_array($row['status_key'], ['izin', 'sakit', 'dispensasi'], true))
+                                            <button type="button"
+                                                data-open-izin-detail
+                                                data-student-id="{{ $row['user_id'] }}"
+                                                data-date="{{ $row['tanggal_value'] ?? $date_info['value'] }}"
+                                                class="flex items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc] cursor-pointer"
+                                                aria-label="Lihat detail {{ $row['status_label'] }}">
+                                                <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
+                                                    class="h-5 w-[22px]" width="22" height="20">
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
@@ -278,4 +293,6 @@
             </div>
         </section>
     </div>
+
+    <x-izin-detail-modal />
 @endsection

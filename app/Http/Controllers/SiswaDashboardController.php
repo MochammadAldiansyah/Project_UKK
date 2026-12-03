@@ -200,14 +200,6 @@ class SiswaDashboardController extends Controller
     }
 
     /**
-     * Menampilkan halaman jurnal harian siswa.
-     */
-    public function jurnal(): View
-    {
-        return view('dashboard.siswa.jurnal');
-    }
-
-    /**
      * Menghasilkan response error validasi yang konsisten untuk request JSON maupun web.
      */
     private function validationErrorResponse(

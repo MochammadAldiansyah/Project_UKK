@@ -147,6 +147,7 @@
                     emptyMessage: 'Tidak ada data siswa.',
                     statusCellClass: 'px-4 py-4 text-center',
                     statusBadgeSizeClass: 'min-w-[84px] whitespace-nowrap',
+                    actionCell: true,
                 });
 
                 if (data.pagination) {
