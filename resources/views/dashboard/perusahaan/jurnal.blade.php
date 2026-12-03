@@ -151,26 +151,25 @@
             class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
             <h2 class="text-2xl font-medium text-[#233b56]">Daftar Jurnal Harian</h2>
 
-            <div class="mt-4 overflow-x-auto">
+            <div class="mt-4 overflow-x-auto rounded-xl border border-[#e7edf5]">
                 <table class="w-full min-w-[900px] border-collapse text-left text-sm">
-                    <thead>
-                        <tr>
-                            <th
-                                class="rounded-l-lg border-y border-l border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">
-                                Nama</th>
-                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Judul</th>
-                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Bukti</th>
-                            <th class="border-y border-[#dadfe6] px-4 py-2 font-medium text-[#667182]">Kegiatan</th>
-                            <th
-                                class="rounded-r-lg border-y border-r border-[#dadfe6] px-4 py-2 text-center font-medium text-[#667182]">
-                                Aksi</th>
+                    <thead class="border-b border-[#e7edf5]">
+                        <tr class="divide-x divide-[#e7edf5]">
+                            <th class="px-4 py-3 font-medium text-[#667182]">No</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Nama</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Waktu Pengisian</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Kegiatan</th>
+                            <th class="px-4 py-3 font-medium text-[#667182]">Bukti</th>
+                            <th class="px-4 py-3 text-center font-medium text-[#667182]">Aksi</th>
                         </tr>
                     </thead>
 
-                    <tbody class="text-[#667182]">
+                    <tbody class="divide-y divide-[#e7edf5] text-[#667182]">
                         @forelse ($rows as $index => $row)
-                            <tr class="border-b border-[#e7edf5]">
+                            <tr class="divide-x divide-[#e7edf5]">
+                                <td class="px-4 py-4">{{ ($pagination['from'] ?? 0) > 0 ? $pagination['from'] + $index : $index + 1 }}</td>
                                 <td class="whitespace-nowrap px-4 py-4">{{ $row["nama"] }}</td>
+                                <td class="whitespace-nowrap px-4 py-4">{{ $row["waktu"] }}</td>
                                 <td class="whitespace-nowrap px-4 py-4">{{ $row["kegiatan"] }}</td>
                                 <td class="px-4 py-4">
                                     @if ($row["bukti_url"])
@@ -178,7 +177,6 @@
                                             class="h-[60px] w-[88px] rounded object-cover" width="88" height="60">
                                     @endif
                                 </td>
-                                <td class="px-4 py-4">{{ $row["deskripsi"] }}</td>
                                 <td class="px-4 py-4">
                                     <div class="flex justify-center">
                                         <button type="button"
@@ -201,7 +199,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-[#667182]">Belum ada jurnal siswa.</td>
+                                <td colspan="6" class="px-4 py-8 text-center text-[#667182]">Belum ada jurnal siswa.</td>
                             </tr>
                         @endforelse
                     </tbody>

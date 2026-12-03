@@ -26,12 +26,19 @@
         const rentangEl = document.getElementById('detail-izin-rentang');
         const namaEl = document.getElementById('detail-izin-nama');
         const sekolahEl = document.getElementById('detail-izin-sekolah');
-        const divisiEl = document.getElementById('detail-izin-divisi');
-        const statusEl = document.getElementById('detail-izin-status');
-        const jumlahHariEl = document.getElementById('detail-izin-jumlah-hari');
+        const tanggalMulaiEl = document.getElementById('detail-izin-tanggal-mulai');
+        const tanggalSelesaiEl = document.getElementById('detail-izin-tanggal-selesai');
+        const waktuEl = document.getElementById('detail-izin-waktu');
         const keteranganEl = document.getElementById('detail-izin-keterangan');
-        const lampiranImg = document.getElementById('detail-izin-lampiran');
+        const lampiranContainer = document.getElementById('detail-izin-lampiran');
         const lampiranKosong = document.getElementById('detail-izin-lampiran-kosong');
+
+        const formatSlashDate = (isoDate) => {
+            if (!isoDate || typeof isoDate !== 'string') return '-';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        };
 
         const toggleModal = (isOpen) => {
             modal.classList.toggle('hidden', !isOpen);
@@ -45,13 +52,12 @@
             if (rentangEl) rentangEl.textContent = 'Memuat...';
             if (namaEl) namaEl.textContent = '-';
             if (sekolahEl) sekolahEl.textContent = '-';
-            if (divisiEl) divisiEl.textContent = '-';
-            if (statusEl) statusEl.textContent = '-';
-            if (jumlahHariEl) jumlahHariEl.textContent = '-';
+            if (tanggalMulaiEl) tanggalMulaiEl.textContent = '-';
+            if (tanggalSelesaiEl) tanggalSelesaiEl.textContent = '-';
+            if (waktuEl) waktuEl.textContent = '-';
             if (keteranganEl) keteranganEl.textContent = '-';
-            if (lampiranImg) {
-                lampiranImg.removeAttribute('src');
-                lampiranImg.classList.add('hidden');
+            if (lampiranContainer) {
+                window.AttachmentPreview?.render(lampiranContainer, null, {});
             }
             if (lampiranKosong) {
                 lampiranKosong.classList.remove('hidden');
@@ -67,26 +73,20 @@
             if (rentangEl) rentangEl.textContent = data.rentang_label || '-';
             if (namaEl) namaEl.textContent = data.nama || '-';
             if (sekolahEl) sekolahEl.textContent = data.sekolah || '-';
-            if (divisiEl) divisiEl.textContent = data.divisi || '-';
-            if (statusEl) {
-                statusEl.textContent = data.status_label || '-';
-                statusEl.className = `inline-flex justify-center rounded px-3.5 py-1.5 ${data.status_badge_class || 'bg-[#fff7e6] text-[#cc8b00]'}`;
-            }
-            if (jumlahHariEl) {
-                jumlahHariEl.textContent = data.jumlah_hari ? `${data.jumlah_hari} hari` : '-';
+            if (tanggalMulaiEl) tanggalMulaiEl.textContent = formatSlashDate(data.tanggal_mulai);
+            if (tanggalSelesaiEl) tanggalSelesaiEl.textContent = formatSlashDate(data.tanggal_selesai);
+            if (waktuEl) {
+                waktuEl.textContent = data.waktu_perizinan || '-';
             }
             if (keteranganEl) keteranganEl.textContent = data.keterangan || '-';
 
-            if (lampiranImg && lampiranKosong) {
-                if (data.lampiran_url) {
-                    lampiranImg.src = data.lampiran_url;
-                    lampiranImg.classList.remove('hidden');
-                    lampiranKosong.classList.add('hidden');
-                } else {
-                    lampiranImg.removeAttribute('src');
-                    lampiranImg.classList.add('hidden');
-                    lampiranKosong.classList.remove('hidden');
-                }
+            if (lampiranContainer && lampiranKosong) {
+                const hasAttachment = Boolean(data.lampiran_url);
+
+                window.AttachmentPreview?.render(lampiranContainer, data.lampiran_url || null, {});
+
+                lampiranContainer.classList.toggle('hidden', !hasAttachment);
+                lampiranKosong.classList.toggle('hidden', hasAttachment);
             }
         };
 

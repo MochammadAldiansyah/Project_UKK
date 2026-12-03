@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Dimatikan: disk ini tidak dipakai untuk menyajikan berkas. Jika aktif,
+            // Laravel mendaftarkan route `storage/{path}` yang menutupi URL lampiran
+            // `/storage/...` milik disk `public` sehingga preview bukti jadi 403.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

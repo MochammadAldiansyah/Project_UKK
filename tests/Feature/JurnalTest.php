@@ -254,7 +254,8 @@ class JurnalTest extends TestCase
             ->get(route('perusahaan.jurnal'))
             ->assertOk()
             ->assertSee('Jurnal Harian Siswa PKL')
-            ->assertSee('NATHAN GRISELLA');
+            ->assertSee('NATHAN GRISELLA')
+            ->assertSeeInOrder(['No', 'Nama', 'Waktu Pengisian', 'Kegiatan', 'Bukti', 'Aksi']);
 
         $this->actingAs($this->student)
             ->get(route('dashboard.siswa.jurnal.export'))

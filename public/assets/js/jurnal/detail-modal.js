@@ -22,7 +22,7 @@
         const kegiatanEl = document.getElementById('detail-jurnal-kegiatan');
         const waktuEl = document.getElementById('detail-jurnal-waktu');
         const deskripsiEl = document.getElementById('detail-jurnal-deskripsi');
-        const buktiImg = document.getElementById('detail-jurnal-bukti');
+        const buktiContainer = document.getElementById('detail-jurnal-bukti');
 
         const toggleDetailModal = (isOpen) => {
             detailModal.classList.toggle('hidden', !isOpen);
@@ -41,15 +41,9 @@
             if (kegiatanEl && data.kegiatan) kegiatanEl.textContent = data.kegiatan;
             if (waktuEl && data.waktu) waktuEl.textContent = data.waktu;
             if (deskripsiEl && data.deskripsi) deskripsiEl.textContent = data.deskripsi;
-            if (buktiImg) {
-                if (data.bukti) {
-                    buktiImg.src = data.bukti;
-                    buktiImg.classList.remove('hidden');
-                } else {
-                    buktiImg.removeAttribute('src');
-                    buktiImg.classList.add('hidden');
-                }
-            }
+            window.AttachmentPreview?.render(buktiContainer, data.bukti || null, {
+                emptyMessage: 'Tidak ada lampiran.',
+            });
         };
 
         // Delegasi agar tombol detail hasil render ulang tabel tetap berfungsi.

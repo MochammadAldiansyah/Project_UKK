@@ -74,6 +74,8 @@ class SiswaJurnalController extends Controller
                 $buktiPath
             );
         } catch (\Throwable $exception) {
+            report($exception);
+
             // Hapus file yang baru terunggah jika penyimpanan gagal agar tidak menjadi orphan
             if ($buktiPath !== null) {
                 Storage::disk('public')->delete($buktiPath);

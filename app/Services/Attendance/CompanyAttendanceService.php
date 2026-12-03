@@ -288,6 +288,7 @@ class CompanyAttendanceService
             'status_badge_class' => $anchor->status->badgeClasses(),
             'tanggal_mulai' => $start->toDateString(),
             'tanggal_selesai' => $end->toDateString(),
+            'waktu_perizinan' => $anchor->created_at?->copy()->timezone($this->context->timezone())->format('d/m/Y - H:i') ?? '-',
             'rentang_label' => $start->copy()->locale('id')->translatedFormat('d F Y')
                 . ' - '
                 . $end->copy()->locale('id')->translatedFormat('d F Y'),

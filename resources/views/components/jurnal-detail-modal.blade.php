@@ -47,8 +47,10 @@
 
             <div>
                 <p class="mb-2 text-xs font-medium text-[#233b56]">Lampiran Bukti Pendukung</p>
-                <img id="detail-jurnal-bukti" src="" alt="Lampiran Bukti Pendukung"
-                    class="hidden max-h-[240px] w-full rounded-xl object-cover">
+                <div id="detail-jurnal-bukti"
+                    class="max-h-[240px] w-full overflow-hidden rounded-xl [&_img]:max-h-[240px]">
+                    <p class="text-sm text-[#667182]">Tidak ada lampiran.</p>
+                </div>
             </div>
         </div>
     </div>
