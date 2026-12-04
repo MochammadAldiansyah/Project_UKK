@@ -105,14 +105,15 @@
         </section>
 
         {{-- Pencarian dan filter --}}
-        <form action="#" method="GET"
+        <form method="GET"
             class="rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_4px_14px_0px_rgba(15,38,82,0.05)]">
             <div class="flex flex-col gap-3 lg:flex-row">
                 <label
                     class="flex flex-1 items-center gap-2.5 rounded-[10px] border border-[#dde6f1] bg-[#f8fafd] px-[13px] py-3">
                     <img src="{{ asset('assets/image/lowongan/icon-search.svg') }}" alt="" class="size-[18px] shrink-0"
                         width="18" height="18">
-                    <input type="search" name="search" placeholder="Cari nama perusahaan atau posisi..."
+                    <input type="search" name="search" value="{{ request('search') }}"
+                        placeholder="Cari nama perusahaan atau posisi..."
                         class="w-full bg-transparent text-sm text-[#3d444e] placeholder:text-[#667182] border-none focus-visible:ring-0">
                 </label>
 
@@ -157,10 +158,10 @@
             <section class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-[3px]">
                     <h2 class="text-[22px] font-bold leading-[28px] text-[#172640]">Semua lowongan</h2>
-                    <p class="text-[13px] leading-[19px] text-[#566984]">9 lowongan ditemukan</p>
+                    <p id="hasil-jumlah" class="text-[13px] leading-[19px] text-[#566984]">9 lowongan ditemukan</p>
                 </div>
 
-                <button type="button"
+                <button type="button" id="hasil-urutkan"
                     class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px]">
                     <span class="text-xs leading-[18px] text-[#566984]">Urutkan:</span>
                     <span class="text-[13px] font-semibold leading-[18px] text-[#172640]">Terbaru</span>
@@ -172,9 +173,9 @@
             </section>
 
             {{-- Grid lowongan --}}
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div id="lowongan-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($lowongan as $item)
-                <article
+                <article data-search="{{ strtolower($item['posisi'] . ' ' . $item['perusahaan'] . ' ' . $item['lokasi'] . ' ' . $item['jurusan'] . ' ' . $item['industri']) }}"
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     {{-- Logo dan status --}}
                     <div class="flex items-center justify-between">
@@ -228,19 +229,44 @@
                         </div>
                     </div>
 
-                    <button type="button"
-                        class="inline-flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
-                        Lihat Detail
-                        <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
-                            width="16" height="16">
-                    </button>
+                    {{-- Dummy: hanya kartu pertama yang tersambung ke halaman detail --}}
+                    @if ($loop->first)
+                        <a href="{{ route('dashboard.siswa.lowongan.detail') }}"
+                            class="inline-flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
+                            Lihat Detail
+                            <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
+                                width="16" height="16">
+                        </a>
+                    @else
+                        <button type="button"
+                            class="inline-flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
+                            Lihat Detail
+                            <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
+                                width="16" height="16">
+                        </button>
+                    @endif
                 </article>
             @endforeach
+            </div>
+
+            {{-- Empty state --}}
+            <div id="lowongan-kosong"
+                class="hidden flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
+                <div class="flex size-[53px] shrink-0 items-center justify-center self-center rounded-[15px] bg-[#e9effd]">
+                    <img src="{{ asset('assets/image/lowongan/icon-empty-search.svg') }}" alt=""
+                        class="size-[27px]">
+                </div>
+                <p class="text-[20px] font-bold leading-[28px] text-[#172640]">Belum ada lowongan yang cocok</p>
+                <p class="text-sm leading-5 text-[#566984]">Coba kata kunci lain atau hapus filter untuk melihat lebih
+                    banyak lowongan.</p>
+                <a href="{{ route('dashboard.siswa.lowongan') }}"
+                    class="mt-1 inline-flex cursor-pointer items-center self-center rounded-lg bg-[#e9effd] px-[14px] py-[9px] text-[13px] font-semibold leading-[18px] text-[#2563eb]">Reset
+                    pencarian</a>
             </div>
         </div>
 
         {{-- Paginasi --}}
-        <section class="flex flex-wrap items-center justify-between gap-4">
+        <section id="lowongan-paginasi" class="flex flex-wrap items-center justify-between gap-4">
             <p class="text-[13px] leading-[18px] text-[#566984]">Menampilkan 1–6 dari 9 lowongan</p>
 
             <div class="flex items-center gap-1.5">
@@ -264,4 +290,32 @@
             </div>
         </section>
     </div>
+
+    {{-- Filter dummy (frontend-only): sembunyikan kartu yang tidak cocok dengan kata kunci --}}
+    <script>
+        (function () {
+            const q = new URLSearchParams(location.search).get('search')?.trim().toLowerCase() || '';
+            const grid = document.getElementById('lowongan-grid');
+            const kosong = document.getElementById('lowongan-kosong');
+            const paginasi = document.getElementById('lowongan-paginasi');
+            const jumlah = document.getElementById('hasil-jumlah');
+            const urutkan = document.getElementById('hasil-urutkan');
+
+            if (!q) return;
+
+            let tampil = 0;
+            grid.querySelectorAll('article').forEach(function (el) {
+                const cocok = el.dataset.search.includes(q);
+                el.style.display = cocok ? '' : 'none';
+                if (cocok) tampil++;
+            });
+
+            jumlah.textContent = tampil + ' lowongan ditemukan';
+            paginasi.querySelector('p').textContent = 'Menampilkan 1–' + tampil + ' dari ' + tampil + ' lowongan';
+            paginasi.style.display = tampil === 0 ? 'none' : '';
+            urutkan.style.display = tampil === 0 ? 'none' : '';
+            grid.style.display = tampil === 0 ? 'none' : '';
+            kosong.style.display = tampil === 0 ? 'flex' : 'none';
+        })();
+    </script>
 @endsection

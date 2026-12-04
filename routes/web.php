@@ -35,6 +35,7 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::get('/jurnal/export', [SiswaJurnalController::class, 'export'])->name('dashboard.siswa.jurnal.export');
     Route::get('/jurnal/{jurnal}', [SiswaJurnalController::class, 'show'])->name('dashboard.siswa.jurnal.show');
     Route::view('/cari-lowongan', 'dashboard.siswa.lowongan')->name('dashboard.siswa.lowongan');
+    Route::view('/cari-lowongan/detail', 'dashboard.siswa.lowongan-detail')->name('dashboard.siswa.lowongan.detail');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
