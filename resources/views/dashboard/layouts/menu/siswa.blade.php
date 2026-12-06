@@ -20,8 +20,8 @@
 </a>
 
 {{-- Mitra PKL Saya --}}
-<a href="#"
-    class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-900 hover:bg-slate-50 transition-all duration-150">
+<a href="{{ route('dashboard.siswa.mitra-pkl') }}"
+    class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-all duration-150 {{ request()->routeIs('dashboard.siswa.mitra-pkl') ? 'bg-[#2563EB] text-white font-semibold shadow-sm shadow-[#4F11F0]/25' : 'text-slate-900 font-medium hover:bg-slate-50' }}">
     <span class="menu-icon menu-icon-mitra" aria-hidden="true"></span>
     <span>Mitra PKL Saya</span>
 </a>

@@ -34,6 +34,7 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::post('/jurnal', [SiswaJurnalController::class, 'store'])->name('dashboard.siswa.jurnal.store');
     Route::get('/jurnal/export', [SiswaJurnalController::class, 'export'])->name('dashboard.siswa.jurnal.export');
     Route::get('/jurnal/{jurnal}', [SiswaJurnalController::class, 'show'])->name('dashboard.siswa.jurnal.show');
+    Route::view('/mitra-pkl', 'dashboard.siswa.mitra-pkl')->name('dashboard.siswa.mitra-pkl');
     Route::view('/cari-lowongan', 'dashboard.siswa.lowongan')->name('dashboard.siswa.lowongan');
     Route::view('/cari-lowongan/detail', 'dashboard.siswa.lowongan-detail')->name('dashboard.siswa.lowongan.detail');
     Route::view('/cari-lowongan/pengajuan', 'dashboard.siswa.lowongan-pengajuan')->name('dashboard.siswa.lowongan.pengajuan');
