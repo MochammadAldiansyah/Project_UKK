@@ -133,23 +133,162 @@
 
             {{-- Baris filter --}}
             <div class="mt-3 flex flex-wrap items-center gap-2">
-                <button type="button"
-                    class="inline-flex cursor-pointer items-center gap-[9px] rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px] text-[13px] font-medium leading-[18px] text-[#667182]">
-                    Kompetensi keahlian
-                    <svg class="size-[14px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
-                    </svg>
-                </button>
+                {{-- Filter: Kompetensi keahlian --}}
+                <div class="relative" data-filter-dropdown>
+                    <button type="button" data-filter-trigger aria-expanded="false"
+                        class="inline-flex cursor-pointer items-center gap-[9px] rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px] text-[13px] font-medium leading-[18px] text-[#667182] transition-colors">
+                        <span>Kompetensi keahlian</span>
+                        <svg data-filter-chevron class="size-[14px] shrink-0 transition-transform duration-150" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
 
-                <button type="button"
-                    class="inline-flex cursor-pointer items-center gap-[9px] rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px] text-[13px] font-medium leading-[18px] text-[#667182]">
-                    Tempat Kerja
-                    <svg class="size-[14px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
-                    </svg>
-                </button>
+                    <div data-filter-menu
+                        class="hidden absolute left-0 top-full z-30 mt-2 w-[300px] sm:w-[320px] rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_10px_30px_rgba(15,38,82,0.12)]">
+                        <div class="space-y-4">
+                            <div>
+                                <p class="mb-2.5 text-xs font-semibold text-[#233b56]">Teknologi Informasi</p>
+                                <div class="space-y-2.5">
+                                    <label class="flex cursor-pointer items-start gap-2.5 select-none">
+                                        <input type="checkbox" name="kompetensi[]" value="Pengembangan Perangkat Lunak"
+                                            class="peer sr-only">
+                                        <span
+                                            class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xs leading-relaxed text-[#667182]">Pengembangan Perangkat Lunak</span>
+                                    </label>
+
+                                    <label class="flex cursor-pointer items-start gap-2.5 select-none">
+                                        <input type="checkbox" name="kompetensi[]"
+                                            value="Teknik Jaringan Komputer dan Telekomunikasi" class="peer sr-only">
+                                        <span
+                                            class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xs leading-relaxed text-[#667182]">Teknik Jaringan Komputer dan Telekomunikasi</span>
+                                    </label>
+
+                                    <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                        <input type="checkbox" name="kompetensi[]" value="Animasi" class="peer sr-only">
+                                        <span
+                                            class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xs text-[#667182]">Animasi</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="mb-2.5 text-xs font-semibold text-[#233b56]">Teknik Elektro &amp; Otomasi</p>
+                                <div class="space-y-2.5">
+                                    <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                        <input type="checkbox" name="kompetensi[]" value="Teknik Instalasi Tenaga Listrik"
+                                            class="peer sr-only">
+                                        <span
+                                            class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xs text-[#667182]">Teknik Instalasi Tenaga Listrik</span>
+                                    </label>
+
+                                    <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                        <input type="checkbox" name="kompetensi[]" value="Teknik Otomasi Industri"
+                                            class="peer sr-only">
+                                        <span
+                                            class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xs text-[#667182]">Teknik Otomasi Industri</span>
+                                    </label>
+
+                                    <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                        <input type="checkbox" name="kompetensi[]" value="Teknik Elektronika Industri"
+                                            class="peer sr-only">
+                                        <span
+                                            class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb    ]">
+                                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xs text-[#667182]">Teknik Elektronika Industri</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Filter: Tempat Kerja --}}
+                <div class="relative" data-filter-dropdown>
+                    <button type="button" data-filter-trigger aria-expanded="false"
+                        class="inline-flex cursor-pointer items-center gap-[9px] rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px] text-[13px] font-medium leading-[18px] text-[#667182] transition-colors">
+                        <span>Tempat Kerja</span>
+                        <svg data-filter-chevron class="size-[14px] shrink-0 transition-transform duration-150" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    <div data-filter-menu
+                        class="hidden absolute left-0 top-full z-30 mt-2 w-[220px] rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_10px_30px_rgba(15,38,82,0.12)]">
+                        <div class="space-y-3">
+                            <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                <input type="checkbox" name="tempat_kerja[]" value="WFO" class="peer sr-only">
+                                <span
+                                    class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="3">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <span class="text-xs text-[#667182]">WFO</span>
+                            </label>
+
+                            <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                <input type="checkbox" name="tempat_kerja[]" value="WFH" class="peer sr-only">
+                                <span
+                                    class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="3">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <span class="text-xs text-[#667182]">WFH</span>
+                            </label>
+
+                            <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                <input type="checkbox" name="tempat_kerja[]" value="Hybrid" class="peer sr-only">
+                                <span
+                                    class="flex size-5 shrink-0 items-center justify-center rounded border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#2563eb] peer-checked:bg-[#2563eb]">
+                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="3">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <span class="text-xs text-[#667182]">Hybrid</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
             </div>
         </form>
 
@@ -291,31 +430,9 @@
         </section>
     </div>
 
-    {{-- Filter dummy (frontend-only): sembunyikan kartu yang tidak cocok dengan kata kunci --}}
-    <script>
-        (function () {
-            const q = new URLSearchParams(location.search).get('search')?.trim().toLowerCase() || '';
-            const grid = document.getElementById('lowongan-grid');
-            const kosong = document.getElementById('lowongan-kosong');
-            const paginasi = document.getElementById('lowongan-paginasi');
-            const jumlah = document.getElementById('hasil-jumlah');
-            const urutkan = document.getElementById('hasil-urutkan');
+    @endsection
 
-            if (!q) return;
-
-            let tampil = 0;
-            grid.querySelectorAll('article').forEach(function (el) {
-                const cocok = el.dataset.search.includes(q);
-                el.style.display = cocok ? '' : 'none';
-                if (cocok) tampil++;
-            });
-
-            jumlah.textContent = tampil + ' lowongan ditemukan';
-            paginasi.querySelector('p').textContent = 'Menampilkan 1–' + tampil + ' dari ' + tampil + ' lowongan';
-            paginasi.style.display = tampil === 0 ? 'none' : '';
-            urutkan.style.display = tampil === 0 ? 'none' : '';
-            grid.style.display = tampil === 0 ? 'none' : '';
-            kosong.style.display = tampil === 0 ? 'flex' : 'none';
-        })();
-    </script>
-@endsection
+@push('scripts')
+    <script src="{{ asset('assets/js/lowongan-filter.js') }}"></script>
+    <script src="{{ asset('assets/js/lowongan-search.js') }}"></script>
+@endpush

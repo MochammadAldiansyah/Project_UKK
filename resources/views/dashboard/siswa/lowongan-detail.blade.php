@@ -3,7 +3,7 @@
 @section('page_title', 'Detail Lowongan')
 
 @section('content')
-    <div class="flex flex-col gap-4 font-inter">
+    <div class="flex flex-col gap-4 pb-24 font-inter lg:pb-0">
 
         <!-- Hero section -->
         <section
@@ -67,17 +67,17 @@
 
                 {{-- Deskripsi --}}
                 <section
-                    class="flex flex-col gap-4 overflow-clip rounded-2xl border border-[#dce5f2] bg-white p-5">
+                    class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Deskripsi Perusahaan</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Perusahaan</h2>
                         <p class="text-sm leading-[22px] text-[#465872]">Perusahaan pengembang aplikasi web untuk UMKM dan
                             lembaga pendidikan di Jawa Timur.</p>
                     </div>
 
-                    <div class="h-px w-full bg-[#e9eff7]"></div>
+                    <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Deskripsi Lowongan</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Lowongan</h2>
                         <p class="text-sm leading-[22px] text-[#465872]">Pada posisi Software Development, siswa RPL
                             membantu tim mengembangkan aplikasi web dan belajar dari hasil review mentor.</p>
                     </div>
@@ -85,9 +85,9 @@
 
                 {{-- Tugas dan kualifikasi --}}
                 <section
-                    class="flex flex-col gap-4 overflow-clip rounded-2xl border border-[#dce5f2] bg-white p-5">
+                    class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Tugas dan Tanggung Jawab</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Tugas dan Tanggung Jawab</h2>
                         <div class="flex items-start gap-2">
                             <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
                             <p class="flex-1 text-[13px] leading-5 text-[#465872]">Membantu tim membuat fitur sederhana.</p>
@@ -103,10 +103,10 @@
                         </div>
                     </div>
 
-                    <div class="h-px w-full bg-[#e9eff7]"></div>
+                    <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Kualifikasi Peserta</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Kualifikasi Peserta</h2>
                         <div class="flex items-start gap-2">
                             <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
                             <p class="flex-1 text-[13px] leading-5 text-[#465872]">Mengenal dasar HTML, CSS, JavaScript, dan
@@ -119,10 +119,10 @@
                         </div>
                     </div>
 
-                    <div class="h-px w-full bg-[#e9eff7]"></div>
+                    <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Jurusan yang Dibutuhkan</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Jurusan yang Dibutuhkan</h2>
                         <span
                             class="w-fit rounded-lg bg-[#e9effd] px-[10px] py-[5px] text-xs font-semibold leading-[18px] text-[#1d4ed8]">Rekayasa
                             Perangkat Lunak (RPL)</span>
@@ -131,9 +131,9 @@
 
                 {{-- Dokumen dan periode --}}
                 <section
-                    class="flex flex-col gap-4 overflow-clip rounded-2xl border border-[#dce5f2] bg-white p-5">
+                    class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Dokumen Persyaratan</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Dokumen Persyaratan</h2>
                         <div class="flex items-start gap-2">
                             <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
                             <p class="flex-1 text-[13px] leading-5 text-[#465872]">CV singkat dan kartu pelajar</p>
@@ -149,10 +149,10 @@
                         </div>
                     </div>
 
-                    <div class="h-px w-full bg-[#e9eff7]"></div>
+                    <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-base font-bold leading-[23px] text-[#172640]">Periode Pelaksanaan PKL</h2>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Periode Pelaksanaan PKL</h2>
                         <p class="text-sm font-medium leading-[22px] text-[#172640]">11 Januari – 30 April 2027</p>
                     </div>
                 </section>
@@ -184,18 +184,21 @@
                         @endforeach
                     </dl>
 
-                    <div class="flex flex-col gap-2">
-                        <button type="button"
-                            class="inline-flex h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] text-xs font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
+                    {{-- Di mobile jadi action bar nempel bawah biar CTA nggak terkubur di ujung halaman; di desktop balik ke dalam kartu --}}
+                    <div
+                        class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#e0e7f0] bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:z-auto lg:flex-col lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0">
+                        <a href="{{ route('dashboard.siswa.lowongan.pengajuan') }}"
+                            class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] text-[13px] font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc] lg:flex-none">
                             Ajukan PKL
                             <img src="{{ asset('assets/image/lowongan/icon-arrow-right-blue.svg') }}" alt=""
                                 class="size-4" width="16" height="16">
-                        </button>
+                        </a>
                         <button type="button"
-                            class="inline-flex h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#b8cef5] text-[13px] font-semibold leading-[18px] text-[#2563eb] transition-colors hover:bg-[#f4f8ff]">
+                            class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#b8cef5] text-[13px] font-semibold leading-[18px] text-[#2563eb] transition-colors hover:bg-[#f4f8ff] lg:flex-none">
                             <img src="{{ asset('assets/image/lowongan/icon-bookmark.svg') }}" alt=""
                                 class="size-[17px]" width="17" height="17">
-                            Simpan Lowongan
+                            <span class="lg:hidden">Simpan</span>
+                            <span class="hidden lg:inline">Simpan Lowongan</span>
                         </button>
                     </div>
 
@@ -203,8 +206,8 @@
                 </aside>
 
                 {{-- Lokasi perusahaan --}}
-                <aside class="flex flex-col gap-[10px] overflow-clip rounded-2xl border border-[#dce5f2] bg-white p-[18px]">
-                    <h2 class="text-base font-bold leading-[22px] text-[#172640]">Lokasi Perusahaan</h2>
+                <aside class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
+                    <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Lokasi Perusahaan</h2>
                     <div class="flex items-start gap-[9px]">
                         <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt="" class="size-[18px] shrink-0"
                             width="18" height="18">
