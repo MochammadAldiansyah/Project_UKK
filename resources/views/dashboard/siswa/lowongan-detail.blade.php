@@ -201,13 +201,13 @@
                             <span class="hidden lg:inline">Simpan Lowongan</span>
                         </button>
                     </div>
-
-                    <p class="text-xs leading-[18px] text-[#566984]">Pengajuanmu akan diproses oleh pihak perusahaan.</p>
                 </aside>
 
                 {{-- Lokasi perusahaan --}}
                 <aside class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Lokasi Perusahaan</h2>
+                    <img src="{{ asset('assets/image/lowongan/map-jemursari.png') }}" alt="Peta lokasi PT Arunika Digital Nusantara"
+                        class="aspect-[688/328] w-full rounded-lg object-cover" width="688" height="328">
                     <div class="flex items-start gap-[9px]">
                         <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt="" class="size-[18px] shrink-0"
                             width="18" height="18">

@@ -38,6 +38,8 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::view('/cari-lowongan', 'dashboard.siswa.lowongan')->name('dashboard.siswa.lowongan');
     Route::view('/cari-lowongan/detail', 'dashboard.siswa.lowongan-detail')->name('dashboard.siswa.lowongan.detail');
     Route::view('/cari-lowongan/pengajuan', 'dashboard.siswa.lowongan-pengajuan')->name('dashboard.siswa.lowongan.pengajuan');
+    Route::view('/daftar-perusahaan', 'dashboard.siswa.perusahaan')->name('dashboard.siswa.perusahaan');
+    Route::view('/daftar-perusahaan/detail', 'dashboard.siswa.perusahaan-detail')->name('dashboard.siswa.perusahaan.detail');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
