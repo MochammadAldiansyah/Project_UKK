@@ -48,7 +48,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(func
 
 Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {
     Route::view('/', 'dashboard.perusahaan.index')->name('perusahaan.dashboard');
-    Route::view('/kelola-siswa', 'dashboard.perusahaan.index')->name('perusahaan.kelola-siswa');
+    Route::view('/kelola-siswa', 'dashboard.perusahaan.kelola-siswa')->name('perusahaan.kelola-siswa');
     Route::get('/absensi', [PerusahaanAbsensiController::class, 'index'])->name('perusahaan.absensi');
     Route::get('/absensi/export', [PerusahaanAbsensiController::class, 'export'])->name('perusahaan.absensi.export');
     Route::get('/absensi/izin/{student}', [PerusahaanAbsensiController::class, 'leaveDetail'])->name('perusahaan.absensi.izin.detail');
