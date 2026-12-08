@@ -164,12 +164,14 @@
     };
 
     /**
-     * Memperbarui teks ringkasan, dropdown halaman, serta tombol prev/next pada paginasi.
+     * Memperbarui teks ringkasan, tombol angka halaman, serta tombol prev/next pada paginasi.
+     *
+     * Tombol angka `< 1 2 3 >` di-render ulang di dalam `paginationRoot`.
      *
      * @param {{
      *   pagination: {current_page?: number, last_page?: number, total?: number, from?: number, to?: number},
      *   paginationText: HTMLElement|null,
-     *   pageSelect: HTMLSelectElement|null,
+     *   paginationRoot?: HTMLElement|null,
      *   prevBtn: HTMLButtonElement|null,
      *   nextBtn: HTMLButtonElement|null,
      * }} params
@@ -178,7 +180,7 @@
     app.renderPaginationControls = function renderPaginationControls({
         pagination,
         paginationText,
-        pageSelect,
+        paginationRoot,
         prevBtn,
         nextBtn,
     }) {
@@ -193,12 +195,23 @@
                     : '0 dari 0 data';
         }
 
-        if (pageSelect) {
-            let options = '';
-            for (let page = 1; page <= lastPage; page += 1) {
-                options += `<option value="${page}" ${page === currentPage ? 'selected' : ''}>${page}</option>`;
+        if (paginationRoot) {
+            const windowSize = 5;
+            const start = Math.max(1, Math.min(currentPage - 2, lastPage - windowSize + 1));
+            const end = Math.min(lastPage, start + windowSize - 1);
+
+            let html = '';
+            for (let page = start; page <= end; page += 1) {
+                const active = page === currentPage;
+                const classes = active
+                    ? 'border-[#2563eb] bg-[#2563eb] text-white'
+                    : 'border-[#e0e7f0] bg-white text-[#34445f] hover:bg-[#f8fafd]';
+
+                html += `<button type="button" data-page-number="${page}"${active ? ' aria-current="page"' : ''} class="flex size-9 items-center justify-center rounded-lg border text-[13px] font-semibold leading-[18px] transition-colors ${classes}">${page}</button>`;
             }
-            pageSelect.innerHTML = options;
+
+            paginationRoot.querySelectorAll('[data-page-number]').forEach((el) => el.remove());
+            prevBtn?.insertAdjacentHTML('afterend', html);
         }
 
         if (prevBtn) {

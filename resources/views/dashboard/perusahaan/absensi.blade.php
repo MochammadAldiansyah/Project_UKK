@@ -256,40 +256,14 @@
             </div>
 
             <!-- Pagination -->
-            <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <p id="perusahaan-pagination-text" class="text-sm text-[#6d798a]">
-                    @if ($pagination['total'] > 0)
-                        {{ $pagination['from'] }}-{{ $pagination['to'] }} dari {{ $pagination['total'] }} data
-                    @else
-                        0 dari 0 data
-                    @endif
-                </p>
-
-                <div class="flex items-center gap-4 sm:ml-auto">
-                    <select id="perusahaan-page-select"
-                        class="h-8 rounded-lg border border-[#8897ad] bg-white py-0 pl-2.5 pr-8 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0"
-                        aria-label="Halaman">
-                        @for ($page = 1; $page <= max(1, $pagination['last_page']); $page++)
-                            <option value="{{ $page }}" @selected($page === $pagination['current_page'])>{{ $page }}
-                            </option>
-                        @endfor
-                    </select>
-
-                    <div class="flex items-center gap-2">
-                        <button id="perusahaan-prev-page" type="button" @disabled($pagination['current_page'] <= 1)
-                            class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0 {{ $pagination['current_page'] <= 1 ? 'opacity-40 cursor-not-allowed' : '' }}"
-                            aria-label="Halaman sebelumnya">
-                            <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt=""
-                                class="size-4" width="16" height="16">
-                        </button>
-                        <button id="perusahaan-next-page" type="button" @disabled($pagination['current_page'] >= $pagination['last_page'])
-                            class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0 {{ $pagination['current_page'] >= $pagination['last_page'] ? 'opacity-40 cursor-not-allowed' : '' }}"
-                            aria-label="Halaman berikutnya">
-                            <img src="{{ asset('assets/image/perusahaan/arrow-right.svg') }}" alt=""
-                                class="size-4" width="16" height="16">
-                        </button>
-                    </div>
-                </div>
+            <div class="mt-4">
+                @include('dashboard.partials.pagination', [
+                    'rootId' => 'perusahaan-pagination',
+                    'textId' => 'perusahaan-pagination-text',
+                    'prevId' => 'perusahaan-prev-page',
+                    'nextId' => 'perusahaan-next-page',
+                    'pagination' => $pagination,
+                ])
             </div>
         </section>
     </div>

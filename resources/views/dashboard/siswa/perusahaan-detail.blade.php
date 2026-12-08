@@ -124,7 +124,8 @@
 
                             @if ($item['label'] === 'Situs Web')
                                 {{-- ponytail: situs perusahaan belum ada; isi URL asli begitu tersedia --}}
-                                <a href="#" class="text-[13px] leading-[18px] text-[#2563eb] underline underline-offset-2">
+                                <a href="#"
+                                    class="text-[13px] leading-[18px] text-[#2563eb] underline underline-offset-2">
                                     {{ $item['nilai'] }}
                                 </a>
                             @else
@@ -145,7 +146,8 @@
                                 class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[19px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                                 <div class="flex items-start justify-between gap-[14px]">
                                     <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
-                                        <h3 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $item['posisi'] }}
+                                        <h3 class="text-[18px] font-bold leading-[23px] text-[#172640]">
+                                            {{ $item['posisi'] }}
                                         </h3>
                                         <p class="text-[13px] font-semibold leading-[18px] text-[#172640]">
                                             {{ $perusahaan['nama'] }}</p>
@@ -165,7 +167,8 @@
                                                 d="M12 21s7-4.35 7-10a7 7 0 10-14 0c0 5.65 7 10 7 10z" />
                                             <circle cx="12" cy="11" r="2.6" />
                                         </svg>
-                                        <span class="text-[13px] leading-[18px] text-[#465872]">{{ $item['lokasi'] }}</span>
+                                        <span
+                                            class="text-[13px] leading-[18px] text-[#465872]">{{ $item['lokasi'] }}</span>
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <svg class="size-[17px] shrink-0" fill="none" viewBox="0 0 24 24"
@@ -175,7 +178,8 @@
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5" />
                                         </svg>
-                                        <span class="text-[13px] leading-[18px] text-[#465872]">{{ $item['jurusan'] }}</span>
+                                        <span
+                                            class="text-[13px] leading-[18px] text-[#465872]">{{ $item['jurusan'] }}</span>
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <svg class="size-[17px] shrink-0" fill="none" viewBox="0 0 24 24"
@@ -183,7 +187,8 @@
                                             <rect x="3" y="5" width="18" height="16" rx="2" />
                                             <path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18" />
                                         </svg>
-                                        <span class="text-[13px] leading-[18px] text-[#465872]">{{ $item['periode'] }}</span>
+                                        <span
+                                            class="text-[13px] leading-[18px] text-[#465872]">{{ $item['periode'] }}</span>
                                     </div>
                                 </div>
                             </article>
@@ -196,8 +201,8 @@
                     <div class="flex items-center gap-1.5">
                         <button type="button" aria-label="Halaman sebelumnya"
                             class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white">
-                            <img src="{{ asset('assets/image/lowongan/icon-prev.svg') }}" alt="" class="h-[10px] w-[6px]"
-                                width="6" height="10">
+                            <img src="{{ asset('assets/image/lowongan/icon-prev.svg') }}" alt=""
+                                class="h-[10px] w-[6px]" width="6" height="10">
                         </button>
 
                         <button type="button"
@@ -208,8 +213,8 @@
 
                         <button type="button" aria-label="Halaman berikutnya"
                             class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white">
-                            <img src="{{ asset('assets/image/lowongan/icon-next.svg') }}" alt="" class="h-[10px] w-[6px]"
-                                width="6" height="10">
+                            <img src="{{ asset('assets/image/lowongan/icon-next.svg') }}" alt=""
+                                class="h-[10px] w-[6px]" width="6" height="10">
                         </button>
                     </div>
                 </section>
@@ -223,8 +228,8 @@
                     alt="Peta lokasi {{ $perusahaan['nama'] }}"
                     class="aspect-[345/165] w-full rounded-[10px] object-cover" width="345" height="165">
                 <div class="flex items-start gap-[9px]">
-                    <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt="" class="size-[18px] shrink-0"
-                        width="18" height="18">
+                    <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt=""
+                        class="size-[18px] shrink-0" width="18" height="18">
                     <p class="flex-1 text-[13px] font-medium leading-5 text-[#465872]">{{ $perusahaan['alamat'] }}</p>
                 </div>
                 <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($perusahaan['alamat']) }}"

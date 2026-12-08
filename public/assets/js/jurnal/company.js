@@ -24,7 +24,7 @@
         const dateDisplay = document.getElementById('jurnal-date-display');
         const exportBtn = document.getElementById('jurnal-export-btn');
         const paginationText = document.getElementById('jurnal-pagination-text');
-        const pageSelect = document.getElementById('jurnal-page-select');
+        const paginationRoot = document.getElementById('jurnal-pagination');
         const prevPageBtn = document.getElementById('jurnal-prev-page');
         const nextPageBtn = document.getElementById('jurnal-next-page');
 
@@ -86,7 +86,7 @@
                 app.renderCompanyTable(data.rows || []);
 
                 if (data.pagination) {
-                    app.renderPagination(data.pagination, paginationText, pageSelect, prevPageBtn, nextPageBtn);
+                    app.renderPagination(data.pagination, paginationText, paginationRoot, prevPageBtn, nextPageBtn);
                     state.page = Number(data.pagination.current_page || 1);
                     state.lastPage = Math.max(1, Number(data.pagination.last_page || 1));
                 }
@@ -139,9 +139,16 @@
             fetchCompanyData(true);
         });
 
-        pageSelect?.addEventListener('change', () => {
-            state.page = Number(pageSelect.value || 1);
-            fetchCompanyData(true);
+        // Tombol angka di-render ulang tiap respons AJAX, jadi pakai delegation.
+        paginationRoot?.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-page-number]');
+            if (!btn) return;
+
+            const page = Number(btn.dataset.pageNumber);
+            if (page && page !== state.page) {
+                state.page = page;
+                fetchCompanyData(true);
+            }
         });
 
         prevPageBtn?.addEventListener('click', () => {

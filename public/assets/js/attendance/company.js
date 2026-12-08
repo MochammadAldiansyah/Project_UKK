@@ -30,7 +30,7 @@
         const exportBtn = document.getElementById('perusahaan-export-btn');
         const tbody = document.getElementById('perusahaan-attendance-tbody');
         const paginationText = document.getElementById('perusahaan-pagination-text');
-        const pageSelect = document.getElementById('perusahaan-page-select');
+        const paginationRoot = document.getElementById('perusahaan-pagination');
         const prevPageBtn = document.getElementById('perusahaan-prev-page');
         const nextPageBtn = document.getElementById('perusahaan-next-page');
 
@@ -154,7 +154,7 @@
                     const updated = app.renderPaginationControls({
                         pagination: data.pagination,
                         paginationText,
-                        pageSelect,
+                        paginationRoot,
                         prevBtn: prevPageBtn,
                         nextBtn: nextPageBtn,
                     });
@@ -235,9 +235,16 @@
             fetchCompanyData(true);
         });
 
-        pageSelect?.addEventListener('change', () => {
-            state.page = Number(pageSelect.value || 1);
-            fetchCompanyData(true);
+        // Tombol angka di-render ulang tiap respons AJAX, jadi pakai delegation.
+        paginationRoot?.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-page-number]');
+            if (!btn) return;
+
+            const page = Number(btn.dataset.pageNumber);
+            if (page && page !== state.page) {
+                state.page = page;
+                fetchCompanyData(true);
+            }
         });
 
         prevPageBtn?.addEventListener('click', () => {

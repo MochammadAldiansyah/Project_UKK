@@ -53,11 +53,11 @@
      *
      * @param {{current_page:number,last_page:number,total:number,from:number,to:number}} pagination
      * @param {HTMLElement|null} textEl
-     * @param {HTMLSelectElement|null} selectEl
+     * @param {HTMLElement|null} paginationRoot Container tombol angka (gaya Detail Perusahaan)
      * @param {HTMLButtonElement|null} prevBtn
      * @param {HTMLButtonElement|null} nextBtn
      */
-    app.renderPagination = function renderPagination(pagination, textEl, selectEl, prevBtn, nextBtn) {
+    app.renderPagination = function renderPagination(pagination, textEl, paginationRoot, prevBtn, nextBtn) {
         const currentPage = Number(pagination.current_page || 1);
         const lastPage = Math.max(1, Number(pagination.last_page || 1));
         const total = Number(pagination.total || 0);
@@ -68,12 +68,23 @@
                 : '0 dari 0 data';
         }
 
-        if (selectEl) {
-            let options = '';
-            for (let page = 1; page <= lastPage; page += 1) {
-                options += `<option value="${page}" ${page === currentPage ? 'selected' : ''}>${page}</option>`;
+        if (paginationRoot) {
+            const windowSize = 5;
+            const start = Math.max(1, Math.min(currentPage - 2, lastPage - windowSize + 1));
+            const end = Math.min(lastPage, start + windowSize - 1);
+
+            let html = '';
+            for (let page = start; page <= end; page += 1) {
+                const active = page === currentPage;
+                const classes = active
+                    ? 'border-[#2563eb] bg-[#2563eb] text-white'
+                    : 'border-[#e0e7f0] bg-white text-[#34445f] hover:bg-[#f8fafd]';
+
+                html += `<button type="button" data-page-number="${page}"${active ? ' aria-current="page"' : ''} class="flex size-9 items-center justify-center rounded-lg border text-[13px] font-semibold leading-[18px] transition-colors ${classes}">${page}</button>`;
             }
-            selectEl.innerHTML = options;
+
+            paginationRoot.querySelectorAll('[data-page-number]').forEach((el) => el.remove());
+            prevBtn?.insertAdjacentHTML('afterend', html);
         }
 
         if (prevBtn) {

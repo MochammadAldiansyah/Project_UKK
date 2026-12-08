@@ -22,7 +22,7 @@
         const alertBox = document.getElementById('siswa-absensi-alert');
         const tbody = document.getElementById('siswa-attendance-tbody');
         const paginationText = document.getElementById('siswa-pagination-text');
-        const pageSelect = document.getElementById('siswa-page-select');
+        const paginationRoot = document.getElementById('siswa-pagination');
         const prevBtn = document.getElementById('siswa-prev-page');
         const nextBtn = document.getElementById('siswa-next-page');
 
@@ -128,7 +128,7 @@
                 const updated = app.renderPaginationControls({
                     pagination: data.pagination,
                     paginationText,
-                    pageSelect,
+                    paginationRoot,
                     prevBtn,
                     nextBtn,
                 });
@@ -214,8 +214,15 @@
             }
         });
 
-        pageSelect?.addEventListener('change', () => {
-            fetchStudentData(Number(pageSelect.value || 1));
+        // Tombol angka di-render ulang tiap respons AJAX, jadi pakai delegation.
+        paginationRoot?.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-page-number]');
+            if (!btn) return;
+
+            const page = Number(btn.dataset.pageNumber);
+            if (page && page !== currentPage) {
+                fetchStudentData(page);
+            }
         });
 
         prevBtn?.addEventListener('click', () => {
