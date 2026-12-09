@@ -93,12 +93,12 @@ class AttendanceFormatterService
      *     lampiran_url: string|null,
      * }
      */
-    public function formatCompanyRow(User $student, CarbonInterface $date): array
+    public function formatCompanyRow(User $student, CarbonInterface $date, ?bool $isHoliday = null): array
     {
         $absensi = $student->absensis->first();
 
         if ($absensi === null) {
-            $isHoliday = Carbon::instance($date)->isWeekend();
+            $isHoliday ??= Carbon::instance($date)->isWeekend();
 
             return [
                 'user_id' => $student->id,

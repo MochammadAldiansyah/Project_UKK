@@ -3,9 +3,12 @@
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PerusahaanAbsensiController;
 use App\Http\Controllers\PerusahaanJurnalController;
+use App\Http\Controllers\PerusahaanLowonganController;
+use App\Http\Controllers\PerusahaanPengajuanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaDashboardController;
 use App\Http\Controllers\SiswaJurnalController;
+use App\Http\Controllers\SiswaLowonganController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -34,10 +37,12 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::post('/jurnal', [SiswaJurnalController::class, 'store'])->name('dashboard.siswa.jurnal.store');
     Route::get('/jurnal/export', [SiswaJurnalController::class, 'export'])->name('dashboard.siswa.jurnal.export');
     Route::get('/jurnal/{jurnal}', [SiswaJurnalController::class, 'show'])->name('dashboard.siswa.jurnal.show');
-    Route::view('/mitra-pkl', 'dashboard.siswa.mitra-pkl')->name('dashboard.siswa.mitra-pkl');
-    Route::view('/cari-lowongan', 'dashboard.siswa.lowongan')->name('dashboard.siswa.lowongan');
+    Route::get('/mitra-pkl', [SiswaLowonganController::class, 'mitra'])->name('dashboard.siswa.mitra-pkl');
+    Route::get('/cari-lowongan', [SiswaLowonganController::class, 'index'])->name('dashboard.siswa.lowongan');
     Route::view('/cari-lowongan/detail', 'dashboard.siswa.lowongan-detail')->name('dashboard.siswa.lowongan.detail');
     Route::view('/cari-lowongan/pengajuan', 'dashboard.siswa.lowongan-pengajuan')->name('dashboard.siswa.lowongan.pengajuan');
+    Route::get('/cari-lowongan/{lowongan}', [SiswaLowonganController::class, 'show'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.show');
+    Route::post('/cari-lowongan/{lowongan}/ajukan', [SiswaLowonganController::class, 'storePengajuan'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.ajukan');
     Route::view('/daftar-perusahaan', 'dashboard.siswa.perusahaan')->name('dashboard.siswa.perusahaan');
     Route::view('/daftar-perusahaan/detail', 'dashboard.siswa.perusahaan-detail')->name('dashboard.siswa.perusahaan.detail');
 });
@@ -56,8 +61,16 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
     Route::get('/jurnal/export', [PerusahaanJurnalController::class, 'export'])->name('perusahaan.jurnal.export');
     Route::get('/jurnal/{jurnal}', [PerusahaanJurnalController::class, 'show'])->name('perusahaan.jurnal.show');
     Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
-    Route::view('/lowongan', 'dashboard.perusahaan.index')->name('perusahaan.lowongan');
-    Route::view('/pengajuan', 'dashboard.perusahaan.index')->name('perusahaan.pengajuan');
+    Route::get('/lowongan', [PerusahaanLowonganController::class, 'index'])->name('perusahaan.lowongan');
+    Route::post('/lowongan', [PerusahaanLowonganController::class, 'store'])->name('perusahaan.lowongan.store');
+    Route::get('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'show'])->whereNumber('lowongan')->name('perusahaan.lowongan.show');
+    Route::put('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'update'])->whereNumber('lowongan')->name('perusahaan.lowongan.update');
+    Route::delete('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'destroy'])->whereNumber('lowongan')->name('perusahaan.lowongan.destroy');
+    Route::put('/jam-kerja', [PerusahaanLowonganController::class, 'updateJamKerja'])->name('perusahaan.jam-kerja.update');
+    Route::post('/hari-libur', [PerusahaanLowonganController::class, 'storeHariLibur'])->name('perusahaan.hari-libur.store');
+    Route::delete('/hari-libur/{hariLibur}', [PerusahaanLowonganController::class, 'destroyHariLibur'])->whereNumber('hariLibur')->name('perusahaan.hari-libur.destroy');
+    Route::get('/pengajuan', [PerusahaanPengajuanController::class, 'index'])->name('perusahaan.pengajuan');
+    Route::patch('/pengajuan/{pengajuan}', [PerusahaanPengajuanController::class, 'process'])->whereNumber('pengajuan')->name('perusahaan.pengajuan.process');
 });
 
 Route::middleware(['auth', 'role:pembimbing'])->prefix('dashboard/pembimbing')->group(function () {

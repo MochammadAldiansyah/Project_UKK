@@ -40,12 +40,13 @@ class PerusahaanAbsensiController extends Controller
 
         $this->attendanceService->syncCompanyAlpha($company, $selectedDate);
 
+        $isHoliday = $this->attendanceService->isHoliday($selectedDate, $company);
         $stats = $this->attendanceService->getCompanyDailyStats($company, $selectedDate);
         $divisions = $this->attendanceService->getAvailableDivisions($company);
         $paginator = $this->attendanceService->getCompanyAttendancePaginated($company, $selectedDate, $filters, 10);
 
         $rows = collect($paginator->items())
-            ->map(fn ($student): array => $this->attendanceService->formatCompanyRow($student, $selectedDate))
+            ->map(fn ($student): array => $this->attendanceService->formatCompanyRow($student, $selectedDate, $isHoliday))
             ->values()
             ->all();
 
@@ -128,14 +129,15 @@ class PerusahaanAbsensiController extends Controller
 
         $this->attendanceService->syncCompanyAlpha($company, $selectedDate);
 
+        $isHoliday = $this->attendanceService->isHoliday($selectedDate, $company);
         $students = $this->attendanceService
             ->getCompanyAttendanceQuery($company, $selectedDate, $filters)
             ->get();
 
         $filename = 'rekap-absensi-' . $selectedDate->format('Y-m-d') . '.csv';
 
-        $csvRows = $students->values()->map(function ($student, int $index) use ($selectedDate): array {
-            $row = $this->attendanceService->formatCompanyRow($student, $selectedDate);
+        $csvRows = $students->values()->map(function ($student, int $index) use ($selectedDate, $isHoliday): array {
+            $row = $this->attendanceService->formatCompanyRow($student, $selectedDate, $isHoliday);
             $statusText = $row['status_label'];
 
             if ($row['is_terlambat']) {

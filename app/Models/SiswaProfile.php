@@ -17,10 +17,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $user_id
  * @property int|null $perusahaan_id
+ * @property int|null $lowongan_id
  * @property string|null $nisn
  * @property string|null $kelas
  * @property string|null $sekolah
  * @property string $divisi
+ * @property string|null $jam_masuk_mulai
+ * @property string|null $jam_masuk_selesai
+ * @property string|null $jam_pulang
  */
 class SiswaProfile extends Model
 {
@@ -41,10 +45,14 @@ class SiswaProfile extends Model
     protected $fillable = [
         'user_id',
         'perusahaan_id',
+        'lowongan_id',
         'nisn',
         'kelas',
         'sekolah',
         'divisi',
+        'jam_masuk_mulai',
+        'jam_masuk_selesai',
+        'jam_pulang',
     ];
 
     /**
@@ -65,5 +73,15 @@ class SiswaProfile extends Model
     public function perusahaan(): BelongsTo
     {
         return $this->belongsTo(Perusahaan::class, 'perusahaan_id');
+    }
+
+    /**
+     * Lowongan PKL tempat siswa diterima (jika ada).
+     *
+     * @return BelongsTo<Lowongan, $this>
+     */
+    public function lowongan(): BelongsTo
+    {
+        return $this->belongsTo(Lowongan::class, 'lowongan_id');
     }
 }

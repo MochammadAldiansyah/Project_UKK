@@ -94,6 +94,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Daftar pengajuan lamaran PKL milik siswa.
+     *
+     * @return HasMany<Pengajuan, $this>
+     */
+    public function pengajuans(): HasMany
+    {
+        return $this->hasMany(Pengajuan::class, 'user_id');
+    }
+
+    /**
      * Format the navbar profile subtitle from class and school attributes.
      */
     public function profileSubtitle(): string

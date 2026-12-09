@@ -116,7 +116,7 @@ class CompanyAttendanceService
             + (int) ($statusCounts[AttendanceStatus::Sakit->value] ?? 0)
             + (int) ($statusCounts[AttendanceStatus::Dispensasi->value] ?? 0);
         $alpha = (int) ($statusCounts[AttendanceStatus::Alpha->value] ?? 0);
-        $belumAbsen = $this->context->isHoliday($date)
+        $belumAbsen = $this->context->isHoliday($date, $company)
             ? 0
             : max(0, $totalSiswa - ($hadir + $izinSakit + $alpha));
 
@@ -160,7 +160,7 @@ class CompanyAttendanceService
 
         if ($status !== null && $status !== '' && $status !== 'semua') {
             if ($status === 'belum_absen') {
-                if ($this->context->isHoliday($date)) {
+                if ($this->context->isHoliday($date, $company)) {
                     $query->whereRaw('1 = 0');
                 } else {
                     $query->whereDoesntHave('absensis', function (Builder $absensiQuery) use ($dateString): void {
@@ -280,7 +280,7 @@ class CompanyAttendanceService
             ->get();
 
         /** @var Collection<int, Absensi> $contiguous */
-        $contiguous = $this->contiguousRun($records, $anchor);
+        $contiguous = $this->contiguousRun($records, $anchor, $company);
 
         $start = $contiguous->first()?->tanggal ?? $anchor->tanggal;
         $end = $contiguous->last()?->tanggal ?? $anchor->tanggal;
@@ -315,12 +315,12 @@ class CompanyAttendanceService
     }
 
     /**
-     * Mengambil deretan tanggal berurutan (tanpa jeda) yang memuat tanggal anchor.
+     * Mengambil deretan hari kerja berurutan (melewati hari libur) yang memuat tanggal anchor.
      *
      * @param  Collection<int, Absensi>  $records
      * @return Collection<int, Absensi>
      */
-    private function contiguousRun(Collection $records, Absensi $anchor): Collection
+    private function contiguousRun(Collection $records, Absensi $anchor, Perusahaan $company): Collection
     {
         $sorted = $records->sortBy(fn (Absensi $item): string => $item->tanggal->toDateString())->values();
 
@@ -334,7 +334,7 @@ class CompanyAttendanceService
 
         for ($index = $anchorIndex - 1; $index >= 0; $index--) {
             $expected = $run->first()->tanggal->copy()->subDay();
-            while ($this->context->isHoliday($expected)) {
+            while ($this->context->isHoliday($expected, $company)) {
                 $expected->subDay();
             }
 
@@ -347,7 +347,7 @@ class CompanyAttendanceService
 
         for ($index = $anchorIndex + 1; $index < $sorted->count(); $index++) {
             $expected = $run->last()->tanggal->copy()->addDay();
-            while ($this->context->isHoliday($expected)) {
+            while ($this->context->isHoliday($expected, $company)) {
                 $expected->addDay();
             }
 

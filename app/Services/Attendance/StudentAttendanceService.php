@@ -71,13 +71,15 @@ class StudentAttendanceService
             ->copy()
             ->timezone($this->context->timezone());
 
-        if ($this->context->isHoliday($now)) {
+        $company = $this->context->resolveCompanyForStudent($student);
+        $holidayReason = $this->context->holidayReason($now, $company);
+
+        if ($holidayReason !== null) {
             throw ValidationException::withMessages([
-                'absensi' => 'Hari Sabtu dan Minggu merupakan hari libur PKL. Absensi tidak tersedia.',
+                'absensi' => "{$holidayReason} Absensi tidak tersedia.",
             ]);
         }
 
-        $company = $this->context->resolveCompanyForStudent($student);
         $today = $now->toDateString();
         $timeFull = $now->format('H:i:s');
         $timeMinute = $now->format('H:i');
@@ -111,7 +113,7 @@ class StudentAttendanceService
                 ]);
             }
 
-            return $this->processCheckOut($existing, $company, $timeFull, $timeMinute);
+            return $this->processCheckOut($student, $existing, $company, $timeFull, $timeMinute);
         });
     }
 
@@ -137,17 +139,20 @@ class StudentAttendanceService
         $company ??= $this->context->resolveCompanyForStudent($student);
         $todayAttendance ??= $this->getStudentAttendanceForDate($student, $now);
 
+        $schedule = $this->context->resolveScheduleForStudent($student, $company);
         $timeMinute = $now->format('H:i');
-        $startMinute = $company->jamMasukMulaiFormatted();
-        $endMinute = $company->jamMasukSelesaiFormatted();
-        $checkoutMinute = $company->jamPulangFormatted();
+        $startMinute = $schedule['jam_masuk_mulai'];
+        $endMinute = $schedule['jam_masuk_selesai'];
+        $checkoutMinute = $schedule['jam_pulang'];
 
         if ($todayAttendance === null) {
-            if ($this->context->isHoliday($now)) {
+            $holidayReason = $this->context->holidayReason($now, $company);
+
+            if ($holidayReason !== null) {
                 return [
                     'action' => 'holiday',
                     'disabled' => true,
-                    'hint' => 'Hari Sabtu dan Minggu merupakan hari libur PKL.',
+                    'hint' => $holidayReason,
                 ];
             }
 
@@ -324,9 +329,10 @@ class StudentAttendanceService
         string $timeMinute,
         Carbon $now
     ): array {
-        $startMinute = $company->jamMasukMulaiFormatted();
-        $endMinute = $company->jamMasukSelesaiFormatted();
-        $checkoutMinute = $company->jamPulangFormatted();
+        $schedule = $this->context->resolveScheduleForStudent($student, $company);
+        $startMinute = $schedule['jam_masuk_mulai'];
+        $endMinute = $schedule['jam_masuk_selesai'];
+        $checkoutMinute = $schedule['jam_pulang'];
 
         if ($timeMinute < $startMinute) {
             throw ValidationException::withMessages([
@@ -379,12 +385,13 @@ class StudentAttendanceService
      * @throws ValidationException
      */
     protected function processCheckOut(
+        User $student,
         Absensi $absensi,
         Perusahaan $company,
         string $timeFull,
         string $timeMinute
     ): array {
-        $checkoutMinute = $company->jamPulangFormatted();
+        $checkoutMinute = $this->context->resolveScheduleForStudent($student, $company)['jam_pulang'];
 
         if ($timeMinute < $checkoutMinute) {
             throw ValidationException::withMessages([

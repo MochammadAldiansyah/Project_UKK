@@ -93,6 +93,36 @@ class Perusahaan extends Model
     }
 
     /**
+     * Daftar hari libur khusus yang ditetapkan oleh perusahaan ini.
+     *
+     * @return HasMany<HariLibur, $this>
+     */
+    public function hariLiburs(): HasMany
+    {
+        return $this->hasMany(HariLibur::class, 'perusahaan_id');
+    }
+
+    /**
+     * Daftar lowongan PKL yang dibuka oleh perusahaan ini.
+     *
+     * @return HasMany<Lowongan, $this>
+     */
+    public function lowongans(): HasMany
+    {
+        return $this->hasMany(Lowongan::class, 'perusahaan_id');
+    }
+
+    /**
+     * Daftar pengajuan lamaran PKL yang masuk ke perusahaan ini.
+     *
+     * @return HasMany<Pengajuan, $this>
+     */
+    public function pengajuans(): HasMany
+    {
+        return $this->hasMany(Pengajuan::class, 'perusahaan_id');
+    }
+
+    /**
      * Mengambil format jam masuk mulai dalam format HH:MM (contoh: "05:00").
      */
     public function jamMasukMulaiFormatted(): string

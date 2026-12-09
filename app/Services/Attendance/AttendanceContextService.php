@@ -6,6 +6,7 @@ namespace App\Services\Attendance;
 
 use App\Enums\AttendanceStatus;
 use App\Models\Absensi;
+use App\Models\HariLibur;
 use App\Models\Perusahaan;
 use App\Models\User;
 use Carbon\Carbon;
@@ -49,19 +50,85 @@ class AttendanceContextService
     }
 
     /**
-     * Memeriksa apakah tanggal termasuk hari libur akhir pekan (Sabtu atau Minggu).
+     * Menentukan jadwal jam kerja efektif (HH:MM) untuk seorang siswa.
+     * Memprioritaskan jadwal khusus pada profil/lowongan siswa jika diisi,
+     * dan otomatis memakai jadwal default perusahaan bila belum ditentukan.
+     *
+     * @return array{jam_masuk_mulai: string, jam_masuk_selesai: string, jam_pulang: string}
      */
-    public function isHoliday(CarbonInterface $date): bool
+    public function resolveScheduleForStudent(User $student, ?Perusahaan $company = null): array
     {
-        return Carbon::instance($date)
-            ->copy()
-            ->timezone($this->timezone())
-            ->isWeekend();
+        $company ??= $this->resolveCompanyForStudent($student);
+        $student->loadMissing('siswaProfile');
+        $profile = $student->siswaProfile;
+
+        return [
+            'jam_masuk_mulai' => substr((string) ($profile?->jam_masuk_mulai ?: $company->jam_masuk_mulai), 0, 5),
+            'jam_masuk_selesai' => substr((string) ($profile?->jam_masuk_selesai ?: $company->jam_masuk_selesai), 0, 5),
+            'jam_pulang' => substr((string) ($profile?->jam_pulang ?: $company->jam_pulang), 0, 5),
+        ];
+    }
+
+    /**
+     * Mengembalikan keterangan hari libur jika tanggal termasuk akhir pekan (Sabtu/Minggu)
+     * atau tanggal merah (nasional / khusus perusahaan), atau null jika hari kerja.
+     */
+    public function holidayReason(CarbonInterface $date, ?Perusahaan $company = null): ?string
+    {
+        $localDate = Carbon::instance($date)->copy()->timezone($this->timezone());
+
+        if ($localDate->isWeekend()) {
+            return 'Hari Sabtu dan Minggu merupakan hari libur PKL.';
+        }
+
+        $holiday = HariLibur::query()
+            ->forCompany($company)
+            ->whereDate('tanggal', $localDate->toDateString())
+            ->orderByRaw('perusahaan_id IS NULL ASC')
+            ->first();
+
+        return $holiday !== null ? "Hari libur: {$holiday->keterangan}." : null;
+    }
+
+    /**
+     * Memeriksa apakah tanggal termasuk hari libur (Sabtu, Minggu, atau tanggal merah).
+     */
+    public function isHoliday(CarbonInterface $date, ?Perusahaan $company = null): bool
+    {
+        return $this->holidayReason($date, $company) !== null;
+    }
+
+    /**
+     * Mengambil peta tanggal merah dalam rentang tanggal tertentu dalam 1 query
+     * untuk menghindari N+1 query saat sinkronisasi Alpha massal.
+     *
+     * @return array<string, true>
+     */
+    public function holidayDatesInRange(
+        CarbonInterface $startDate,
+        CarbonInterface $endDate,
+        ?Perusahaan $company = null
+    ): array {
+        $start = Carbon::instance($startDate)->copy()->timezone($this->timezone())->toDateString();
+        $end = Carbon::instance($endDate)->copy()->timezone($this->timezone())->toDateString();
+
+        $dates = [];
+        $records = HariLibur::query()
+            ->forCompany($company)
+            ->whereDate('tanggal', '>=', $start)
+            ->whereDate('tanggal', '<=', $end)
+            ->get(['tanggal']);
+
+        foreach ($records as $record) {
+            $dates[$record->tanggal->toDateString()] = true;
+        }
+
+        return $dates;
     }
 
     /**
      * Mencatat status Alpha otomatis bagi siswa yang tidak absen dan tidak izin
-     * pada hari kerja yang telah berakhir (Sabtu dan Minggu libur).
+     * pada hari kerja yang telah berakhir (mengecualikan Sabtu, Minggu, dan tanggal merah).
      *
      * @param  Collection<int, User>  $students
      */
@@ -76,18 +143,11 @@ class AttendanceContextService
 
         $timezone = $this->timezone();
         $now = $this->now();
+        $nowTime = $now->format('H:i');
         $today = $now->copy()->startOfDay();
-
-        $cutoffDate = $now->format('H:i') > $company->jamPulangFormatted()
-            ? $today->copy()
-            : $today->copy()->subDay();
-
-        if ($upToDate !== null) {
-            $requested = Carbon::instance($upToDate)->copy()->timezone($timezone)->startOfDay();
-            if ($requested->lt($cutoffDate)) {
-                $cutoffDate = $requested;
-            }
-        }
+        $requested = $upToDate !== null
+            ? Carbon::instance($upToDate)->copy()->timezone($timezone)->startOfDay()
+            : null;
 
         (new EloquentCollection($students->all()))->loadMissing('siswaProfile');
         $studentIds = $students->pluck('id')->all();
@@ -98,10 +158,20 @@ class AttendanceContextService
             ->groupBy('user_id')
             ->pluck('min_tanggal', 'user_id');
 
-        $studentStartDates = [];
+        $studentRanges = [];
         $globalMinStart = null;
+        $globalMaxCutoff = null;
 
         foreach ($students as $student) {
+            $schedule = $this->resolveScheduleForStudent($student, $company);
+            $cutoffDate = $nowTime > $schedule['jam_pulang']
+                ? $today->copy()
+                : $today->copy()->subDay();
+
+            if ($requested !== null && $requested->lt($cutoffDate)) {
+                $cutoffDate = $requested->copy();
+            }
+
             $start = $student->created_at !== null
                 ? $student->created_at->copy()->timezone($timezone)->startOfDay()
                 : $today->copy();
@@ -121,22 +191,30 @@ class AttendanceContextService
                 continue;
             }
 
-            $studentStartDates[$student->id] = $start;
+            $studentRanges[$student->id] = [
+                'start' => $start,
+                'cutoff' => $cutoffDate,
+            ];
 
             if ($globalMinStart === null || $start->lt($globalMinStart)) {
                 $globalMinStart = $start->copy();
             }
+
+            if ($globalMaxCutoff === null || $cutoffDate->gt($globalMaxCutoff)) {
+                $globalMaxCutoff = $cutoffDate->copy();
+            }
         }
 
-        if ($globalMinStart === null) {
+        if ($globalMinStart === null || $globalMaxCutoff === null) {
             return;
         }
 
+        $holidayLookup = $this->holidayDatesInRange($globalMinStart, $globalMaxCutoff, $company);
         $existingLookup = [];
         $existingRecords = Absensi::query()
-            ->whereIn('user_id', array_keys($studentStartDates))
+            ->whereIn('user_id', array_keys($studentRanges))
             ->whereDate('tanggal', '>=', $globalMinStart->toDateString())
-            ->whereDate('tanggal', '<=', $cutoffDate->toDateString())
+            ->whereDate('tanggal', '<=', $globalMaxCutoff->toDateString())
             ->get(['user_id', 'tanggal']);
 
         foreach ($existingRecords as $record) {
@@ -148,32 +226,31 @@ class AttendanceContextService
         $absensiModel = new Absensi();
 
         foreach ($students as $student) {
-            if (! isset($studentStartDates[$student->id])) {
+            if (! isset($studentRanges[$student->id])) {
                 continue;
             }
 
             $perusahaanId = $student->siswaProfile?->perusahaan_id ?? $company->id;
-            $cursor = $studentStartDates[$student->id]->copy();
+            $cursor = $studentRanges[$student->id]['start']->copy();
+            $cutoff = $studentRanges[$student->id]['cutoff'];
 
-            while ($cursor->lte($cutoffDate)) {
-                if (! $cursor->isWeekend()) {
-                    $dateString = $cursor->toDateString();
+            while ($cursor->lte($cutoff)) {
+                $dateString = $cursor->toDateString();
 
-                    if (! isset($existingLookup[$student->id][$dateString])) {
-                        $rowsToInsert[] = [
-                            'user_id' => $student->id,
-                            'perusahaan_id' => $perusahaanId,
-                            'tanggal' => $absensiModel->fromDateTime($cursor),
-                            'status' => AttendanceStatus::Alpha->value,
-                            'jam_masuk' => null,
-                            'jam_pulang' => null,
-                            'is_terlambat' => false,
-                            'keterangan' => 'Tanpa keterangan',
-                            'lampiran_path' => null,
-                            'created_at' => $timestamp,
-                            'updated_at' => $timestamp,
-                        ];
-                    }
+                if (! $cursor->isWeekend() && ! isset($holidayLookup[$dateString]) && ! isset($existingLookup[$student->id][$dateString])) {
+                    $rowsToInsert[] = [
+                        'user_id' => $student->id,
+                        'perusahaan_id' => $perusahaanId,
+                        'tanggal' => $absensiModel->fromDateTime($cursor),
+                        'status' => AttendanceStatus::Alpha->value,
+                        'jam_masuk' => null,
+                        'jam_pulang' => null,
+                        'is_terlambat' => false,
+                        'keterangan' => 'Tanpa keterangan',
+                        'lampiran_path' => null,
+                        'created_at' => $timestamp,
+                        'updated_at' => $timestamp,
+                    ];
                 }
 
                 $cursor->addDay();

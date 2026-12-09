@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\PengajuanStatus;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Class Lowongan
+ *
+ * Merepresentasikan lowongan PKL yang dibuka oleh perusahaan beserta kuota,
+ * divisi, dan jadwal jam masuk/pulang khusus lowongan tersebut.
+ *
+ * @property int $id
+ * @property int $perusahaan_id
+ * @property string $posisi
+ * @property string $divisi
+ * @property string $mode_kerja
+ * @property string|null $lokasi
+ * @property string|null $deskripsi
+ * @property int $kuota
+ * @property string $jam_masuk_mulai
+ * @property string $jam_masuk_selesai
+ * @property string $jam_pulang
+ * @property Carbon|null $tanggal_mulai
+ * @property Carbon|null $tanggal_selesai
+ * @property bool $is_active
+ */
+class Lowongan extends Model
+{
+    use HasFactory;
+
+    /**
+     * Nama tabel di database.
+     *
+     * @var string
+     */
+    protected $table = 'lowongans';
+
+    /**
+     * Atribut yang dapat diisi secara massal.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'perusahaan_id',
+        'posisi',
+        'divisi',
+        'mode_kerja',
+        'lokasi',
+        'deskripsi',
+        'kuota',
+        'jam_masuk_mulai',
+        'jam_masuk_selesai',
+        'jam_pulang',
+        'tanggal_mulai',
+        'tanggal_selesai',
+        'is_active',
+    ];
+
+    /**
+     * Konversi tipe atribut model.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'kuota' => 'integer',
+            'tanggal_mulai' => 'date',
+            'tanggal_selesai' => 'date',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Perusahaan pembuka lowongan ini.
+     *
+     * @return BelongsTo<Perusahaan, $this>
+     */
+    public function perusahaan(): BelongsTo
+    {
+        return $this->belongsTo(Perusahaan::class, 'perusahaan_id');
+    }
+
+    /**
+     * Seluruh pengajuan lamaran siswa pada lowongan ini.
+     *
+     * @return HasMany<Pengajuan, $this>
+     */
+    public function pengajuans(): HasMany
+    {
+        return $this->hasMany(Pengajuan::class, 'lowongan_id');
+    }
+
+    /**
+     * Daftar profil siswa yang diterima dan menjalani PKL pada lowongan ini.
+     *
+     * @return HasMany<SiswaProfile, $this>
+     */
+    public function siswaProfiles(): HasMany
+    {
+        return $this->hasMany(SiswaProfile::class, 'lowongan_id');
+    }
+
+    /**
+     * Menghitung sisa kuota yang masih tersedia pada lowongan ini.
+     */
+    public function remainingQuota(): int
+    {
+        $accepted = $this->pengajuans()
+            ->where('status', PengajuanStatus::Diterima->value)
+            ->count();
+
+        return max(0, $this->kuota - $accepted);
+    }
+
+    /**
+     * Mengembalikan ringkasan jadwal jam kerja terformat HH:MM.
+     *
+     * @return array{jam_masuk_mulai: string, jam_masuk_selesai: string, jam_pulang: string}
+     */
+    public function formattedSchedule(): array
+    {
+        return [
+            'jam_masuk_mulai' => substr((string) $this->jam_masuk_mulai, 0, 5),
+            'jam_masuk_selesai' => substr((string) $this->jam_masuk_selesai, 0, 5),
+            'jam_pulang' => substr((string) $this->jam_pulang, 0, 5),
+        ];
+    }
+}

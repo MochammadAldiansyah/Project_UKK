@@ -61,11 +61,21 @@ class AttendanceService
     }
 
     /**
-     * Memeriksa apakah tanggal termasuk hari libur akhir pekan (Sabtu atau Minggu).
+     * Memeriksa apakah tanggal termasuk hari libur (Sabtu, Minggu, atau tanggal merah).
      */
-    public function isHoliday(CarbonInterface $date): bool
+    public function isHoliday(CarbonInterface $date, ?Perusahaan $company = null): bool
     {
-        return $this->contextService->isHoliday($date);
+        return $this->contextService->isHoliday($date, $company);
+    }
+
+    /**
+     * Menentukan jadwal jam kerja efektif (HH:MM) untuk seorang siswa.
+     *
+     * @return array{jam_masuk_mulai: string, jam_masuk_selesai: string, jam_pulang: string}
+     */
+    public function resolveScheduleForStudent(User $student, ?Perusahaan $company = null): array
+    {
+        return $this->contextService->resolveScheduleForStudent($student, $company);
     }
 
     /**
@@ -364,9 +374,9 @@ class AttendanceService
      *     lampiran_url: string|null,
      * }
      */
-    public function formatCompanyRow(User $student, CarbonInterface $date): array
+    public function formatCompanyRow(User $student, CarbonInterface $date, ?bool $isHoliday = null): array
     {
-        return $this->formatterService->formatCompanyRow($student, $date);
+        return $this->formatterService->formatCompanyRow($student, $date, $isHoliday);
     }
 
     /**

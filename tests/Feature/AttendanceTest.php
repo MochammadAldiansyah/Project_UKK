@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\AttendanceStatus;
 use App\Models\Absensi;
+use App\Models\HariLibur;
 use App\Models\Perusahaan;
 use App\Models\SiswaProfile;
 use App\Models\User;
@@ -587,5 +588,150 @@ class AttendanceTest extends TestCase
             ->assertJsonPath('tanggal_mulai', '2026-12-04')
             ->assertJsonPath('tanggal_selesai', '2026-12-07')
             ->assertJsonPath('jumlah_hari', 2);
+    }
+
+    public function test_students_follow_their_company_and_custom_lowongan_work_hours_automatically(): void
+    {
+        $companyBUser = User::factory()->create(['name' => 'HRD Perusahaan B']);
+        $companyBUser->assignRole('perusahaan');
+
+        $companyB = Perusahaan::query()->create([
+            'user_id' => $companyBUser->id,
+            'nama' => 'PT. MITRA DUA',
+            'alamat' => 'Surabaya',
+            'jam_masuk_mulai' => '08:00:00',
+            'jam_masuk_selesai' => '09:00:00',
+            'jam_pulang' => '17:00:00',
+            'is_default' => false,
+        ]);
+
+        // Siswa B mengikuti jam perusahaan B (08:00 - 09:00, pulang 17:00).
+        $studentB = User::factory()->create(['name' => 'SISWA B']);
+        $studentB->assignRole('siswa');
+        SiswaProfile::query()->create([
+            'user_id' => $studentB->id,
+            'perusahaan_id' => $companyB->id,
+            'divisi' => 'Multimedia',
+        ]);
+
+        // Siswa C di perusahaan B dengan jam khusus lowongan (09:00 - 10:00, pulang 18:00).
+        $studentC = User::factory()->create(['name' => 'SISWA C']);
+        $studentC->assignRole('siswa');
+        SiswaProfile::query()->create([
+            'user_id' => $studentC->id,
+            'perusahaan_id' => $companyB->id,
+            'divisi' => 'Digital Marketing',
+            'jam_masuk_mulai' => '09:00:00',
+            'jam_masuk_selesai' => '10:00:00',
+            'jam_pulang' => '18:00:00',
+        ]);
+
+        // Pukul 08:30 WIB: Siswa A terlambat (>07:00), Siswa B tepat waktu (<=09:00), Siswa C belum buka (<09:00).
+        Carbon::setTestNow(Carbon::create(2026, 12, 8, 8, 30, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertOk()
+            ->assertJsonPath('rows.0.is_terlambat', true);
+
+        $this->actingAs($studentB)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertOk()
+            ->assertJsonPath('rows.0.is_terlambat', false);
+
+        $this->actingAs($studentC)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'waiting_checkin')
+            ->assertJsonPath('buttonState.disabled', true);
+
+        // Pukul 15:30 WIB pada hari kerja berikutnya (2026-12-09):
+        // Siswa A (pulang 15:00) jika tidak absen tercatat Alpha; Siswa B (17:00) & C (18:00) masih Belum Absen.
+        Carbon::setTestNow(Carbon::create(2026, 12, 9, 6, 0, 0, 'Asia/Jakarta'));
+        $absentA = User::factory()->create(['name' => 'SISWA ABSEN A']);
+        $absentA->assignRole('siswa');
+        SiswaProfile::query()->create([
+            'user_id' => $absentA->id,
+            'perusahaan_id' => $this->company->id,
+        ]);
+
+        Carbon::setTestNow(Carbon::create(2026, 12, 9, 15, 30, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($absentA)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'alpha')
+            ->assertJsonPath('summary.total_alpha', 1);
+
+        $this->actingAs($companyBUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-09']))
+            ->assertOk()
+            ->assertJsonPath('stats.total_alpha', 0)
+            ->assertJsonPath('stats.belum_absen', 2);
+    }
+
+    public function test_public_holidays_are_excluded_from_attendance_and_alpha_recording(): void
+    {
+        HariLibur::query()->create([
+            'perusahaan_id' => null,
+            'tanggal' => '2026-12-25',
+            'keterangan' => 'Hari Raya Natal',
+        ]);
+
+        // Kamis 2026-12-24 siswa mulai PKL & hadir agar rentang sinkronisasi dimulai dari tanggal 24.
+        $this->student->forceFill([
+            'created_at' => Carbon::create(2026, 12, 24, 6, 0, 0, 'Asia/Jakarta'),
+        ])->saveQuietly();
+
+        Absensi::query()->create([
+            'user_id' => $this->student->id,
+            'perusahaan_id' => $this->company->id,
+            'tanggal' => '2026-12-24',
+            'status' => AttendanceStatus::Hadir,
+            'jam_masuk' => '06:30:00',
+            'is_terlambat' => false,
+        ]);
+
+        // Saat tanggal merah nasional (Jumat 2026-12-25): absensi ditutup dan berstatus Libur.
+        Carbon::setTestNow(Carbon::create(2026, 12, 25, 8, 0, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'holiday')
+            ->assertJsonPath('buttonState.disabled', true)
+            ->assertJsonPath('buttonState.hint', 'Hari libur: Hari Raya Natal.');
+
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['absensi']);
+
+        $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-25']))
+            ->assertOk()
+            ->assertJsonPath('stats.belum_absen', 0)
+            ->assertJsonPath('stats.total_alpha', 0)
+            ->assertJsonPath('rows.0.status_key', 'libur');
+
+        // Senin 2026-12-28 pukul 16:00: hanya Senin (28) yang tercatat Alpha;
+        // Jumat (25 Natal), Sabtu (26), Minggu (27) tidak boleh tercatat Alpha.
+        Carbon::setTestNow(Carbon::create(2026, 12, 28, 16, 0, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('summary.total_alpha', 1);
+
+        $this->assertFalse(
+            Absensi::query()->where('user_id', $this->student->id)->whereDate('tanggal', '2026-12-25')->exists()
+        );
+        $this->assertTrue(
+            Absensi::query()
+                ->where('user_id', $this->student->id)
+                ->whereDate('tanggal', '2026-12-28')
+                ->where('status', AttendanceStatus::Alpha->value)
+                ->exists()
+        );
     }
 }
