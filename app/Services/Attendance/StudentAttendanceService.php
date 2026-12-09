@@ -27,6 +27,15 @@ class StudentAttendanceService
     ) {}
 
     /**
+     * Menyelaraskan status Alpha otomatis untuk hari kerja yang telah terlewat.
+     */
+    public function syncStudentAlpha(User $student, ?CarbonInterface $upToDate = null): void
+    {
+        $company = $this->context->resolveCompanyForStudent($student);
+        $this->context->syncMissingAlpha(collect([$student]), $company, $upToDate);
+    }
+
+    /**
      * Mengambil catatan absensi siswa pada tanggal tertentu (default: hari ini).
      */
     public function getStudentAttendanceForDate(User $student, ?CarbonInterface $date = null): ?Absensi
@@ -62,6 +71,12 @@ class StudentAttendanceService
             ->copy()
             ->timezone($this->context->timezone());
 
+        if ($this->context->isHoliday($now)) {
+            throw ValidationException::withMessages([
+                'absensi' => 'Hari Sabtu dan Minggu merupakan hari libur PKL. Absensi tidak tersedia.',
+            ]);
+        }
+
         $company = $this->context->resolveCompanyForStudent($student);
         $today = $now->toDateString();
         $timeFull = $now->format('H:i:s');
@@ -76,6 +91,12 @@ class StudentAttendanceService
 
             if ($existing === null) {
                 return $this->processCheckIn($student, $company, $today, $timeFull, $timeMinute, $now);
+            }
+
+            if ($existing->status === AttendanceStatus::Alpha) {
+                throw ValidationException::withMessages([
+                    'absensi' => 'Anda sudah tercatat Alpha untuk hari ini.',
+                ]);
             }
 
             if ($existing->status !== AttendanceStatus::Hadir) {
@@ -122,6 +143,14 @@ class StudentAttendanceService
         $checkoutMinute = $company->jamPulangFormatted();
 
         if ($todayAttendance === null) {
+            if ($this->context->isHoliday($now)) {
+                return [
+                    'action' => 'holiday',
+                    'disabled' => true,
+                    'hint' => 'Hari Sabtu dan Minggu merupakan hari libur PKL.',
+                ];
+            }
+
             if ($timeMinute < $startMinute) {
                 return [
                     'action' => 'waiting_checkin',
@@ -144,6 +173,14 @@ class StudentAttendanceService
                 'hint' => $timeMinute > $endMinute
                     ? "Melewati batas {$endMinute} WIB (tercatat terlambat)."
                     : "Batas tepat waktu hingga pukul {$endMinute} WIB.",
+            ];
+        }
+
+        if ($todayAttendance->status === AttendanceStatus::Alpha) {
+            return [
+                'action' => 'alpha',
+                'disabled' => true,
+                'hint' => 'Anda tercatat Alpha untuk hari ini karena tidak absen dan tanpa izin.',
             ];
         }
 

@@ -61,6 +61,30 @@ class AttendanceService
     }
 
     /**
+     * Memeriksa apakah tanggal termasuk hari libur akhir pekan (Sabtu atau Minggu).
+     */
+    public function isHoliday(CarbonInterface $date): bool
+    {
+        return $this->contextService->isHoliday($date);
+    }
+
+    /**
+     * Menyelaraskan catatan Alpha otomatis untuk satu siswa hingga tanggal tertentu.
+     */
+    public function syncStudentAlpha(User $student, ?CarbonInterface $upToDate = null): void
+    {
+        $this->studentAttendanceService->syncStudentAlpha($student, $upToDate);
+    }
+
+    /**
+     * Menyelaraskan catatan Alpha otomatis untuk seluruh siswa binaan perusahaan hingga tanggal tertentu.
+     */
+    public function syncCompanyAlpha(Perusahaan $company, ?CarbonInterface $upToDate = null): void
+    {
+        $this->companyAttendanceService->syncCompanyAlpha($company, $upToDate);
+    }
+
+    /**
      * Mengambil perusahaan default sistem (atau membuatnya otomatis jika belum ada).
      */
     public function getDefaultCompany(): Perusahaan

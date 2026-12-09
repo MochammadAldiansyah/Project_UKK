@@ -370,10 +370,16 @@ class JurnalTest extends TestCase
             ->assertJsonPath('rows.0.status_key', 'izin')
             ->assertJsonPath('rows.0.tanggal_value', '2026-12-04');
 
-        // Di luar rentang (Sabtu 5 Desember) izin tidak boleh muncul; siswa tampil sebagai
-        // "Belum Absen" pada tanggal tersebut, bukan sebagai izin.
+        // Di luar rentang pada akhir pekan (Sabtu 5 Desember) berstatus Libur, bukan izin.
         $this->actingAs($this->companyUser)
             ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-05']))
+            ->assertOk()
+            ->assertJsonPath('stats.total_izin_sakit', 0)
+            ->assertJsonPath('rows.0.status_key', 'libur');
+
+        // Pada hari kerja berikutnya (Senin 7 Desember) tampil sebagai "Belum Absen".
+        $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-07']))
             ->assertOk()
             ->assertJsonPath('stats.total_izin_sakit', 0)
             ->assertJsonPath('rows.0.status_key', 'belum_absen');

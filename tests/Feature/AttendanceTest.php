@@ -421,7 +421,7 @@ class AttendanceTest extends TestCase
 
     public function test_leave_button_is_disabled_during_active_leave_range_and_re_enables_on_return_date(): void
     {
-        Carbon::setTestNow(Carbon::create(2026, 12, 2, 8, 0, 0, 'Asia/Jakarta'));
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 8, 0, 0, 'Asia/Jakarta'));
 
         // Sebelum mengajukan izin, tombol Buat Izin aktif
         $this->actingAs($this->student)
@@ -429,22 +429,22 @@ class AttendanceTest extends TestCase
             ->assertOk()
             ->assertJsonPath('leaveButtonState.disabled', false);
 
-        // Siswa mengajukan izin dari tanggal 2 s/d 5 Desember 2026
+        // Siswa mengajukan izin pada hari kerja: Selasa 1 s/d Kamis 3 Desember 2026
         $submitResponse = $this->actingAs($this->student)
             ->postJson(route('dashboard.siswa.absensi.izin'), [
                 'status' => 'izin',
-                'tanggal_mulai' => '2026-12-02',
-                'tanggal_selesai' => '2026-12-05',
+                'tanggal_mulai' => '2026-12-01',
+                'tanggal_selesai' => '2026-12-03',
                 'keterangan' => 'Menghadiri acara keluarga di luar kota.',
             ]);
 
         $submitResponse->assertOk()
             ->assertJsonPath('leaveButtonState.disabled', true)
-            ->assertJsonPath('leaveButtonState.until', '2026-12-05')
-            ->assertJsonPath('leaveButtonState.return_date', '2026-12-06');
+            ->assertJsonPath('leaveButtonState.until', '2026-12-03')
+            ->assertJsonPath('leaveButtonState.return_date', '2026-12-04');
 
-        // Pada tanggal 4 Desember (masih masa izin), tombol tetap disable dan pengajuan baru ditolak
-        Carbon::setTestNow(Carbon::create(2026, 12, 4, 8, 0, 0, 'Asia/Jakarta'));
+        // Pada tanggal 2 Desember (masih masa izin), tombol tetap disable dan pengajuan baru ditolak
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 8, 0, 0, 'Asia/Jakarta'));
         $this->actingAs($this->student)
             ->getJson(route('dashboard.siswa.absensi'))
             ->assertOk()
@@ -453,18 +453,139 @@ class AttendanceTest extends TestCase
         $this->actingAs($this->student)
             ->postJson(route('dashboard.siswa.absensi.izin'), [
                 'status' => 'sakit',
-                'tanggal_mulai' => '2026-12-04',
-                'tanggal_selesai' => '2026-12-04',
+                'tanggal_mulai' => '2026-12-02',
+                'tanggal_selesai' => '2026-12-02',
                 'keterangan' => 'Masih kurang sehat dan butuh istirahat.',
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['status']);
 
-        // Pada tanggal 6 Desember (kembali masuk), tombol Buat Izin otomatis terbuka kembali
-        Carbon::setTestNow(Carbon::create(2026, 12, 6, 8, 0, 0, 'Asia/Jakarta'));
+        // Pada tanggal 4 Desember (kembali masuk), tombol Buat Izin otomatis terbuka kembali
+        Carbon::setTestNow(Carbon::create(2026, 12, 4, 8, 0, 0, 'Asia/Jakarta'));
         $this->actingAs($this->student)
             ->getJson(route('dashboard.siswa.absensi'))
             ->assertOk()
             ->assertJsonPath('leaveButtonState.disabled', false);
+    }
+
+    public function test_absent_student_without_leave_is_recorded_as_alpha_after_checkout_and_weekends_are_skipped(): void
+    {
+        // Kamis 2026-12-03 siswa hadir, Jumat 2026-12-04 tidak absen & tidak izin.
+        Absensi::query()->create([
+            'user_id' => $this->student->id,
+            'perusahaan_id' => $this->company->id,
+            'tanggal' => '2026-12-03',
+            'status' => AttendanceStatus::Hadir,
+            'jam_masuk' => '06:30:00',
+            'is_terlambat' => false,
+        ]);
+
+        // Cek di Senin 2026-12-07 pukul 15:01 (setelah jam pulang 15:00):
+        // Jumat (2026-12-04) & Senin (2026-12-07) tercatat Alpha, Sabtu (5) & Minggu (6) libur (tidak tercatat Alpha).
+        Carbon::setTestNow(Carbon::create(2026, 12, 7, 15, 1, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'alpha')
+            ->assertJsonPath('buttonState.disabled', true)
+            ->assertJsonPath('summary.total_kehadiran', 1)
+            ->assertJsonPath('summary.total_alpha', 2)
+            ->assertJsonPath('summary.total_absensi', 3);
+
+        $this->assertTrue(
+            Absensi::query()
+                ->where('user_id', $this->student->id)
+                ->whereDate('tanggal', '2026-12-04')
+                ->where('status', AttendanceStatus::Alpha->value)
+                ->exists()
+        );
+        $this->assertTrue(
+            Absensi::query()
+                ->where('user_id', $this->student->id)
+                ->whereDate('tanggal', '2026-12-07')
+                ->where('status', AttendanceStatus::Alpha->value)
+                ->exists()
+        );
+        $this->assertFalse(
+            Absensi::query()
+                ->where('user_id', $this->student->id)
+                ->whereDate('tanggal', '2026-12-05')
+                ->exists()
+        );
+        $this->assertFalse(
+            Absensi::query()
+                ->where('user_id', $this->student->id)
+                ->whereDate('tanggal', '2026-12-06')
+                ->exists()
+        );
+
+        // Halaman perusahaan ikut menampilkan Alpha untuk tanggal 2026-12-07.
+        $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-07']))
+            ->assertOk()
+            ->assertJsonPath('stats.total_alpha', 1)
+            ->assertJsonPath('stats.belum_absen', 0)
+            ->assertJsonPath('rows.0.status_key', AttendanceStatus::Alpha->value);
+    }
+
+    public function test_saturday_and_sunday_are_holidays_for_attendance_leave_and_company_monitoring(): void
+    {
+        // Sabtu 2026-12-05 adalah hari libur.
+        Carbon::setTestNow(Carbon::create(2026, 12, 5, 8, 0, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($this->student)
+            ->getJson(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertJsonPath('buttonState.action', 'holiday')
+            ->assertJsonPath('buttonState.disabled', true);
+
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.store'))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['absensi']);
+
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'izin',
+                'tanggal_mulai' => '2026-12-05',
+                'tanggal_selesai' => '2026-12-06',
+                'keterangan' => 'Keperluan keluarga di akhir pekan.',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['tanggal_mulai']);
+
+        $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi', ['tanggal' => '2026-12-05']))
+            ->assertOk()
+            ->assertJsonPath('stats.belum_absen', 0)
+            ->assertJsonPath('stats.total_alpha', 0)
+            ->assertJsonPath('rows.0.status_key', 'libur')
+            ->assertJsonPath('rows.0.status_label', 'Libur');
+
+        // Pengajuan izin melintasi akhir pekan (Jumat 4 s/d Senin 7 Des) hanya menyimpan 2 hari kerja.
+        Carbon::setTestNow(Carbon::create(2026, 12, 4, 8, 0, 0, 'Asia/Jakarta'));
+        $this->actingAs($this->student)
+            ->postJson(route('dashboard.siswa.absensi.izin'), [
+                'status' => 'izin',
+                'tanggal_mulai' => '2026-12-04',
+                'tanggal_selesai' => '2026-12-07',
+                'keterangan' => 'Acara keluarga luar kota selama beberapa hari.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('summary.total_izin_sakit', 2);
+
+        $this->assertDatabaseCount('absensis', 2);
+
+        // Detail izin perusahaan tetap menggabungkan Jumat dan Senin sebagai 1 rentang pengajuan.
+        $this->actingAs($this->companyUser)
+            ->getJson(route('perusahaan.absensi.izin.detail', [
+                'student' => $this->student->id,
+                'tanggal' => '2026-12-04',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('tanggal_mulai', '2026-12-04')
+            ->assertJsonPath('tanggal_selesai', '2026-12-07')
+            ->assertJsonPath('jumlah_hari', 2);
     }
 }

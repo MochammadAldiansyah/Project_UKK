@@ -44,6 +44,7 @@ class SiswaDashboardController extends Controller
         $student = $request->user();
         $now = $this->attendanceService->now();
         $company = $this->attendanceService->resolveCompanyForStudent($student);
+        $this->attendanceService->syncStudentAlpha($student, $now);
         $todayAttendance = $this->attendanceService->getStudentAttendanceForDate($student, $now);
         $buttonState = $this->attendanceService->getStudentButtonState($student, $todayAttendance, $company, $now);
         $monthlyRecap = $this->attendanceService->getStudentMonthlyRecap($student, $now);
@@ -167,6 +168,7 @@ class SiswaDashboardController extends Controller
     {
         /** @var User $student */
         $student = $request->user();
+        $this->attendanceService->syncStudentAlpha($student);
         $records = $student->absensis()
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
@@ -231,6 +233,7 @@ class SiswaDashboardController extends Controller
     {
         $now = $this->attendanceService->now();
         $company = $this->attendanceService->resolveCompanyForStudent($student);
+        $this->attendanceService->syncStudentAlpha($student, $now);
         $todayAttendance = $this->attendanceService->getStudentAttendanceForDate($student, $now);
         $buttonState = $this->attendanceService->getStudentButtonState($student, $todayAttendance, $company, $now);
         $leaveButtonState = $this->attendanceService->getStudentLeaveButtonState($student, $now);

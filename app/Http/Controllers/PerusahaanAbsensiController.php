@@ -38,6 +38,8 @@ class PerusahaanAbsensiController extends Controller
         $selectedDate = $this->parseDate($request->query('tanggal'));
         $filters = $this->extractFilters($request);
 
+        $this->attendanceService->syncCompanyAlpha($company, $selectedDate);
+
         $stats = $this->attendanceService->getCompanyDailyStats($company, $selectedDate);
         $divisions = $this->attendanceService->getAvailableDivisions($company);
         $paginator = $this->attendanceService->getCompanyAttendancePaginated($company, $selectedDate, $filters, 10);
@@ -123,6 +125,8 @@ class PerusahaanAbsensiController extends Controller
         $company = $this->attendanceService->resolveCompanyForManager($request->user());
         $selectedDate = $this->parseDate($request->query('tanggal'));
         $filters = $this->extractFilters($request);
+
+        $this->attendanceService->syncCompanyAlpha($company, $selectedDate);
 
         $students = $this->attendanceService
             ->getCompanyAttendanceQuery($company, $selectedDate, $filters)

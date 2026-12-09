@@ -72,15 +72,24 @@ class StudentLeaveService
             ]);
         }
 
-        $company = $this->context->resolveCompanyForStudent($student);
-        $todayString = $this->context->now()->toDateString();
-        $startString = $start->toDateString();
-        $endString = $end->toDateString();
         $dates = [];
 
         for ($cursor = $start->copy(); $cursor->lte($end); $cursor->addDay()) {
-            $dates[] = $cursor->toDateString();
+            if (! $this->context->isHoliday($cursor)) {
+                $dates[] = $cursor->toDateString();
+            }
         }
+
+        if ($dates === []) {
+            throw ValidationException::withMessages([
+                'tanggal_mulai' => 'Hari Sabtu dan Minggu merupakan hari libur. Pengajuan izin tidak diperlukan pada hari libur.',
+            ]);
+        }
+
+        $company = $this->context->resolveCompanyForStudent($student);
+        $todayString = $this->context->now()->toDateString();
+        $startString = $dates[0];
+        $endString = $dates[count($dates) - 1];
 
         return DB::transaction(function () use ($student, $company, $dates, $startString, $endString, $todayString, $status, $keterangan, $lampiranPath): Collection {
             /** @var Absensi|null $activeLeave */

@@ -27,6 +27,16 @@ class CompanyAttendanceService
     ) {}
 
     /**
+     * Menyelaraskan catatan Alpha otomatis untuk seluruh siswa binaan perusahaan
+     * hingga tanggal yang dipilih.
+     */
+    public function syncCompanyAlpha(Perusahaan $company, ?CarbonInterface $upToDate = null): void
+    {
+        $students = $this->baseCompanyStudentsQuery($company)->get();
+        $this->context->syncMissingAlpha($students, $company, $upToDate);
+    }
+
+    /**
      * Mengambil query dasar daftar siswa PKL yang berada di bawah naungan perusahaan.
      *
      * @return Builder<User>
@@ -106,7 +116,9 @@ class CompanyAttendanceService
             + (int) ($statusCounts[AttendanceStatus::Sakit->value] ?? 0)
             + (int) ($statusCounts[AttendanceStatus::Dispensasi->value] ?? 0);
         $alpha = (int) ($statusCounts[AttendanceStatus::Alpha->value] ?? 0);
-        $belumAbsen = max(0, $totalSiswa - ($hadir + $izinSakit + $alpha));
+        $belumAbsen = $this->context->isHoliday($date)
+            ? 0
+            : max(0, $totalSiswa - ($hadir + $izinSakit + $alpha));
 
         return [
             'total_siswa' => $totalSiswa,
@@ -148,9 +160,13 @@ class CompanyAttendanceService
 
         if ($status !== null && $status !== '' && $status !== 'semua') {
             if ($status === 'belum_absen') {
-                $query->whereDoesntHave('absensis', function (Builder $absensiQuery) use ($dateString): void {
-                    $absensiQuery->whereDate('tanggal', $dateString);
-                });
+                if ($this->context->isHoliday($date)) {
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->whereDoesntHave('absensis', function (Builder $absensiQuery) use ($dateString): void {
+                        $absensiQuery->whereDate('tanggal', $dateString);
+                    });
+                }
             } elseif ($status === 'terlambat') {
                 $query->whereHas('absensis', function (Builder $absensiQuery) use ($dateString): void {
                     $absensiQuery
@@ -317,9 +333,12 @@ class CompanyAttendanceService
         $run = collect([$sorted[$anchorIndex]]);
 
         for ($index = $anchorIndex - 1; $index >= 0; $index--) {
-            $nextDate = $run->first()->tanggal->copy()->subDay()->toDateString();
+            $expected = $run->first()->tanggal->copy()->subDay();
+            while ($this->context->isHoliday($expected)) {
+                $expected->subDay();
+            }
 
-            if ($sorted[$index]->tanggal->toDateString() !== $nextDate) {
+            if ($sorted[$index]->tanggal->toDateString() !== $expected->toDateString()) {
                 break;
             }
 
@@ -327,9 +346,12 @@ class CompanyAttendanceService
         }
 
         for ($index = $anchorIndex + 1; $index < $sorted->count(); $index++) {
-            $lastDate = $run->last()->tanggal->copy()->addDay()->toDateString();
+            $expected = $run->last()->tanggal->copy()->addDay();
+            while ($this->context->isHoliday($expected)) {
+                $expected->addDay();
+            }
 
-            if ($sorted[$index]->tanggal->toDateString() !== $lastDate) {
+            if ($sorted[$index]->tanggal->toDateString() !== $expected->toDateString()) {
                 break;
             }
 

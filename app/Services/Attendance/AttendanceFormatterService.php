@@ -98,21 +98,25 @@ class AttendanceFormatterService
         $absensi = $student->absensis->first();
 
         if ($absensi === null) {
+            $isHoliday = Carbon::instance($date)->isWeekend();
+
             return [
                 'user_id' => $student->id,
                 'name' => $student->name,
                 'divisi' => $student->siswaProfile?->divisi ?? '-',
                 'tanggal_value' => Carbon::instance($date)->toDateString(),
                 'tanggal_formatted' => Carbon::instance($date)->copy()->locale('id')->translatedFormat('l, d F Y'),
-                'status_key' => 'belum_absen',
-                'status_label' => 'Belum Absen',
-                'status_badge_class' => 'bg-[#ffe3fc] text-[#9c128d]',
+                'status_key' => $isHoliday ? 'libur' : 'belum_absen',
+                'status_label' => $isHoliday ? 'Libur' : 'Belum Absen',
+                'status_badge_class' => $isHoliday
+                    ? 'bg-[#e9effd] text-[#1e4fbc]'
+                    : 'bg-[#ffe3fc] text-[#9c128d]',
                 'jam_masuk' => null,
                 'is_terlambat' => false,
                 'jam_masuk_badge_class' => '',
                 'jam_pulang' => null,
                 'jam_pulang_badge_class' => '',
-                'keterangan' => '-',
+                'keterangan' => $isHoliday ? 'Hari Libur' : '-',
                 'lampiran_url' => null,
             ];
         }
