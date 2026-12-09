@@ -12,6 +12,20 @@
 }
 
 /*
+   Tab pill (status filter)
+   State diatur JS lewat aria-selected, warna lewat CSS.
+   */
+.tab-pill {
+    background-color: #e9effd;
+    color: #2563eb;
+}
+
+.tab-pill[aria-selected='true'] {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+/*
    Dashboard Sidebar Menu Icons
    Mask-based so the icon inherits the link's text color (white when active).
    */

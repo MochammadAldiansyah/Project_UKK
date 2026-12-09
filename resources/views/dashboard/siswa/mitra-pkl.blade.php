@@ -58,10 +58,10 @@
         {{-- Tab status mitra --}}
         <div class="flex items-center gap-4" role="tablist" aria-label="Status mitra PKL">
             <button type="button" role="tab" data-tab="aktif" aria-selected="false" aria-controls="panel-aktif"
-                class="cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Mitra
+                class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Mitra
                 Aktif</button>
             <button type="button" role="tab" data-tab="pengajuan" aria-selected="true" aria-controls="panel-pengajuan"
-                class="cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Dalam
+                class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Dalam
                 Pengajuan</button>
         </div>
 
@@ -248,6 +248,3 @@
     </div>
 @endsection
 
-@push('scripts')
-    <script src="{{ asset('assets/js/mitra-pkl.js') }}"></script>
-@endpush

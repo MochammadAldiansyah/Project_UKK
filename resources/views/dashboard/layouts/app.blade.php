@@ -45,6 +45,7 @@
     </div>
 
     <script src="{{ asset('assets/js/dashboard.js') }}"></script>
+    <script src="{{ asset('assets/js/shared.js') }}"></script>
     <script src="{{ asset('assets/js/attachment-preview.js') }}"></script>
     <script src="{{ asset('assets/js/attendance/utils.js') }}"></script>
     <script src="{{ asset('assets/js/attendance/student-leave-modal.js') }}"></script>

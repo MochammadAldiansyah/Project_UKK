@@ -70,7 +70,7 @@
             @foreach ($tabs as $index => $tab)
                 <button type="button" role="tab" data-tab="{{ $tab['key'] }}"
                     aria-selected="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="panel-{{ $tab['key'] }}"
-                    class="h-10 cursor-pointer rounded-lg px-4 text-sm font-medium leading-4 tracking-[0.12px] transition-colors">{{ $tab['label'] }}</button>
+                    class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium leading-4 tracking-[0.12px] transition-colors">{{ $tab['label'] }}</button>
             @endforeach
         </div>
 
@@ -170,7 +170,3 @@
         @endforeach
     </div>
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('assets/js/kelola-siswa.js') }}"></script>
-@endpush
