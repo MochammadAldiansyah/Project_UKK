@@ -62,6 +62,7 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
     Route::get('/jurnal/{jurnal}', [PerusahaanJurnalController::class, 'show'])->name('perusahaan.jurnal.show');
     Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
     Route::get('/lowongan', [PerusahaanLowonganController::class, 'index'])->name('perusahaan.lowongan');
+    Route::view('/lowongan/buat', 'dashboard.perusahaan.lowongan-buat')->name('perusahaan.lowongan.buat');
     Route::post('/lowongan', [PerusahaanLowonganController::class, 'store'])->name('perusahaan.lowongan.store');
     Route::get('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'show'])->whereNumber('lowongan')->name('perusahaan.lowongan.show');
     Route::put('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'update'])->whereNumber('lowongan')->name('perusahaan.lowongan.update');

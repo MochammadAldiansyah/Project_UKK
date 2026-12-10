@@ -82,12 +82,11 @@
                 @endforeach
             </div>
 
-            {{-- ponytail: tombol dummy, arahkan ke form buat lowongan begitu halaman form-nya ada --}}
-            <button type="button"
+            <a href="{{ route('perusahaan.lowongan.buat') }}"
                 class="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                 <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                 Buat Lowongan
-            </button>
+            </a>
         </div>
 
         <!-- Panel per status -->

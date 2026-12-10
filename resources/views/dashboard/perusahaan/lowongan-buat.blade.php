@@ -1,0 +1,387 @@
+@extends('dashboard.layouts.app')
+
+@section('page_title', 'Buat Lowongan PKL')
+
+@php
+    // Data dummy (slicing). Form Buat Lowongan PKL belum punya backend.
+    $jurusan = ['RPL/PPLG', 'DKV', 'Teknik Pemesinan', 'T. Komputer Jaringan', 'AKL', 'Logistik'];
+
+    $inputBase =
+        'w-full rounded-lg border border-[#8897ad] bg-white px-3 text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none';
+    $inputClass = $inputBase . ' h-[42px]';
+    $dateClass = $inputBase . ' h-9';
+    $labelClass = 'text-base leading-[19px] text-[#3d444e]';
+    // Baris input yang punya tombol hapus di kanannya.
+    $baris = [1, 2];
+@endphp
+
+@section('content')
+    <div id="lowongan-buat" class="flex flex-col font-inter">
+
+        <!-- Hero section -->
+        <section
+            class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-6 py-8 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8">
+            <div class="relative z-10 flex flex-col gap-2">
+                <h1 class="pt-2 text-2xl font-semibold leading-tight tracking-[-0.9px] text-[#3d444e] sm:text-4xl">
+                    Buat Lowongan PKL</h1>
+                <div class="flex flex-wrap items-center gap-2 text-sm text-[#434655]">
+                    <span>Dashboard</span>
+                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
+                    <span>Lowongan PKL</span>
+                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
+                    <span>Buat Lowongan</span>
+                </div>
+            </div>
+            <div
+                class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
+            </div>
+        </section>
+
+        <!-- Kembali -->
+        <a href="{{ route('perusahaan.lowongan') }}"
+            class="mt-7 inline-flex w-fit items-center gap-2.5 text-sm text-[#3d444e] transition-colors hover:text-[#2563eb]">
+            <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt="" class="size-4" width="16"
+                height="16">
+            Kembali ke Lowongan PKL
+        </a>
+
+        <div class="mt-[26px] flex flex-col gap-6">
+
+            {{-- 1. Informasi Dasar --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
+                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">1. Informasi Dasar</h2>
+                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-3">
+                    <div class="flex flex-col gap-4">
+                        <label for="posisi" class="{{ $labelClass }}">Posisi PKL</label>
+                        <input id="posisi" type="text" placeholder="Tulis Posisi PKL" class="{{ $inputClass }}">
+                    </div>
+
+                    <div class="flex flex-col gap-4">
+                        <label for="departemen" class="{{ $labelClass }}">Departemen</label>
+                        <div class="relative">
+                            <select id="departemen"
+                                class="{{ $inputClass }} cursor-pointer appearance-none pr-10 text-[#8897ad]">
+                                <option value="">Pilih Departemen</option>
+                                <option>Teknologi Informasi</option>
+                                <option>Desain Komunikasi Visual</option>
+                                <option>Akuntansi</option>
+                            </select>
+                            <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
+                                class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" width="16"
+                                height="16">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="deskripsi" class="{{ $labelClass }}">Deskripsi Lowongan</label>
+                        <textarea id="deskripsi" rows="4" placeholder="Tulis Deskripsi Terkait Lowongan"
+                            class="{{ $inputBase }} h-[94px] resize-y py-2.5"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 2. Tugas dan Kualifikasi --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
+                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">2. Tugas dan Kualifikasi</h2>
+                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-3">
+                    <div class="flex flex-col gap-4">
+                        <p class="{{ $labelClass }}">Tugas dan Tanggung Jawab</p>
+                        @foreach ($baris as $nomor)
+                            <div class="flex items-center gap-2.5">
+                                <input type="text" placeholder="Tugas {{ $nomor }}" class="{{ $inputClass }}">
+                                <button type="button"
+                                    class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
+                                    aria-label="Hapus tugas {{ $nomor }}">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
+                                        width="20" height="20">
+                                </button>
+                            </div>
+                        @endforeach
+
+                        {{-- ponytail: tombol dummy, tambah baris via JS begitu form-nya fungsional --}}
+                        <button type="button"
+                            class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                            <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                            Tambah Tugas
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col gap-4">
+                        <p class="{{ $labelClass }}">Kualifikasi</p>
+                        @foreach ($baris as $nomor)
+                            <div class="flex items-center gap-2.5">
+                                <input type="text" placeholder="Kualifikasi {{ $nomor }}" class="{{ $inputClass }}">
+                                <button type="button"
+                                    class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
+                                    aria-label="Hapus kualifikasi {{ $nomor }}">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
+                                        width="20" height="20">
+                                </button>
+                            </div>
+                        @endforeach
+
+                        <button type="button"
+                            class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                            <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                            Tambah Kualifikasi
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 3. Kompetensi/Jurusan --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
+                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">3. Kompetensi/Jurusan yang dibutuhkan</h2>
+                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($jurusan as $index => $nama)
+                        <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                            <input type="checkbox" name="kompetensi[]" value="{{ $nama }}" class="peer sr-only"
+                                @checked($index === 0)>
+                            <span
+                                class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
+                                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </span>
+                            <span class="text-sm text-[#3d444e]">{{ $nama }}</span>
+                        </label>
+                    @endforeach
+                </div>
+
+                <button type="button"
+                    class="mt-4 w-fit cursor-pointer text-sm leading-5 text-[#1e4fbc] underline transition-colors hover:text-[#2563eb]">
+                    Lihat semua kompetensi
+                </button>
+            </section>
+
+            {{-- 4. Pelaksanaan (tempat kerja, lokasi, periode, kuota) --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
+                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">4. Pelaksanaan</h2>
+                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-3">
+                    <fieldset>
+                        <legend class="{{ $labelClass }}">Tempat Kerja</legend>
+                        <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach (['WFO', 'WFH', 'HYBRID'] as $index => $mode)
+                                <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                    <input type="radio" name="tempat_kerja" value="{{ $mode }}" class="peer sr-only"
+                                        @checked($index === 0)>
+                                    <span
+                                        class="flex size-5 shrink-0 items-center justify-center rounded-full border border-[#8897ad] transition-colors peer-checked:border-[5px] peer-checked:border-[#2563eb]"></span>
+                                    <span class="text-sm text-[#3d444e]">{{ $mode }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+
+                    <div class="flex flex-col gap-4">
+                        <p class="{{ $labelClass }}">Lokasi PKL</p>
+                        <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                            <input type="checkbox" name="lokasi_sama" class="peer sr-only" checked>
+                            <span
+                                class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
+                                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </span>
+                            <span class="text-sm text-[#3d444e]">Lokasi sama dengan alamat perusahaan</span>
+                        </label>
+
+                        <div class="relative">
+                            <input type="text" placeholder="Tulis disini jika alamat berbeda"
+                                class="{{ $inputClass }} pr-10">
+                            <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt=""
+                                class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" width="16"
+                                height="16">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-4">
+                        <p class="{{ $labelClass }}">Pendaftaran Dibuka</p>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            @foreach ([['mulai', 'Tanggal Mulai :', '20/11/2026'], ['selesai', 'Tanggal Selesai :', '22/5/2027']] as [$key, $teks, $nilai])
+                                <div class="flex flex-col gap-2">
+                                    <label for="tanggal-{{ $key }}" class="text-xs text-[#3d444e]">{{ $teks }}</label>
+                                    {{-- ponytail: input teks biar format dd/mm/yyyy sama design; ganti type="date" kalau butuh datepicker --}}
+                                    <div class="relative">
+                                        <img src="{{ asset('assets/image/perusahaan/calendar.svg') }}" alt=""
+                                            class="pointer-events-none absolute top-1/2 left-4 h-[15px] w-[14px] -translate-y-1/2"
+                                            width="14" height="15">
+                                        <input id="tanggal-{{ $key }}" type="text" value="{{ $nilai }}"
+                                            class="{{ $dateClass }} pl-11">
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-4">
+                        <label for="kuota" class="{{ $labelClass }}">Kuota</label>
+                        <input id="kuota" type="number" min="1" placeholder="Jumlah Siswa" class="{{ $inputClass }}">
+                    </div>
+                </div>
+            </section>
+
+            {{-- 5. Pelaksanaan (dokumen & fasilitas) --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
+                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">4. Pelaksanaan</h2>
+                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-3">
+                    <fieldset>
+                        <legend class="{{ $labelClass }}">Dokumen Persyaratan</legend>
+                        <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach (['CV' => true, 'Portofolio' => false] as $dokumen => $terpilih)
+                                <label class="flex cursor-pointer items-center gap-2.5 select-none">
+                                    <input type="checkbox" name="dokumen[]" value="{{ $dokumen }}" class="peer sr-only"
+                                        @checked($terpilih)>
+                                    <span
+                                        class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
+                                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="3">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
+                                    <span class="text-sm text-[#3d444e]">{{ $dokumen }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+
+                    <div class="flex flex-col gap-4">
+                        <p class="{{ $labelClass }}">Fasilitas (Opsional)</p>
+                        @foreach ($baris as $nomor)
+                            <div class="flex items-center gap-2.5">
+                                <input type="text" placeholder="Fasilitas {{ $nomor }}" class="{{ $inputClass }}">
+                                <button type="button"
+                                    class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
+                                    aria-label="Hapus fasilitas {{ $nomor }}">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
+                                        width="20" height="20">
+                                </button>
+                            </div>
+                        @endforeach
+
+                        <button type="button"
+                            class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                            <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                            Tambah Fasilitas
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 6. Pertanyaan Untuk Lowongan --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
+                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">6. Pertanyaan Untuk Lowongan</h2>
+                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-4">
+
+                    {{-- Pertanyaan pilihan ganda --}}
+                    <div class="rounded-lg border border-[#dadfe6] bg-white p-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="{{ $labelClass }}">Pertanyaan 1</p>
+                            <span class="rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Pilihan Ganda</span>
+                        </div>
+
+                        <input type="text" placeholder="Tulis Pertanyaan" class="{{ $inputClass }} mt-4">
+
+                        <div class="mt-4 flex flex-col gap-3">
+                            {{-- Input pilihan lebih pendek, tombol hapus menempel di kanannya. --}}
+                            @foreach ($baris as $nomor)
+                                <div class="flex items-center gap-2">
+                                    <input type="text" placeholder="Pilihan {{ $nomor }}"
+                                        class="{{ $inputClass }} max-w-[346px]">
+                                    <button type="button"
+                                        class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
+                                        aria-label="Hapus pilihan {{ $nomor }}">
+                                        <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
+                                            class="size-5" width="20" height="20">
+                                    </button>
+                                </div>
+                            @endforeach
+
+                            <button type="button"
+                                class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                                <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                                Tambah Pilihan
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Pertanyaan isian --}}
+                    <div class="rounded-lg border border-[#dadfe6] bg-white p-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="{{ $labelClass }}">Pertanyaan 2</p>
+                            <span class="rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Isian</span>
+                        </div>
+
+                        <input type="text" placeholder="Tulis Pertanyaan" class="{{ $inputClass }} mt-4">
+
+                        <button type="button"
+                            class="mt-3 inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
+                            <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
+                                width="20" height="20">
+                            Hapus Pertanyaan 2
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4">
+                        <button type="button"
+                            class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                            <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                            Tambah Isian
+                        </button>
+                        <button type="button"
+                            class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                            <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                            Tambah Pilihan Ganda
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Aksi simpan -->
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+            <a href="{{ route('perusahaan.lowongan') }}"
+                class="inline-flex h-10 items-center rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
+                Batal
+            </a>
+
+            {{-- ponytail: tombol dummy, kirim form begitu endpoint simpan lowongan dipakai dari sisi tampilan --}}
+            <div class="flex flex-wrap items-center gap-4">
+                <button type="button"
+                    class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium transition-colors">
+                    Draf (1)
+                </button>
+                <button type="button"
+                    class="h-10 cursor-pointer rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                    Dibuka (2)
+                </button>
+            </div>
+        </div>
+    </div>
+@endsection
