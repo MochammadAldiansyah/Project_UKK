@@ -168,5 +168,45 @@
         });
     };
 
+    /**
+     * Kunci scroll halaman selama modal terbuka.
+     *
+     * Wajib dipanggil setiap modal dibuka dan `unlockScroll` saat ditutup, supaya
+     * halaman di belakang tidak ikut bergeser. Scrollbar yang hilang diganti
+     * padding-right selebar scrollbar agar konten tidak melompat ke kanan.
+     * Memakai penghitung supaya modal bertumpuk tidak saling membuka kunci.
+     */
+    let jumlahKunciScroll = 0;
+    let posisiScrollTerkunci = 0;
+
+    shared.lockScroll = function lockScroll() {
+        if (jumlahKunciScroll === 0) {
+            posisiScrollTerkunci = window.scrollY;
+
+            const lebarScrollbar = window.innerWidth - document.documentElement.clientWidth;
+            document.body.style.overflow = 'hidden';
+            if (lebarScrollbar > 0) {
+                document.body.style.paddingRight = `${lebarScrollbar}px`;
+            }
+        }
+
+        jumlahKunciScroll += 1;
+    };
+
+    /**
+     * Buka kembali scroll halaman setelah modal terakhir ditutup, lalu pulihkan
+     * posisi scroll sebelum modal dibuka.
+     */
+    shared.unlockScroll = function unlockScroll() {
+        if (jumlahKunciScroll === 0) return;
+
+        jumlahKunciScroll -= 1;
+        if (jumlahKunciScroll > 0) return;
+
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        window.scrollTo(0, posisiScrollTerkunci);
+    };
+
     document.addEventListener('DOMContentLoaded', () => shared.initTabs());
 })();

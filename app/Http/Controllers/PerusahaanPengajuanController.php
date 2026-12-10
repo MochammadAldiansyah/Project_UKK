@@ -33,7 +33,7 @@ class PerusahaanPengajuanController extends Controller
     public function index(Request $request): View|JsonResponse
     {
         if (! $request->expectsJson()) {
-            return view('dashboard.perusahaan.index');
+            return view('dashboard.perusahaan.pengajuan');
         }
 
         $company = $this->attendanceService->resolveCompanyForManager($request->user());

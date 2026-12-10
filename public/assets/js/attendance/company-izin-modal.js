@@ -41,8 +41,14 @@
         };
 
         const toggleModal = (isOpen) => {
+            const sudahTerbuka = !modal.classList.contains('hidden');
             modal.classList.toggle('hidden', !isOpen);
             modal.classList.toggle('flex', isOpen);
+
+            // Hanya kunci/buka scroll saat statusnya benar-benar berubah,
+            // supaya penghitung kunci di shared.js tidak dobel.
+            if (isOpen && !sudahTerbuka) window.AppShared?.lockScroll?.();
+            if (!isOpen && sudahTerbuka) window.AppShared?.unlockScroll?.();
         };
 
         /**

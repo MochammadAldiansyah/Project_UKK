@@ -114,8 +114,14 @@
                 return;
             }
 
+            const sudahTerbuka = !leaveModal.classList.contains('hidden');
             leaveModal.classList.toggle('hidden', !isOpen);
             leaveModal.classList.toggle('flex', isOpen);
+
+            // Hanya kunci/buka scroll saat statusnya benar-benar berubah,
+            // supaya penghitung kunci di shared.js tidak dobel.
+            if (isOpen && !sudahTerbuka) window.AppShared?.lockScroll?.();
+            if (!isOpen && sudahTerbuka) window.AppShared?.unlockScroll?.();
 
             if (isOpen) {
                 const today = app.getTodayJakartaDate();

@@ -25,8 +25,14 @@
         const buktiContainer = document.getElementById('detail-jurnal-bukti');
 
         const toggleDetailModal = (isOpen) => {
+            const sudahTerbuka = !detailModal.classList.contains('hidden');
             detailModal.classList.toggle('hidden', !isOpen);
             detailModal.classList.toggle('flex', isOpen);
+
+            // Hanya kunci/buka scroll saat statusnya benar-benar berubah,
+            // supaya penghitung kunci di shared.js tidak dobel.
+            if (isOpen && !sudahTerbuka) window.AppShared?.lockScroll?.();
+            if (!isOpen && sudahTerbuka) window.AppShared?.unlockScroll?.();
         };
 
         /**
