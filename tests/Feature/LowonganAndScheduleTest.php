@@ -376,12 +376,19 @@ class LowonganAndScheduleTest extends TestCase
             ->assertJsonPath('has_active_placement', false)
             ->assertJsonPath('mitra', null);
 
-        // Absensi & Jurnal terkunci sebelum siswa diterima di perusahaan.
+        // Absensi & Jurnal terkunci sebelum siswa diterima di perusahaan (JSON),
+        // tetapi halaman GET tetap terbuka dengan kartu "belum punya mitra".
         $this->actingAs($newStudent)->getJson(route('dashboard.siswa.absensi'))->assertForbidden();
         $this->actingAs($newStudent)->postJson(route('dashboard.siswa.absensi.store'))->assertForbidden();
         $this->actingAs($newStudent)->getJson(route('dashboard.siswa.jurnal'))->assertForbidden();
-        $this->actingAs($newStudent)->get(route('dashboard.siswa.absensi'))->assertRedirect(route('dashboard.siswa.lowongan'));
-        $this->actingAs($newStudent)->get(route('dashboard.siswa.jurnal'))->assertRedirect(route('dashboard.siswa.lowongan'));
+        $this->actingAs($newStudent)
+            ->get(route('dashboard.siswa.absensi'))
+            ->assertOk()
+            ->assertSee('Kamu belum memiliki Mitra Aktif');
+        $this->actingAs($newStudent)
+            ->get(route('dashboard.siswa.jurnal'))
+            ->assertOk()
+            ->assertSee('Kamu belum memiliki Mitra Aktif');
 
         // Pembuatan lowongan tanpa pertanyaan (atau pilihan ganda < 2 opsi) wajib ditolak.
         $this->actingAs($this->companyAUser)

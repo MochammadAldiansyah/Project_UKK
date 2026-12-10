@@ -118,7 +118,13 @@ class SiswaDashboardController extends Controller
         $student = $request->user();
 
         if (! $this->attendanceService->hasActivePlacement($student)) {
-            return $this->noPlacementResponse($request);
+            // Halaman tetap dibuka dengan kartu "belum punya mitra" — redirect ke
+            // Cari Lowongan hanya untuk aksi (absen/izin/export), bukan untuk GET halaman.
+            if ($request->expectsJson()) {
+                return $this->noPlacementResponse($request);
+            }
+
+            return view('dashboard.siswa.absensi', ['belumPunyaMitra' => true]);
         }
 
         $payload = $this->buildStudentAbsensiPayload($student);

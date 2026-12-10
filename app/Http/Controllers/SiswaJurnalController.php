@@ -39,8 +39,15 @@ class SiswaJurnalController extends Controller
         $student = $request->user();
 
         if (! $this->attendanceService->hasActivePlacement($student)) {
-            return $this->noPlacementResponse($request);
+            // Halaman tetap dibuka dengan kartu "belum punya mitra" — redirect ke
+            // Cari Lowongan hanya untuk aksi (simpan/export/show), bukan untuk GET halaman.
+            if ($request->expectsJson()) {
+                return $this->noPlacementResponse($request);
+            }
+
+            return view('dashboard.siswa.jurnal', ['belumPunyaMitra' => true]);
         }
+
         $weekInfo = $this->parseWeek($request->query('tanggal'));
         $payload = $this->buildPayload($student, $weekInfo);
 
