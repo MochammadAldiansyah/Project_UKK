@@ -3,8 +3,13 @@
 @section('page_title', 'Mitra PKL Saya')
 
 @php
-    // Data dummy (slicing). Kosongkan $mitra supaya tampil versi "belum punya mitra".
-    $mitra = [
+    // Varian tampilan. Default: siswa belum punya mitra aktif (sesuai design
+    // "belum ada mitra"). Backend cukup mengirim $belumPunyaMitra = false
+    // untuk memakai data mitra asli — lihat AGENTS.md » Aturan tampilan cadangan.
+    $belumPunyaMitra = $belumPunyaMitra ?? true;
+
+    // Data dummy (slicing). Hanya dipakai saat $belumPunyaMitra = false.
+    $mitra = $belumPunyaMitra ? null : [
         'status' => 'Mitra PKL Aktif',
         'nama' => 'PT Arunika Digital Nusantara',
         'industri' => 'Teknologi Informasi',
@@ -57,15 +62,17 @@
 
         {{-- Tab status mitra --}}
         <div class="flex items-center gap-4" role="tablist" aria-label="Status mitra PKL">
-            <button type="button" role="tab" data-tab="aktif" aria-selected="false" aria-controls="panel-aktif"
+            <button type="button" role="tab" data-tab="aktif" aria-selected="{{ $belumPunyaMitra ? 'true' : 'false' }}"
+                aria-controls="panel-aktif"
                 class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Mitra
                 Aktif</button>
-            <button type="button" role="tab" data-tab="pengajuan" aria-selected="true" aria-controls="panel-pengajuan"
+            <button type="button" role="tab" data-tab="pengajuan"
+                aria-selected="{{ $belumPunyaMitra ? 'false' : 'true' }}" aria-controls="panel-pengajuan"
                 class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Dalam
                 Pengajuan</button>
         </div>
 
-        <div id="panel-aktif" data-panel="aktif" role="tabpanel" hidden>
+        <div id="panel-aktif" data-panel="aktif" role="tabpanel" {{ $belumPunyaMitra ? '' : 'hidden' }}>
             @if ($mitra)
                 <article
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
@@ -137,20 +144,10 @@
                     </div>
                 </article>
             @else
-                {{-- Versi cadangan: siswa belum punya mitra aktif --}}
-                <div
-                    class="flex flex-col gap-2 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
-                    <div class="flex size-[53px] shrink-0 items-center justify-center self-center rounded-[15px] bg-[#e9effd]">
-                        <img src="{{ asset('assets/image/lowongan/icon-empty-search.svg') }}" alt=""
-                            class="size-[27px]" width="27" height="27">
-                    </div>
-                    <p class="text-[20px] font-bold leading-[28px] text-[#172640]">Kamu belum memiliki Mitra Aktif</p>
-                    <p class="text-sm leading-5 text-[#566984]">Ajukan ke lowongan yang sesuai kompetensi keahlianmu.
-                        Pengajuan yang disetujui perusahaan akan menjadi mitra PKL kamu.</p>
-                    <a href="{{ route('dashboard.siswa.lowongan') }}"
-                        class="mt-1 inline-flex cursor-pointer items-center self-center rounded-lg bg-[#e9effd] px-[14px] py-[9px] text-[13px] font-medium leading-[18px] text-[#2563eb]">Cari
-                        Mitra PKL</a>
-                </div>
+                @include('dashboard.siswa.partials.belum-ada-mitra', [
+                    'judul' => 'Kamu belum memiliki Mitra Aktif',
+                    'deskripsi' => 'Ajukan ke lowongan yang sesuai kompetensi keahlianmu. Pengajuan yang disetujui perusahaan akan menjadi mitra PKL kamu.',
+                ])
             @endif
         </div>
 
@@ -200,7 +197,7 @@
             $slot = 'flex min-h-[199px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#2563eb] bg-white p-6';
         @endphp
 
-        <div id="panel-pengajuan" data-panel="pengajuan" role="tabpanel" class="flex flex-col gap-6" hidden>
+        <div id="panel-pengajuan" data-panel="pengajuan" role="tabpanel" class="flex flex-col gap-6" {{ $belumPunyaMitra ? 'hidden' : '' }}>
             {{-- Pengajuan Aktif --}}
             <section class="{{ $kartu }}">
                 <h2 class="{{ $judul }}">Pengajuan Aktif</h2>

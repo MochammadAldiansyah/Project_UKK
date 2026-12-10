@@ -2,6 +2,29 @@
 
 @section('page_title', 'Jurnal')
 
+@php
+    // Varian "belum punya mitra". Default mati supaya perilaku halaman dengan
+    // backend tetap sama; backend cukup mengirim $belumPunyaMitra = true
+    // (lihat AGENTS.md » Aturan tampilan cadangan).
+    $belumPunyaMitra = $belumPunyaMitra ?? false;
+
+    if ($belumPunyaMitra) {
+        // Statistik tetap tampil dengan angka 0 (sesuai design), data-* di root
+        // div diberi nilai default supaya JS jurnal tidak error.
+        $summary = $summary ?? ['day_number' => 0, 'total_filled' => 0, 'total_missed' => 0];
+        $pagination = $pagination ?? ['current_page' => 1, 'last_page' => 1, 'from' => 0];
+        $week_info = $week_info ?? [
+            'value' => now()->toDateString(),
+            'prev' => now()->subWeek()->toDateString(),
+            'next' => now()->addWeek()->toDateString(),
+            'number' => 1,
+            'month_label' => now()->locale('id')->translatedFormat('F Y'),
+        ];
+        $today_label = $today_label ?? now()->locale('id')->translatedFormat('l, d F Y');
+        $today_value = $today_value ?? now()->toDateString();
+    }
+@endphp
+
 @section('content')
     <div id="jurnal-siswa-page" class="flex flex-col gap-6 font-inter"
         data-fetch-url="{{ route('dashboard.siswa.jurnal') }}"
@@ -77,6 +100,12 @@
         </section>
 
 
+        @if ($belumPunyaMitra)
+            @include('dashboard.siswa.partials.belum-ada-mitra', [
+                'judul' => 'Kamu belum memiliki Mitra Aktif',
+                'deskripsi' => 'Miliki Mitra PKL untuk dapat menggunakan fitur Jurnal Harian PKL',
+            ])
+        @else
         <!-- Aksi jurnal -->
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
 
@@ -186,6 +215,7 @@
                 </table>
             </div>
         </section>
+        @endif
     </div>
 
     {{-- Modal Buat Laporan Harian PKL --}}

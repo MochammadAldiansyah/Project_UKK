@@ -2,6 +2,25 @@
 
 @section('page_title', 'Absensi')
 
+@php
+    // Varian "belum punya mitra". Default mati supaya perilaku halaman dengan
+    // backend tetap sama; backend cukup mengirim $belumPunyaMitra = true
+    // (lihat AGENTS.md » Aturan tampilan cadangan).
+    $belumPunyaMitra = $belumPunyaMitra ?? false;
+
+    if ($belumPunyaMitra) {
+        // Statistik tetap tampil dengan angka 0 (sesuai design), data-* di root
+        // div diberi nilai default supaya JS absensi tidak error.
+        $summary = $summary ?? [
+            'total_absensi' => 0,
+            'total_kehadiran' => 0,
+            'total_izin_sakit' => 0,
+            'total_alpha' => 0,
+        ];
+        $pagination = $pagination ?? ['current_page' => 1, 'last_page' => 1, 'from' => 1];
+    }
+@endphp
+
 @section('content')
     <div id="siswa-absensi-page"
         data-fetch-url="{{ route('dashboard.siswa.absensi') }}"
@@ -76,7 +95,13 @@
             </div>
         </section>
 
-        {{-- Notifikasi Status --}}
+        @if ($belumPunyaMitra)
+            @include('dashboard.siswa.partials.belum-ada-mitra', [
+                'judul' => 'Kamu belum memiliki Mitra Aktif',
+                'deskripsi' => 'Miliki Mitra PKL untuk dapat menggunakan fitur Absensi Harian Siswa PKL',
+            ])
+        @else
+            {{-- Notifikasi Status --}}
         @if (session('status'))
             <div id="siswa-absensi-alert"
                 class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
@@ -175,6 +200,7 @@
                 ])
             </div>
         </section>
+        @endif
     </div>
 
     {{-- Modal Buat Izin Ketidakhadiran PKL --}}
