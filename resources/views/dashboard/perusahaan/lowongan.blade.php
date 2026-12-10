@@ -2,35 +2,6 @@
 
 @section('page_title', 'Lowongan PKL')
 
-@php
-    // Data dummy (slicing). Halaman Lowongan PKL perusahaan belum punya backend tampilan.
-    $statistik = [
-        ['label' => 'Total Lowongan', 'nilai' => 2, 'unit' => null, 'icon' => 'stat-total.svg', 'tile' => 'bg-[#2563eb]', 'bg' => 'bg-[#e9effd]'],
-        ['label' => 'Draf Lowongan', 'nilai' => 1, 'unit' => 'Belum Diterbitkan', 'icon' => 'stat-draf.svg', 'tile' => 'bg-[#ffae00]', 'bg' => 'bg-[#fff3d9]'],
-        ['label' => 'Pengajuan Masuk', 'nilai' => 6, 'unit' => 'Minggu ini', 'icon' => 'stat-pengajuan.svg', 'tile' => 'bg-[#00df52]', 'bg' => 'bg-[#e6fcee]'],
-        ['label' => 'Menunggu Keputusan', 'nilai' => 4, 'unit' => 'Pengajuan', 'icon' => 'stat-belum.svg', 'tile' => 'bg-[#eb25d7]', 'bg' => 'bg-[#ffe3fc]'],
-    ];
-
-    $lowongan = [
-        'dibuka' => [
-            ['judul' => 'Software Development', 'perusahaan' => 'PT Arunika Digital Nusantara', 'divisi' => 'Teknologi Informasi', 'mode' => 'WFO', 'jurusan' => 'RPL', 'periode' => '1-23 Des 2026', 'kuota' => '1/3', 'pengajuan' => 3],
-            ['judul' => 'Desainer Grafis', 'perusahaan' => 'PT Arunika Digital Nusantara', 'divisi' => 'Teknologi Informasi', 'mode' => 'WFO', 'jurusan' => 'DKV', 'periode' => '1-23 Des 2026', 'kuota' => '1/3', 'pengajuan' => 3],
-        ],
-        'draf' => [
-            ['judul' => 'Desainer Grafis', 'perusahaan' => 'PT Arunika Digital Nusantara', 'divisi' => 'Teknologi Informasi', 'mode' => 'WFO', 'jurusan' => 'DKV', 'periode' => '1-23 Des 2026', 'kuota' => '1/3', 'pengajuan' => 0],
-        ],
-        'ditutup' => [
-            ['judul' => 'Software Development', 'perusahaan' => 'PT Arunika Digital Nusantara', 'divisi' => 'Teknologi Informasi', 'mode' => 'WFO', 'jurusan' => 'RPL', 'periode' => '1-23 Des 2026', 'kuota' => '1/3', 'pengajuan' => 0],
-        ],
-    ];
-
-    $tabs = [
-        ['key' => 'dibuka', 'label' => 'Dibuka (2)'],
-        ['key' => 'draf', 'label' => 'Draf (1)'],
-        ['key' => 'ditutup', 'label' => 'Ditutup (1)'],
-    ];
-@endphp
-
 @section('content')
     <div id="lowongan-perusahaan" class="flex flex-col font-inter">
 
@@ -75,9 +46,9 @@
         <!-- Tab status + aksi buat lowongan -->
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-4" role="tablist" aria-label="Status lowongan">
-                @foreach ($tabs as $index => $tab)
+                @foreach ($tabs as $tab)
                     <button type="button" role="tab" data-tab="{{ $tab['key'] }}"
-                        aria-selected="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="panel-{{ $tab['key'] }}"
+                        aria-selected="{{ ($activeTab ?? 'dibuka') === $tab['key'] ? 'true' : 'false' }}" aria-controls="panel-{{ $tab['key'] }}"
                         class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium leading-4 tracking-[0.12px] transition-colors">{{ $tab['label'] }}</button>
                 @endforeach
             </div>
@@ -90,9 +61,9 @@
         </div>
 
         <!-- Panel per status -->
-        @foreach ($tabs as $index => $tab)
+        @foreach ($tabs as $tab)
             <section id="panel-{{ $tab['key'] }}" data-panel="{{ $tab['key'] }}" role="tabpanel"
-                @if ($index !== 0) hidden @endif class="mt-8 flex flex-col gap-4">
+                @if (($activeTab ?? 'dibuka') !== $tab['key']) hidden @endif class="mt-8 flex flex-col gap-4">
                 @foreach ($lowongan[$tab['key']] as $item)
                     <article class="relative rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                         <span

@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\LowonganStatus;
+use App\Enums\PengajuanStatus;
 use App\Http\Requests\Perusahaan\SaveLowonganRequest;
 use App\Http\Requests\Perusahaan\StoreHariLiburRequest;
 use App\Http\Requests\Perusahaan\UpdateJamKerjaRequest;
 use App\Models\HariLibur;
 use App\Models\Lowongan;
+use App\Models\Pengajuan;
 use App\Models\Perusahaan;
 use App\Services\AttendanceService;
 use App\Services\LowonganService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -35,15 +39,18 @@ class PerusahaanLowonganController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
-        if (! $request->expectsJson()) {
-            return view('dashboard.perusahaan.lowongan');
-        }
-
         $company = $this->attendanceService->resolveCompanyForManager($request->user());
         $vacancies = $this->lowonganService->listCompanyVacancies($company, [
             'search' => $request->query('search'),
             'divisi' => $request->query('divisi'),
         ]);
+
+        if (! $request->expectsJson()) {
+            return view(
+                'dashboard.perusahaan.lowongan',
+                $this->buildViewData($company, $vacancies, (string) $request->query('tab', 'dibuka'))
+            );
+        }
 
         $holidays = HariLibur::query()
             ->where('perusahaan_id', $company->id)
@@ -74,13 +81,23 @@ class PerusahaanLowonganController extends Controller
     /**
      * Membuka lowongan PKL baru untuk perusahaan beserta jam kerja lowongan.
      */
-    public function store(SaveLowonganRequest $request): JsonResponse
+    public function store(SaveLowonganRequest $request): JsonResponse|RedirectResponse
     {
         $company = $this->attendanceService->resolveCompanyForManager($request->user());
         $lowongan = $this->lowonganService->createVacancy($company, $request->validated());
+        $statusValue = $lowongan->status?->value ?? LowonganStatus::Dibuka->value;
+        $redirectUrl = route('perusahaan.lowongan', ['tab' => $statusValue]);
+        $message = $lowongan->status === LowonganStatus::Draf
+            ? 'Lowongan PKL berhasil disimpan sebagai draf.'
+            : 'Lowongan PKL berhasil diterbitkan.';
+
+        if (! $request->expectsJson()) {
+            return redirect($redirectUrl)->with('status', $message);
+        }
 
         return response()->json([
-            'message' => 'Lowongan PKL berhasil dibuka.',
+            'message' => $message,
+            'redirect_url' => $redirectUrl,
             'lowongan' => $this->lowonganService->formatVacancy($lowongan),
         ], 201);
     }
@@ -196,5 +213,71 @@ class PerusahaanLowonganController extends Controller
     private function ensureCompanyOwns(int $ownerCompanyId, Perusahaan $company): void
     {
         abort_if($ownerCompanyId !== $company->id, 403, 'Anda tidak berwenang mengakses lowongan perusahaan lain.');
+    }
+
+    /**
+     * Menyusun data statistik dan tab lowongan real-time untuk tampilan halaman perusahaan.
+     *
+     * @param  \Illuminate\Support\Collection<int, Lowongan>  $vacancies
+     * @return array<string, mixed>
+     */
+    private function buildViewData(
+        Perusahaan $company,
+        \Illuminate\Support\Collection $vacancies,
+        string $requestedTab = 'dibuka'
+    ): array {
+        $vacancies->loadCount([
+            'pengajuans as diterima_count' => fn ($q) => $q->where('status', PengajuanStatus::Diterima->value),
+            'pengajuans as total_pengajuan_count',
+        ]);
+
+        $mapCard = fn (Lowongan $item): array => [
+            'id' => $item->id,
+            'judul' => $item->posisi,
+            'perusahaan' => $company->nama,
+            'divisi' => $item->divisi,
+            'mode' => $item->mode_kerja,
+            'jurusan' => ! empty($item->kompetensi) ? implode(', ', $item->kompetensi) : $item->divisi,
+            'periode' => ($item->tanggal_mulai && $item->tanggal_selesai)
+                ? $item->tanggal_mulai->locale('id')->translatedFormat('d M') . ' - ' . $item->tanggal_selesai->locale('id')->translatedFormat('d M Y')
+                : 'Fleksibel',
+            'kuota' => "{$item->diterima_count}/{$item->kuota}",
+            'pengajuan' => $item->total_pengajuan_count,
+        ];
+
+        $resolveStatus = static fn (Lowongan $item): LowonganStatus => $item->status
+            ?? ($item->is_active ? LowonganStatus::Dibuka : LowonganStatus::Ditutup);
+
+        $dibuka = $vacancies->filter(fn (Lowongan $item): bool => $resolveStatus($item) === LowonganStatus::Dibuka)->map($mapCard)->values()->all();
+        $draf = $vacancies->filter(fn (Lowongan $item): bool => $resolveStatus($item) === LowonganStatus::Draf)->map($mapCard)->values()->all();
+        $ditutup = $vacancies->filter(fn (Lowongan $item): bool => $resolveStatus($item) === LowonganStatus::Ditutup)->map($mapCard)->values()->all();
+
+        $activeTab = in_array($requestedTab, ['dibuka', 'draf', 'ditutup'], true) ? $requestedTab : 'dibuka';
+
+        $totalPengajuan = Pengajuan::query()->where('perusahaan_id', $company->id)->count();
+        $menungguKeputusan = Pengajuan::query()
+            ->where('perusahaan_id', $company->id)
+            ->where('status', PengajuanStatus::Pending->value)
+            ->count();
+
+        return [
+            'activeTab' => $activeTab,
+            'statistik' => [
+                ['label' => 'Total Lowongan', 'nilai' => $vacancies->count(), 'unit' => null, 'icon' => 'stat-total.svg', 'tile' => 'bg-[#2563eb]', 'bg' => 'bg-[#e9effd]'],
+                ['label' => 'Draf Lowongan', 'nilai' => count($draf), 'unit' => 'Belum Diterbitkan', 'icon' => 'stat-draf.svg', 'tile' => 'bg-[#ffae00]', 'bg' => 'bg-[#fff3d9]'],
+                ['label' => 'Pengajuan Masuk', 'nilai' => $totalPengajuan, 'unit' => 'Total', 'icon' => 'stat-pengajuan.svg', 'tile' => 'bg-[#00df52]', 'bg' => 'bg-[#e6fcee]'],
+                ['label' => 'Menunggu Keputusan', 'nilai' => $menungguKeputusan, 'unit' => 'Pengajuan', 'icon' => 'stat-belum.svg', 'tile' => 'bg-[#eb25d7]', 'bg' => 'bg-[#ffe3fc]'],
+            ],
+            'lowongan' => [
+                'dibuka' => $dibuka,
+                'draf' => $draf,
+                'ditutup' => $ditutup,
+            ],
+            'tabs' => [
+                ['key' => 'dibuka', 'label' => 'Dibuka (' . count($dibuka) . ')'],
+                ['key' => 'draf', 'label' => 'Draf (' . count($draf) . ')'],
+                ['key' => 'ditutup', 'label' => 'Ditutup (' . count($ditutup) . ')'],
+            ],
+        ];
     }
 }

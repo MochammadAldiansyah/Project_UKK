@@ -6,8 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\AttendanceStatus;
 use App\Http\Requests\Attendance\StoreLeaveRequest;
+use App\Models\Perusahaan;
 use App\Models\User;
 use App\Services\AttendanceService;
+use App\Services\Jurnal\JurnalService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +32,8 @@ class SiswaDashboardController extends Controller
      * Injeksi layanan absensi melalui constructor property promotion.
      */
     public function __construct(
-        private readonly AttendanceService $attendanceService
+        private readonly AttendanceService $attendanceService,
+        private readonly JurnalService $jurnalService
     ) {
     }
 
@@ -43,18 +46,65 @@ class SiswaDashboardController extends Controller
         /** @var User $student */
         $student = $request->user();
         $now = $this->attendanceService->now();
+        $hasActivePlacement = $this->attendanceService->hasActivePlacement($student);
+
+        if (! $hasActivePlacement) {
+            return view('dashboard.siswa.index', [
+                'student' => $student,
+                'hasActivePlacement' => false,
+                'company' => new Perusahaan([
+                    'nama' => 'Belum Memiliki Mitra PKL',
+                    'alamat' => '-',
+                    'jam_masuk_mulai' => '00:00:00',
+                    'jam_masuk_selesai' => '00:00:00',
+                    'jam_pulang' => '00:00:00',
+                ]),
+                'todayAttendance' => null,
+                'buttonState' => [
+                    'action' => 'no_placement',
+                    'disabled' => true,
+                    'hint' => 'Anda belum memiliki mitra PKL aktif.',
+                ],
+                'monthlyRecap' => [
+                    'month_label' => mb_strtoupper($now->copy()->locale('id')->translatedFormat('F Y')),
+                    'total' => 0,
+                    'hadir' => 0,
+                    'izin_sakit' => 0,
+                    'alpha' => 0,
+                    'hadir_percent' => 0.0,
+                    'izin_sakit_percent' => 0.0,
+                    'alpha_percent' => 0.0,
+                ],
+                'journalSummary' => [
+                    'day_number' => 0,
+                    'total_filled' => 0,
+                    'total_missed' => 0,
+                    'month_label' => $now->copy()->locale('id')->translatedFormat('F Y'),
+                ],
+                'hasTodayJournal' => false,
+                'todayLabel' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
+            ]);
+        }
+
         $company = $this->attendanceService->resolveCompanyForStudent($student);
         $this->attendanceService->syncStudentAlpha($student, $now);
         $todayAttendance = $this->attendanceService->getStudentAttendanceForDate($student, $now);
         $buttonState = $this->attendanceService->getStudentButtonState($student, $todayAttendance, $company, $now);
         $monthlyRecap = $this->attendanceService->getStudentMonthlyRecap($student, $now);
+        $journalSummary = $this->jurnalService->getStudentJournalSummary($student);
+        $hasTodayJournal = $this->jurnalService->studentJournalQuery($student)
+            ->whereDate('tanggal', $now->toDateString())
+            ->exists();
 
         return view('dashboard.siswa.index', [
             'student' => $student,
+            'hasActivePlacement' => true,
             'company' => $company,
             'todayAttendance' => $todayAttendance,
             'buttonState' => $buttonState,
             'monthlyRecap' => $monthlyRecap,
+            'journalSummary' => $journalSummary,
+            'hasTodayJournal' => $hasTodayJournal,
             'todayLabel' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
         ]);
     }
@@ -62,10 +112,15 @@ class SiswaDashboardController extends Controller
     /**
      * Menampilkan halaman absensi siswa (atau data JSON untuk pembaruan real-time).
      */
-    public function absensi(Request $request): View|JsonResponse
+    public function absensi(Request $request): View|JsonResponse|RedirectResponse
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
+
         $payload = $this->buildStudentAbsensiPayload($student);
 
         if ($request->expectsJson()) {
@@ -82,6 +137,10 @@ class SiswaDashboardController extends Controller
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
 
         try {
             $result = $this->attendanceService->recordStudentAttendance($student);
@@ -110,6 +169,10 @@ class SiswaDashboardController extends Controller
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
         $validated = $request->validated();
         $timezone = $this->attendanceService->timezone();
 
@@ -164,10 +227,14 @@ class SiswaDashboardController extends Controller
     /**
      * Mengekspor seluruh riwayat absensi siswa ke format CSV yang kompatibel dengan Excel.
      */
-    public function exportAbsensi(Request $request): StreamedResponse
+    public function exportAbsensi(Request $request): StreamedResponse|JsonResponse|RedirectResponse
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
         $this->attendanceService->syncStudentAlpha($student);
         $records = $student->absensis()
             ->orderByDesc('tanggal')
@@ -199,6 +266,24 @@ class SiswaDashboardController extends Controller
             ['No', 'Nama', 'Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan'],
             $csvRows
         );
+    }
+
+    /**
+     * Mengembalikan response standar ketika siswa belum memiliki mitra PKL aktif.
+     */
+    private function noPlacementResponse(Request $request): JsonResponse|RedirectResponse
+    {
+        $message = 'Halaman Absensi baru dapat diakses setelah Anda diterima di mitra PKL.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'has_active_placement' => false,
+                'rows' => [],
+            ], 403);
+        }
+
+        return redirect()->route('dashboard.siswa.lowongan')->with('error', $message);
     }
 
     /**

@@ -2,28 +2,6 @@
 
 @section('page_title', 'Kelola Siswa PKL')
 
-@php
-    // Data dummy (slicing). Halaman Kelola Siswa PKL belum punya backend.
-    $siswa = fn (int $jumlah) => array_fill(0, $jumlah, [
-        'nama' => 'Nathan Grisella',
-        'departemen' => 'Software Development',
-        'sekolah' => 'SMK Antarika 1 Sidoarjo',
-        'hp' => '08123456789',
-    ]);
-
-    $statistik = [
-        ['label' => 'Total Siswa PKL Aktif', 'nilai' => 60, 'unit' => null, 'icon' => 'stat-total.svg', 'tile' => 'bg-[#2563eb]', 'bg' => 'bg-[#e9effd]'],
-        ['label' => 'Total Siswa PKL Belum Dimulai', 'nilai' => 3, 'unit' => null, 'icon' => 'stat-aktif.svg', 'tile' => 'bg-[#eb25d7]', 'bg' => 'bg-[#ffe3fc]'],
-        ['label' => 'Total Siswa PKL Selesai', 'nilai' => 3, 'unit' => 'Siswa', 'icon' => 'stat-selesai.svg', 'tile' => 'bg-[#ffae00]', 'bg' => 'bg-[#fff7e6]'],
-    ];
-
-    $tabs = [
-        ['key' => 'aktif', 'label' => 'PKL Aktif', 'heading' => 'Daftar Siswa PKL Aktif', 'total' => 60, 'last_page' => 2, 'sertifikat' => false],
-        ['key' => 'belum-mulai', 'label' => 'PKL Belum Mulai', 'heading' => 'Daftar Siswa PKL Belum Mulai', 'total' => 60, 'last_page' => 2, 'sertifikat' => false],
-        ['key' => 'selesai', 'label' => 'PKL Selesai', 'heading' => 'Daftar Siswa PKL Selesai', 'total' => 3, 'last_page' => 1, 'sertifikat' => true],
-    ];
-@endphp
-
 @section('content')
     <div id="kelola-siswa" class="flex flex-col gap-8 font-inter">
 
@@ -96,13 +74,13 @@
         <!-- Panel per status -->
         @foreach ($tabs as $index => $tab)
             @php
-                $rows = $siswa($tab['total'] === 60 ? 10 : $tab['total']);
-                $pagination = [
+                $rows = $rowsByTab[$tab['key']] ?? [];
+                $pagination = $paginationByTab[$tab['key']] ?? [
                     'current_page' => 1,
-                    'last_page' => $tab['last_page'],
-                    'total' => $tab['total'],
-                    'from' => 1,
-                    'to' => count($rows),
+                    'last_page' => 1,
+                    'total' => 0,
+                    'from' => 0,
+                    'to' => 0,
                 ];
             @endphp
 

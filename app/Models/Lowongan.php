@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\LowonganStatus;
 use App\Enums\PengajuanStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,13 +25,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $mode_kerja
  * @property string|null $lokasi
  * @property string|null $deskripsi
+ * @property array<int, string>|null $tugas
+ * @property array<int, string>|null $kualifikasi
+ * @property array<int, string>|null $kompetensi
+ * @property array<int, array{pertanyaan: string, tipe: string, opsi?: list<string>}>|null $pertanyaan
  * @property int $kuota
+ * @property array<int, string>|null $dokumen
+ * @property array<int, string>|null $fasilitas
  * @property string $jam_masuk_mulai
  * @property string $jam_masuk_selesai
  * @property string $jam_pulang
  * @property Carbon|null $tanggal_mulai
  * @property Carbon|null $tanggal_selesai
  * @property bool $is_active
+ * @property LowonganStatus $status
  */
 class Lowongan extends Model
 {
@@ -55,13 +63,20 @@ class Lowongan extends Model
         'mode_kerja',
         'lokasi',
         'deskripsi',
+        'tugas',
+        'kualifikasi',
+        'kompetensi',
+        'pertanyaan',
         'kuota',
+        'dokumen',
+        'fasilitas',
         'jam_masuk_mulai',
         'jam_masuk_selesai',
         'jam_pulang',
         'tanggal_mulai',
         'tanggal_selesai',
         'is_active',
+        'status',
     ];
 
     /**
@@ -73,9 +88,16 @@ class Lowongan extends Model
     {
         return [
             'kuota' => 'integer',
+            'tugas' => 'array',
+            'kualifikasi' => 'array',
+            'kompetensi' => 'array',
+            'pertanyaan' => 'array',
+            'dokumen' => 'array',
+            'fasilitas' => 'array',
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'is_active' => 'boolean',
+            'status' => LowonganStatus::class,
         ];
     }
 

@@ -33,10 +33,14 @@ class SiswaJurnalController extends Controller
     /**
      * Menampilkan halaman jurnal harian siswa (atau data JSON untuk pembaruan real-time).
      */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): View|JsonResponse|RedirectResponse
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
         $weekInfo = $this->parseWeek($request->query('tanggal'));
         $payload = $this->buildPayload($student, $weekInfo);
 
@@ -54,6 +58,10 @@ class SiswaJurnalController extends Controller
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
         $validated = $request->validated();
         $company = $this->attendanceService->resolveCompanyForStudent($student);
 
@@ -109,10 +117,14 @@ class SiswaJurnalController extends Controller
     /**
      * Menampilkan detail satu laporan jurnal milik siswa (JSON untuk modal detail).
      */
-    public function show(Request $request, int $jurnal): JsonResponse
+    public function show(Request $request, int $jurnal): JsonResponse|RedirectResponse
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
         $journal = $this->jurnalService->findStudentJournal($student, $jurnal);
 
         if ($journal === null) {
@@ -125,10 +137,14 @@ class SiswaJurnalController extends Controller
     /**
      * Mengekspor seluruh riwayat jurnal siswa ke format CSV yang kompatibel dengan Excel.
      */
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request): StreamedResponse|JsonResponse|RedirectResponse
     {
         /** @var User $student */
         $student = $request->user();
+
+        if (! $this->attendanceService->hasActivePlacement($student)) {
+            return $this->noPlacementResponse($request);
+        }
         $records = $this->jurnalService->studentJournalQuery($student)->get();
 
         $filename = 'jurnal-' . Str::slug($student->name) . '-' . $this->jurnalService->now()->format('Ymd') . '.csv';
@@ -147,6 +163,24 @@ class SiswaJurnalController extends Controller
             ['No', 'Tanggal', 'Waktu Pengisian', 'Kegiatan', 'Deskripsi', 'Bukti'],
             $csvRows
         );
+    }
+
+    /**
+     * Mengembalikan response standar ketika siswa belum memiliki mitra PKL aktif.
+     */
+    private function noPlacementResponse(Request $request): JsonResponse|RedirectResponse
+    {
+        $message = 'Halaman Jurnal baru dapat diakses setelah Anda diterima di mitra PKL.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'has_active_placement' => false,
+                'rows' => [],
+            ], 403);
+        }
+
+        return redirect()->route('dashboard.siswa.lowongan')->with('error', $message);
     }
 
     /**

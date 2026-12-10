@@ -93,6 +93,12 @@ class LowonganAndScheduleTest extends TestCase
                 'jam_masuk_mulai' => '07:30',
                 'jam_masuk_selesai' => '08:30',
                 'jam_pulang' => '16:30',
+                'pertanyaan' => [
+                    [
+                        'pertanyaan' => 'Jelaskan pengalaman kamu menggunakan Laravel.',
+                        'tipe' => 'esai',
+                    ],
+                ],
             ]);
 
         $createResponse->assertCreated()
@@ -110,6 +116,13 @@ class LowonganAndScheduleTest extends TestCase
                 'posisi' => 'QA Engineer',
                 'divisi' => 'Rekayasa Perangkat Lunak',
                 'kuota' => 1,
+                'pertanyaan' => [
+                    [
+                        'pertanyaan' => 'Pilih tools testing yang pernah dipakai:',
+                        'tipe' => 'pilihan_ganda',
+                        'opsi' => ['PHPUnit', 'Postman'],
+                    ],
+                ],
             ]);
 
         $defaultHoursResponse->assertCreated()
@@ -126,6 +139,9 @@ class LowonganAndScheduleTest extends TestCase
                 'jam_masuk_mulai' => '09:00',
                 'jam_masuk_selesai' => '08:00',
                 'jam_pulang' => '15:00',
+                'pertanyaan' => [
+                    ['pertanyaan' => 'Tes', 'tipe' => 'esai'],
+                ],
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['jam_masuk_selesai']);
@@ -340,5 +356,169 @@ class LowonganAndScheduleTest extends TestCase
             PengajuanStatus::Ditolak,
             Pengajuan::query()->where('user_id', $studentA->id)->where('lowongan_id', $lowonganB->id)->firstOrFail()->status
         );
+    }
+
+    public function test_unplaced_student_is_locked_from_attendance_and_journal_and_questions_are_enforced(): void
+    {
+        $newStudent = User::factory()->create(['name' => 'SISWA BARU']);
+        $newStudent->assignRole('siswa');
+
+        // Dashboard utama tetap terbuka dengan data kosong (belum ada mitra).
+        $this->actingAs($newStudent)
+            ->get(route('dashboard.siswa'))
+            ->assertOk()
+            ->assertViewHas('hasActivePlacement', false);
+
+        // Mitra PKL mengembalikan mitra = null.
+        $this->actingAs($newStudent)
+            ->getJson(route('dashboard.siswa.mitra-pkl'))
+            ->assertOk()
+            ->assertJsonPath('has_active_placement', false)
+            ->assertJsonPath('mitra', null);
+
+        // Absensi & Jurnal terkunci sebelum siswa diterima di perusahaan.
+        $this->actingAs($newStudent)->getJson(route('dashboard.siswa.absensi'))->assertForbidden();
+        $this->actingAs($newStudent)->postJson(route('dashboard.siswa.absensi.store'))->assertForbidden();
+        $this->actingAs($newStudent)->getJson(route('dashboard.siswa.jurnal'))->assertForbidden();
+        $this->actingAs($newStudent)->get(route('dashboard.siswa.absensi'))->assertRedirect(route('dashboard.siswa.lowongan'));
+        $this->actingAs($newStudent)->get(route('dashboard.siswa.jurnal'))->assertRedirect(route('dashboard.siswa.lowongan'));
+
+        // Pembuatan lowongan tanpa pertanyaan (atau pilihan ganda < 2 opsi) wajib ditolak.
+        $this->actingAs($this->companyAUser)
+            ->postJson(route('perusahaan.lowongan.store'), [
+                'posisi' => 'Tanpa Pertanyaan',
+                'divisi' => 'Rekayasa Perangkat Lunak',
+                'kuota' => 1,
+                'pertanyaan' => [],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pertanyaan']);
+
+        $this->actingAs($this->companyAUser)
+            ->postJson(route('perusahaan.lowongan.store'), [
+                'posisi' => 'Opsi Kurang',
+                'divisi' => 'Rekayasa Perangkat Lunak',
+                'kuota' => 1,
+                'pertanyaan' => [
+                    ['pertanyaan' => 'Pilih satu', 'tipe' => 'pilihan_ganda', 'opsi' => ['Satu Saja']],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pertanyaan.0.opsi']);
+
+        // Daftar perusahaan & detail perusahaan tersedia untuk siswa.
+        $this->actingAs($newStudent)
+            ->getJson(route('dashboard.siswa.perusahaan'))
+            ->assertOk()
+            ->assertJsonCount(2, 'perusahaans');
+
+        $this->actingAs($newStudent)
+            ->getJson(route('dashboard.siswa.perusahaan.show', $this->companyA->id))
+            ->assertOk()
+            ->assertJsonPath('perusahaan.id', $this->companyA->id);
+
+        // Halaman HTML cari lowongan kosong (0 lowongan) saat belum ada lowongan yang dibuat.
+        $this->actingAs($newStudent)
+            ->get(route('dashboard.siswa.lowongan'))
+            ->assertOk()
+            ->assertSee('0 lowongan ditemukan')
+            ->assertDontSee('PT Arunika Digital Nusantara');
+
+        // Halaman HTML kelola siswa perusahaan kosong saat belum ada siswa diterima.
+        $this->actingAs($this->companyAUser)
+            ->get(route('perusahaan.kelola-siswa'))
+            ->assertOk()
+            ->assertDontSee('Nathan Grisella');
+
+        // Halaman HTML lowongan perusahaan menampilkan 0 saat belum ada lowongan.
+        $this->actingAs($this->companyAUser)
+            ->get(route('perusahaan.lowongan'))
+            ->assertOk()
+            ->assertSee('Dibuka (0)')
+            ->assertDontSee('PT Arunika Digital Nusantara');
+    }
+
+    public function test_company_can_publish_or_save_draft_from_create_page_and_appear_realtime(): void
+    {
+        $student = User::factory()->create(['name' => 'Siswa Pencari']);
+        $student->assignRole('siswa');
+
+        $this->actingAs($this->companyAUser)
+            ->get(route('perusahaan.lowongan.buat'))
+            ->assertOk()
+            ->assertSee('Terbitkan Lowongan')
+            ->assertSee('Simpan Sebagai Draf');
+
+        // Terbitkan lowongan langsung dari payload form Buat Lowongan.
+        $publishResponse = $this->actingAs($this->companyAUser)
+            ->postJson(route('perusahaan.lowongan.store'), [
+                'posisi' => 'Fullstack Web PKL',
+                'divisi' => 'Teknologi Informasi',
+                'mode_kerja' => 'HYBRID',
+                'lokasi' => null,
+                'deskripsi' => 'Membantu pengembangan aplikasi web sekolah.',
+                'tugas' => ['Membuat REST API', 'Menulis unit test'],
+                'kualifikasi' => ['Menguasai Laravel dasar'],
+                'kompetensi' => ['RPL/PPLG'],
+                'kuota' => 3,
+                'dokumen' => ['CV', 'Portofolio'],
+                'fasilitas' => ['Uang saku'],
+                'tanggal_mulai' => '2026-07-01',
+                'tanggal_selesai' => '2026-12-31',
+                'pertanyaan' => [
+                    [
+                        'pertanyaan' => 'Framework PHP apa yang pernah kamu pakai?',
+                        'tipe' => 'pilihan_ganda',
+                        'opsi' => ['Laravel', 'CodeIgniter'],
+                    ],
+                ],
+                'status' => 'dibuka',
+                'is_active' => true,
+            ]);
+
+        $publishResponse->assertCreated()
+            ->assertJsonPath('lowongan.status', 'dibuka')
+            ->assertJsonPath('lowongan.is_active', true)
+            ->assertJsonPath('lowongan.mode_kerja', 'Hybrid')
+            ->assertJsonPath('lowongan.kompetensi.0', 'RPL/PPLG')
+            ->assertJsonPath('redirect_url', route('perusahaan.lowongan', ['tab' => 'dibuka']));
+
+        // Simpan satu lowongan sebagai draf -> masuk tab Draf perusahaan, tidak muncul di siswa.
+        $draftResponse = $this->actingAs($this->companyAUser)
+            ->postJson(route('perusahaan.lowongan.store'), [
+                'posisi' => 'Draft Lowongan Rahasia',
+                'divisi' => 'Desain Komunikasi Visual',
+                'kuota' => 1,
+                'pertanyaan' => [
+                    [
+                        'pertanyaan' => 'Cantumkan tautan portofolio desain Anda.',
+                        'tipe' => 'esai',
+                    ],
+                ],
+                'status' => 'draf',
+                'is_active' => false,
+            ]);
+
+        $draftResponse->assertCreated()
+            ->assertJsonPath('lowongan.status', 'draf')
+            ->assertJsonPath('lowongan.is_active', false)
+            ->assertJsonPath('redirect_url', route('perusahaan.lowongan', ['tab' => 'draf']));
+
+        // Halaman lowongan perusahaan langsung menampilkan kedua daftar pada tab masing-masing.
+        $this->actingAs($this->companyAUser)
+            ->get(route('perusahaan.lowongan'))
+            ->assertOk()
+            ->assertSee('Dibuka (1)')
+            ->assertSee('Draf (1)')
+            ->assertSee('Fullstack Web PKL')
+            ->assertSee('Draft Lowongan Rahasia');
+
+        // Halaman cari lowongan siswa hanya menampilkan lowongan yang diterbitkan.
+        $this->actingAs($student)
+            ->get(route('dashboard.siswa.lowongan'))
+            ->assertOk()
+            ->assertSee('1 lowongan ditemukan')
+            ->assertSee('Fullstack Web PKL')
+            ->assertDontSee('Draft Lowongan Rahasia');
     }
 }

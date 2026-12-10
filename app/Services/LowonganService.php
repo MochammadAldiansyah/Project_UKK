@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\LowonganStatus;
 use App\Enums\PengajuanStatus;
 use App\Models\Lowongan;
 use App\Models\Pengajuan;
@@ -63,6 +64,8 @@ class LowonganService
      */
     public function createVacancy(Perusahaan $company, array $data): Lowongan
     {
+        $statusState = $this->resolveVacancyStatus($data, LowonganStatus::Dibuka);
+
         /** @var Lowongan */
         return Lowongan::query()->create([
             'perusahaan_id' => $company->id,
@@ -71,13 +74,20 @@ class LowonganService
             'mode_kerja' => $data['mode_kerja'] ?? 'WFO',
             'lokasi' => $data['lokasi'] ?? $company->alamat,
             'deskripsi' => $data['deskripsi'] ?? null,
+            'tugas' => $data['tugas'] ?? [],
+            'kualifikasi' => $data['kualifikasi'] ?? [],
+            'kompetensi' => $data['kompetensi'] ?? [],
+            'pertanyaan' => $data['pertanyaan'] ?? [],
             'kuota' => (int) $data['kuota'],
+            'dokumen' => $data['dokumen'] ?? [],
+            'fasilitas' => $data['fasilitas'] ?? [],
             'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $company->jam_masuk_mulai,
             'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $company->jam_masuk_selesai,
             'jam_pulang' => $data['jam_pulang'] ?? $company->jam_pulang,
             'tanggal_mulai' => $data['tanggal_mulai'] ?? null,
             'tanggal_selesai' => $data['tanggal_selesai'] ?? null,
-            'is_active' => $data['is_active'] ?? true,
+            'is_active' => $statusState['is_active'],
+            'status' => $statusState['status'],
         ]);
     }
 
@@ -90,6 +100,12 @@ class LowonganService
     public function updateVacancy(Lowongan $lowongan, array $data): Lowongan
     {
         return DB::transaction(function () use ($lowongan, $data): Lowongan {
+            if (array_key_exists('status', $data) || array_key_exists('is_active', $data)) {
+                $statusState = $this->resolveVacancyStatus($data, $lowongan->status);
+                $data['status'] = $statusState['status'];
+                $data['is_active'] = $statusState['is_active'];
+            }
+
             $lowongan->fill($data);
             $lowongan->save();
 
@@ -125,11 +141,17 @@ class LowonganService
     /**
      * Mencatat pengajuan PKL siswa ke lowongan tertentu dengan validasi kuota dan duplikasi.
      *
+     * @param  array<int, mixed>|null  $jawaban
+     *
      * @throws ValidationException
      */
-    public function applyToVacancy(User $student, Lowongan $lowongan, ?string $catatanSiswa = null): Pengajuan
-    {
-        return DB::transaction(function () use ($student, $lowongan, $catatanSiswa): Pengajuan {
+    public function applyToVacancy(
+        User $student,
+        Lowongan $lowongan,
+        ?string $catatanSiswa = null,
+        ?array $jawaban = null
+    ): Pengajuan {
+        return DB::transaction(function () use ($student, $lowongan, $catatanSiswa, $jawaban): Pengajuan {
             /** @var Lowongan $lockedLowongan */
             $lockedLowongan = Lowongan::query()
                 ->whereKey($lowongan->id)
@@ -178,6 +200,7 @@ class LowonganService
                 'perusahaan_id' => $lockedLowongan->perusahaan_id,
                 'status' => PengajuanStatus::Pending,
                 'catatan_siswa' => $catatanSiswa !== null ? trim($catatanSiswa) : null,
+                'jawaban' => $jawaban ?? [],
             ]);
         });
     }
@@ -254,6 +277,7 @@ class LowonganService
                         'jam_masuk_mulai' => $lockedLowongan->jam_masuk_mulai,
                         'jam_masuk_selesai' => $lockedLowongan->jam_masuk_selesai,
                         'jam_pulang' => $lockedLowongan->jam_pulang,
+                        'tanggal_mulai_pkl' => now()->toDateString(),
                     ]
                 );
 
@@ -298,7 +322,13 @@ class LowonganService
             'mode_kerja' => $lowongan->mode_kerja,
             'lokasi' => $lowongan->lokasi ?? $lowongan->perusahaan?->alamat ?? '-',
             'deskripsi' => $lowongan->deskripsi,
+            'tugas' => $lowongan->tugas ?? [],
+            'kualifikasi' => $lowongan->kualifikasi ?? [],
+            'kompetensi' => $lowongan->kompetensi ?? [],
+            'pertanyaan' => $lowongan->pertanyaan ?? [],
             'kuota' => $lowongan->kuota,
+            'dokumen' => $lowongan->dokumen ?? [],
+            'fasilitas' => $lowongan->fasilitas ?? [],
             'sisa_kuota' => $lowongan->remainingQuota(),
             'jam_masuk_mulai' => $schedule['jam_masuk_mulai'],
             'jam_masuk_selesai' => $schedule['jam_masuk_selesai'],
@@ -306,6 +336,43 @@ class LowonganService
             'tanggal_mulai' => $lowongan->tanggal_mulai?->toDateString(),
             'tanggal_selesai' => $lowongan->tanggal_selesai?->toDateString(),
             'is_active' => $lowongan->is_active,
+            'status' => $lowongan->status?->value ?? ($lowongan->is_active ? LowonganStatus::Dibuka->value : LowonganStatus::Ditutup->value),
+        ];
+    }
+
+    /**
+     * Menyinkronkan nilai enum `status` dan flag `is_active` secara konsisten.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{status: LowonganStatus, is_active: bool}
+     */
+    private function resolveVacancyStatus(array $data, ?LowonganStatus $fallback = null): array
+    {
+        if (! empty($data['status'])) {
+            $status = $data['status'] instanceof LowonganStatus
+                ? $data['status']
+                : LowonganStatus::from((string) $data['status']);
+
+            return [
+                'status' => $status,
+                'is_active' => $status->isActive(),
+            ];
+        }
+
+        if (array_key_exists('is_active', $data)) {
+            $isActive = (bool) $data['is_active'];
+
+            return [
+                'status' => $isActive ? LowonganStatus::Dibuka : LowonganStatus::Ditutup,
+                'is_active' => $isActive,
+            ];
+        }
+
+        $resolved = $fallback ?? LowonganStatus::Dibuka;
+
+        return [
+            'status' => $resolved,
+            'is_active' => $resolved->isActive(),
         ];
     }
 
@@ -335,6 +402,7 @@ class LowonganService
             'jam_masuk_selesai' => $schedule['jam_masuk_selesai'] ?? null,
             'jam_pulang' => $schedule['jam_pulang'] ?? null,
             'catatan_siswa' => $pengajuan->catatan_siswa,
+            'jawaban' => $pengajuan->jawaban ?? [],
             'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
             'diproses_pada' => $pengajuan->diproses_pada?->toIso8601String(),
         ];

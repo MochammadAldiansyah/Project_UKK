@@ -7,7 +7,7 @@
         $profile = $student->siswaProfile;
         $jamMasukToday = $todayAttendance?->formattedJamMasuk();
         $jamPulangToday = $todayAttendance?->formattedJamPulang();
-        $completedSteps = ($jamMasukToday ? 1 : 0) + ($jamPulangToday ? 1 : 0);
+        $completedSteps = ($jamMasukToday ? 1 : 0) + ($jamPulangToday ? 1 : 0) + ($hasTodayJournal ? 1 : 0);
     @endphp
 
     <div class="flex flex-col gap-6 font-inter">
@@ -59,7 +59,7 @@
                             </h2>
                             <div class="mt-1 flex flex-wrap gap-2">
                                 <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">Divisi
-                                    {{ $profile?->divisi ?? 'Digital Marketing' }}</span>
+                                    {{ $profile?->divisi ?? '-' }}</span>
                                 <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">WFO</span>
                             </div>
                         </div>
@@ -92,7 +92,7 @@
                             <span class="w-[115px]">Lokasi</span>
                             <span>: {{ $company->alamat ?? 'Perum Gpa Blok A' }}</span>
                         </dt>
-                        <dd class="text-[11px] text-[#434655]">Diunggah</dd>
+                        <dd class="text-[11px] text-[#434655]">-</dd>
                     </div>
                 </dl>
             </section>
@@ -139,7 +139,7 @@
                                     class="size-[15px] shrink-0" width="15" height="15">
                                 Laporan Harian
                             </span>
-                            <span class="text-[11px] text-[#434655]">Diunggah</span>
+                            <span class="text-[11px] text-[#434655]">{{ $hasTodayJournal ? 'Diunggah' : 'Belum diunggah' }}</span>
                         </li>
                     </ul>
                 </div>
@@ -220,18 +220,18 @@
                                 width="24" height="24">
                         </span>
                         <div class="min-w-0">
-                            <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">NOVEMBER 2026</p>
+                            <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">{{ mb_strtoupper($journalSummary['month_label']) }}</p>
                             <h2 class="text-lg font-semibold text-[#171d1c]">Rekapitulasi Jurnal Harian</h2>
                         </div>
                     </div>
-                    <p class="shrink-0 whitespace-nowrap text-xl font-bold text-[#1c4ab0]">22 hari</p>
+                    <p class="shrink-0 whitespace-nowrap text-xl font-bold text-[#1c4ab0]">{{ $journalSummary['day_number'] }} hari</p>
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2">
                     <div class="rounded-[10px] bg-[#e9effd] px-4 py-3">
                         <p class="text-[13px] font-medium text-[#1c4ab0]">Mengisi</p>
                         <p class="flex items-baseline gap-1">
-                            <span class="text-[29px] font-bold leading-[34px] text-[#2563eb]">19</span>
+                            <span class="text-[29px] font-bold leading-[34px] text-[#2563eb]">{{ $journalSummary['total_filled'] }}</span>
                             <span class="text-xs text-[#4e5769]">hari</span>
                         </p>
                         <p class="text-[11px] text-[#4e5769]">Jurnal sudah dikumpulkan</p>
@@ -239,7 +239,7 @@
                     <div class="rounded-[10px] border border-[#e1e5ec] bg-[#f8f9fb] px-4 py-3">
                         <p class="text-[13px] font-medium text-[#be0202]">Tidak Mengisi</p>
                         <p class="flex items-baseline gap-1">
-                            <span class="text-[29px] font-bold leading-[34px] text-[#be0202]">3</span>
+                            <span class="text-[29px] font-bold leading-[34px] text-[#be0202]">{{ $journalSummary['total_missed'] }}</span>
                             <span class="text-xs text-[#4e5769]">hari</span>
                         </p>
                         <p class="text-[11px] text-[#4e5769]">Jurnal belum dikumpulkan</p>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $jam_masuk_mulai
  * @property string|null $jam_masuk_selesai
  * @property string|null $jam_pulang
+ * @property Carbon|null $tanggal_mulai_pkl
  */
 class SiswaProfile extends Model
 {
@@ -53,7 +55,20 @@ class SiswaProfile extends Model
         'jam_masuk_mulai',
         'jam_masuk_selesai',
         'jam_pulang',
+        'tanggal_mulai_pkl',
     ];
+
+    /**
+     * Konversi tipe atribut model.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tanggal_mulai_pkl' => 'date',
+        ];
+    }
 
     /**
      * Akun user siswa pemilik profil ini.

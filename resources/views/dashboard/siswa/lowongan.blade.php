@@ -2,89 +2,6 @@
 
 @section('page_title', 'Cari Lowongan')
 
-@php
-    $lowongan = [
-        [
-            'posisi' => 'Software Development',
-            'perusahaan' => 'PT Arunika Digital Nusantara',
-            'industri' => 'Teknologi Informasi',
-            'mode' => 'WFH',
-            'logo' => 'arunika.png',
-            'logo_box' => 'relative shrink-0 size-[46px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#eaf1ff',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'jurusan' => 'RPL',
-            'periode' => '1–23 Des 2026',
-        ],
-        [
-            'posisi' => 'Desain Grafis',
-            'perusahaan' => 'PT Karsa Kreasi Studio',
-            'industri' => 'Industri Kreatif',
-            'mode' => 'Hybrid',
-            'logo' => 'karsa.png',
-            'logo_box' => 'relative shrink-0 h-[46px] w-[47px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#f6edf8',
-            'lokasi' => 'Sidoarjo, Jawa Timur',
-            'jurusan' => 'DKV',
-            'periode' => '27 Nov–7 Des 2026',
-        ],
-        [
-            'posisi' => 'Teknisi Jaringan',
-            'perusahaan' => 'PT Lintas Data Solusi',
-            'industri' => 'Telekomunikasi',
-            'mode' => 'WFO',
-            'logo' => 'lintas.png',
-            'logo_box' => 'relative shrink-0 h-[46px] w-[45px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#e5f5f6',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'jurusan' => 'TKJ',
-            'periode' => '30 Nov–21 Des 2026',
-        ],
-        [
-            'posisi' => 'Perawatan Mesin',
-            'perusahaan' => 'PT Reka Mesin Persada',
-            'industri' => 'Manufaktur',
-            'mode' => 'WFO',
-            'logo' => 'reka.png',
-            'logo_box' => 'relative shrink-0 size-[55px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#ebf0f5',
-            'lokasi' => 'Gresik, Jawa Timur',
-            'jurusan' => 'Teknik Pemesinan',
-            'periode' => '25 Nov–18 Des 2026',
-        ],
-        [
-            'posisi' => 'Administrasi Logistik',
-            'perusahaan' => 'PT Rantai Niaga Logistik',
-            'industri' => 'Logistik & Distribusi',
-            'mode' => 'WFO',
-            'logo' => 'rantai.png',
-            'logo_box' => 'relative shrink-0 h-[50px] w-[129px]',
-            'logo_img' => 'absolute left-[28.49%] top-[0.79%] h-full w-[101.22%] max-w-none',
-            'logo_bg' => '#fef1dd',
-            'lokasi' => 'Sidoarjo, Jawa Timur',
-            'jurusan' => 'Logistik',
-            'periode' => '24 Nov–15 Des 2026',
-        ],
-        [
-            'posisi' => 'Staf Akuntansi',
-            'perusahaan' => 'PT Neraca Prima Konsultan',
-            'industri' => 'Jasa Keuangan',
-            'mode' => 'WFO',
-            'logo' => 'neraca.png',
-            'logo_box' => 'relative shrink-0 size-[68px]',
-            'logo_img' => 'absolute left-0 top-[5.1%] size-full max-w-none',
-            'logo_bg' => '#ebf0fc',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'jurusan' => 'AKL',
-            'periode' => '14–30 Nov 2026',
-        ],
-    ];
-@endphp
-
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
@@ -297,7 +214,7 @@
             <section class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-[3px]">
                     <h2 class="text-[22px] font-bold leading-[28px] text-[#172640]">Semua lowongan</h2>
-                    <p id="hasil-jumlah" class="text-[13px] leading-[19px] text-[#566984]">9 lowongan ditemukan</p>
+                    <p id="hasil-jumlah" class="text-[13px] leading-[19px] text-[#566984]">{{ count($lowongan) }} lowongan ditemukan</p>
                 </div>
 
                 <button type="button" id="hasil-urutkan"

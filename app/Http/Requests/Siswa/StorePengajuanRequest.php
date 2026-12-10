@@ -31,6 +31,8 @@ class StorePengajuanRequest extends FormRequest
     {
         return [
             'catatan_siswa' => ['nullable', 'string', 'max:1000'],
+            'jawaban' => ['nullable', 'array'],
+            'jawaban.*' => ['nullable', 'string', 'max:1000'],
         ];
     }
 

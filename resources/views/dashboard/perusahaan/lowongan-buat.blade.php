@@ -15,7 +15,8 @@
 @endphp
 
 @section('content')
-    <div id="lowongan-buat" class="flex flex-col font-inter">
+    <div id="lowongan-buat" data-store-url="{{ route('perusahaan.lowongan.store') }}"
+        data-hapus-icon="{{ asset('assets/image/perusahaan/hapus.svg') }}" class="flex flex-col font-inter">
 
         <!-- Hero section -->
         <section
@@ -97,12 +98,13 @@
                 </div>
 
                 <div class="mt-3 flex flex-col gap-3">
-                    <div class="flex flex-col gap-4">
+                    <div data-list-container="tugas" data-item-label="Tugas" class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Tugas dan Tanggung Jawab</p>
                         @foreach ($baris as $nomor)
-                            <div class="flex items-center gap-2.5">
-                                <input type="text" placeholder="Tugas {{ $nomor }}" class="{{ $inputClass }}">
-                                <button type="button"
+                            <div data-list-row class="flex items-center gap-2.5">
+                                <input type="text" data-list-input placeholder="Tugas {{ $nomor }}"
+                                    class="{{ $inputClass }}">
+                                <button type="button" data-list-remove
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                     aria-label="Hapus tugas {{ $nomor }}">
                                     <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
@@ -111,21 +113,20 @@
                             </div>
                         @endforeach
 
-                        {{-- ponytail: tombol dummy, tambah baris via JS begitu form-nya fungsional --}}
-                        <button type="button"
+                        <button type="button" data-list-add="tugas"
                             class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                             <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                             Tambah Tugas
                         </button>
                     </div>
 
-                    <div class="flex flex-col gap-4">
+                    <div data-list-container="kualifikasi" data-item-label="Kualifikasi" class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Kualifikasi</p>
                         @foreach ($baris as $nomor)
-                            <div class="flex items-center gap-2.5">
-                                <input type="text" placeholder="Kualifikasi {{ $nomor }}"
+                            <div data-list-row class="flex items-center gap-2.5">
+                                <input type="text" data-list-input placeholder="Kualifikasi {{ $nomor }}"
                                     class="{{ $inputClass }}">
-                                <button type="button"
+                                <button type="button" data-list-remove
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                     aria-label="Hapus kualifikasi {{ $nomor }}">
                                     <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
@@ -134,7 +135,7 @@
                             </div>
                         @endforeach
 
-                        <button type="button"
+                        <button type="button" data-list-add="kualifikasi"
                             class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                             <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                             Tambah Kualifikasi
@@ -214,8 +215,8 @@
                         </label>
 
                         <div class="relative">
-                            <input type="text" placeholder="Tulis disini jika alamat berbeda"
-                                class="{{ $inputClass }} pr-10">
+                            <input id="lokasi-custom" data-lokasi-custom type="text"
+                                placeholder="Tulis disini jika alamat berbeda" class="{{ $inputClass }} pr-10">
                             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
                                 <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt="" class="size-4"
                                     width="16" height="16">
@@ -292,13 +293,13 @@
                         </div>
                     </fieldset>
 
-                    <div class="flex flex-col gap-4">
+                    <div data-list-container="fasilitas" data-item-label="Fasilitas" class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Fasilitas (Opsional)</p>
                         @foreach ($baris as $nomor)
-                            <div class="flex items-center gap-2.5">
-                                <input type="text" placeholder="Fasilitas {{ $nomor }}"
+                            <div data-list-row class="flex items-center gap-2.5">
+                                <input type="text" data-list-input placeholder="Fasilitas {{ $nomor }}"
                                     class="{{ $inputClass }}">
-                                <button type="button"
+                                <button type="button" data-list-remove
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                     aria-label="Hapus fasilitas {{ $nomor }}">
                                     <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
@@ -307,7 +308,7 @@
                             </div>
                         @endforeach
 
-                        <button type="button"
+                        <button type="button" data-list-add="fasilitas"
                             class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                             <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                             Tambah Fasilitas
@@ -324,24 +325,28 @@
                         class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
-                <div class="mt-3 flex flex-col gap-4">
+                <div data-question-list class="mt-3 flex flex-col gap-4">
 
-                    {{-- Pertanyaan pilihan ganda --}}
-                    <div class="rounded-lg border border-[#dadfe6] bg-white p-3">
+                    {{-- Pertanyaan pilihan ganda (wajib min. 1 pertanyaan, tidak bisa dihapus) --}}
+                    <div data-question-card data-question-type="pilihan_ganda" data-question-required="true"
+                        class="rounded-lg border border-[#dadfe6] bg-white p-3">
                         <div class="flex items-center justify-between gap-3">
-                            <p class="{{ $labelClass }}">Pertanyaan 1</p>
-                            <span class="rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Pilihan Ganda</span>
+                            <p data-question-title class="{{ $labelClass }}">Pertanyaan 1</p>
+                            <button type="button" data-question-type-toggle title="Klik untuk ganti tipe pertanyaan"
+                                class="cursor-pointer rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Pilihan
+                                Ganda</button>
                         </div>
 
-                        <input type="text" placeholder="Tulis Pertanyaan" class="{{ $inputClass }} mt-4">
+                        <input type="text" data-question-input placeholder="Tulis Pertanyaan"
+                            class="{{ $inputClass }} mt-4">
 
-                        <div class="mt-4 flex flex-col gap-3">
+                        <div data-options-wrapper class="mt-4 flex flex-col gap-3">
                             {{-- Input pilihan lebih pendek, tombol hapus menempel di kanannya. --}}
                             @foreach ($baris as $nomor)
-                                <div class="flex items-center gap-2">
-                                    <input type="text" placeholder="Pilihan {{ $nomor }}"
+                                <div data-option-row class="flex items-center gap-2">
+                                    <input type="text" data-option-input placeholder="Pilihan {{ $nomor }}"
                                         class="{{ $inputClass }} max-w-[346px]">
-                                    <button type="button"
+                                    <button type="button" data-option-remove
                                         class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                         aria-label="Hapus pilihan {{ $nomor }}">
                                         <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
@@ -350,7 +355,7 @@
                                 </div>
                             @endforeach
 
-                            <button type="button"
+                            <button type="button" data-option-add
                                 class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                                 <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                                 Tambah Pilihan
@@ -359,29 +364,32 @@
                     </div>
 
                     {{-- Pertanyaan isian --}}
-                    <div class="rounded-lg border border-[#dadfe6] bg-white p-3">
+                    <div data-question-card data-question-type="esai"
+                        class="rounded-lg border border-[#dadfe6] bg-white p-3">
                         <div class="flex items-center justify-between gap-3">
-                            <p class="{{ $labelClass }}">Pertanyaan 2</p>
-                            <span class="rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Isian</span>
+                            <p data-question-title class="{{ $labelClass }}">Pertanyaan 2</p>
+                            <button type="button" data-question-type-toggle title="Klik untuk ganti tipe pertanyaan"
+                                class="cursor-pointer rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Isian</button>
                         </div>
 
-                        <input type="text" placeholder="Tulis Pertanyaan" class="{{ $inputClass }} mt-4">
+                        <input type="text" data-question-input placeholder="Tulis Pertanyaan"
+                            class="{{ $inputClass }} mt-4">
 
-                        <button type="button"
+                        <button type="button" data-question-remove
                             class="mt-3 inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
                             <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
                                 width="20" height="20">
-                            Hapus Pertanyaan 2
+                            <span>Hapus Pertanyaan 2</span>
                         </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-4">
-                        <button type="button"
+                    <div data-question-actions class="flex flex-wrap items-center gap-4">
+                        <button type="button" data-add-question="esai"
                             class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                             <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                             Tambah Isian
                         </button>
-                        <button type="button"
+                        <button type="button" data-add-question="pilihan_ganda"
                             class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                             <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
                             Tambah Pilihan Ganda
@@ -391,6 +399,10 @@
             </section>
         </div>
 
+        <!-- Pesan validasi / galat submit -->
+        <div id="lowongan-form-error" role="alert"
+            class="mt-6 hidden rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#b91c1c]"></div>
+
         <!-- Aksi simpan -->
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             <a href="{{ route('perusahaan.lowongan') }}"
@@ -398,15 +410,14 @@
                 Batal
             </a>
 
-            {{-- ponytail: tombol dummy, kirim form begitu endpoint simpan lowongan dipakai dari sisi tampilan --}}
             <div class="flex flex-wrap items-center gap-4">
-                <button type="button"
+                <button type="button" data-submit-status="draf"
                     class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium transition-colors">
-                    Draf (1)
+                    Simpan Sebagai Draf
                 </button>
-                <button type="button"
+                <button type="button" data-submit-status="dibuka"
                     class="h-10 cursor-pointer rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
-                    Dibuka (2)
+                    Terbitkan Lowongan
                 </button>
             </div>
         </div>
@@ -415,4 +426,5 @@
 
 @push('scripts')
     <script src="{{ asset('assets/js/lowongan/date-picker.js') }}"></script>
+    <script src="{{ asset('assets/js/lowongan/create.js') }}"></script>
 @endpush

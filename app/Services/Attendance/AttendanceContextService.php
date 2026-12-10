@@ -163,6 +163,10 @@ class AttendanceContextService
         $globalMaxCutoff = null;
 
         foreach ($students as $student) {
+            if ($student->siswaProfile?->perusahaan_id === null) {
+                continue;
+            }
+
             $schedule = $this->resolveScheduleForStudent($student, $company);
             $cutoffDate = $nowTime > $schedule['jam_pulang']
                 ? $today->copy()
@@ -172,9 +176,11 @@ class AttendanceContextService
                 $cutoffDate = $requested->copy();
             }
 
-            $start = $student->created_at !== null
-                ? $student->created_at->copy()->timezone($timezone)->startOfDay()
-                : $today->copy();
+            $start = $student->siswaProfile?->tanggal_mulai_pkl !== null
+                ? $student->siswaProfile->tanggal_mulai_pkl->copy()->timezone($timezone)->startOfDay()
+                : ($student->created_at !== null
+                    ? $student->created_at->copy()->timezone($timezone)->startOfDay()
+                    : $today->copy());
 
             if ($start->gt($today)) {
                 $start = $today->copy();
@@ -287,6 +293,26 @@ class AttendanceContextService
             'jam_pulang' => '15:00:00',
             'is_default' => true,
         ]);
+    }
+
+    /**
+     * Memeriksa apakah siswa sudah memiliki penempatan mitra PKL aktif.
+     */
+    public function hasActivePlacement(User $student): bool
+    {
+        $student->loadMissing('siswaProfile');
+
+        return $student->siswaProfile?->perusahaan_id !== null;
+    }
+
+    /**
+     * Mengambil perusahaan tempat siswa menjalani PKL (atau null jika belum diterima).
+     */
+    public function findCompanyForStudent(User $student): ?Perusahaan
+    {
+        $student->loadMissing('siswaProfile.perusahaan');
+
+        return $student->siswaProfile?->perusahaan;
     }
 
     /**

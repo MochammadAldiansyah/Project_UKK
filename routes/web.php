@@ -5,6 +5,7 @@ use App\Http\Controllers\PerusahaanAbsensiController;
 use App\Http\Controllers\PerusahaanJurnalController;
 use App\Http\Controllers\PerusahaanLowonganController;
 use App\Http\Controllers\PerusahaanPengajuanController;
+use App\Http\Controllers\PerusahaanSiswaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaDashboardController;
 use App\Http\Controllers\SiswaJurnalController;
@@ -43,8 +44,9 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::view('/cari-lowongan/pengajuan', 'dashboard.siswa.lowongan-pengajuan')->name('dashboard.siswa.lowongan.pengajuan');
     Route::get('/cari-lowongan/{lowongan}', [SiswaLowonganController::class, 'show'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.show');
     Route::post('/cari-lowongan/{lowongan}/ajukan', [SiswaLowonganController::class, 'storePengajuan'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.ajukan');
-    Route::view('/daftar-perusahaan', 'dashboard.siswa.perusahaan')->name('dashboard.siswa.perusahaan');
+    Route::get('/daftar-perusahaan', [SiswaLowonganController::class, 'perusahaanIndex'])->name('dashboard.siswa.perusahaan');
     Route::view('/daftar-perusahaan/detail', 'dashboard.siswa.perusahaan-detail')->name('dashboard.siswa.perusahaan.detail');
+    Route::get('/daftar-perusahaan/{perusahaan}', [SiswaLowonganController::class, 'perusahaanShow'])->whereNumber('perusahaan')->name('dashboard.siswa.perusahaan.show');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
@@ -53,7 +55,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(func
 
 Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {
     Route::view('/', 'dashboard.perusahaan.index')->name('perusahaan.dashboard');
-    Route::view('/kelola-siswa', 'dashboard.perusahaan.kelola-siswa')->name('perusahaan.kelola-siswa');
+    Route::get('/kelola-siswa', [PerusahaanSiswaController::class, 'index'])->name('perusahaan.kelola-siswa');
     Route::get('/absensi', [PerusahaanAbsensiController::class, 'index'])->name('perusahaan.absensi');
     Route::get('/absensi/export', [PerusahaanAbsensiController::class, 'export'])->name('perusahaan.absensi.export');
     Route::get('/absensi/izin/{student}', [PerusahaanAbsensiController::class, 'leaveDetail'])->name('perusahaan.absensi.izin.detail');

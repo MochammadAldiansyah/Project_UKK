@@ -103,6 +103,22 @@ class AttendanceService
     }
 
     /**
+     * Memeriksa apakah siswa sudah memiliki penempatan mitra PKL aktif.
+     */
+    public function hasActivePlacement(User $student): bool
+    {
+        return $this->contextService->hasActivePlacement($student);
+    }
+
+    /**
+     * Mengambil perusahaan tempat siswa menjalani PKL (atau null jika belum diterima).
+     */
+    public function findCompanyForStudent(User $student): ?Perusahaan
+    {
+        return $this->contextService->findCompanyForStudent($student);
+    }
+
+    /**
      * Menentukan perusahaan tempat siswa menjalani PKL.
      */
     public function resolveCompanyForStudent(User $student): Perusahaan

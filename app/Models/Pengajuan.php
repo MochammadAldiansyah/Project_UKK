@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $perusahaan_id
  * @property PengajuanStatus $status
  * @property string|null $catatan_siswa
+ * @property array<int, mixed>|null $jawaban
  * @property string|null $catatan_perusahaan
  * @property Carbon|null $diproses_pada
  */
@@ -46,6 +47,7 @@ class Pengajuan extends Model
         'perusahaan_id',
         'status',
         'catatan_siswa',
+        'jawaban',
         'catatan_perusahaan',
         'diproses_pada',
     ];
@@ -59,6 +61,7 @@ class Pengajuan extends Model
     {
         return [
             'status' => PengajuanStatus::class,
+            'jawaban' => 'array',
             'diproses_pada' => 'datetime',
         ];
     }
