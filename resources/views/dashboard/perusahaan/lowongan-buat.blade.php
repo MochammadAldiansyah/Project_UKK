@@ -9,7 +9,6 @@
     $inputBase =
         'w-full rounded-lg border border-[#8897ad] bg-white px-3 text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none';
     $inputClass = $inputBase . ' h-[42px]';
-    $dateClass = $inputBase . ' h-9';
     $labelClass = 'text-base leading-[19px] text-[#3d444e]';
     // Baris input yang punya tombol hapus di kanannya.
     $baris = [1, 2];
@@ -51,7 +50,8 @@
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
                     <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">1. Informasi Dasar</h2>
-                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                    <span aria-hidden="true"
+                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
                 <div class="mt-3 flex flex-col gap-3">
@@ -63,16 +63,20 @@
                     <div class="flex flex-col gap-4">
                         <label for="departemen" class="{{ $labelClass }}">Departemen</label>
                         <div class="relative">
+                            {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image,
+                                 yang tidak ikut hilang oleh appearance-none --}}
                             <select id="departemen"
-                                class="{{ $inputClass }} cursor-pointer appearance-none pr-10 text-[#8897ad]">
+                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 text-[#8897ad]">
                                 <option value="">Pilih Departemen</option>
                                 <option>Teknologi Informasi</option>
                                 <option>Desain Komunikasi Visual</option>
                                 <option>Akuntansi</option>
                             </select>
-                            <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
-                                class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" width="16"
-                                height="16">
+                            {{-- wrapper flex: img inline + top-1/2 -translate-y-1/2 naik setengah tinggi ikon --}}
+                            <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                                <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
+                                    class="size-4" width="16" height="16">
+                            </span>
                         </div>
                     </div>
 
@@ -88,7 +92,8 @@
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
                     <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">2. Tugas dan Kualifikasi</h2>
-                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                    <span aria-hidden="true"
+                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
                 <div class="mt-3 flex flex-col gap-3">
@@ -100,8 +105,8 @@
                                 <button type="button"
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                     aria-label="Hapus tugas {{ $nomor }}">
-                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
-                                        width="20" height="20">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
+                                        class="size-5" width="20" height="20">
                                 </button>
                             </div>
                         @endforeach
@@ -118,12 +123,13 @@
                         <p class="{{ $labelClass }}">Kualifikasi</p>
                         @foreach ($baris as $nomor)
                             <div class="flex items-center gap-2.5">
-                                <input type="text" placeholder="Kualifikasi {{ $nomor }}" class="{{ $inputClass }}">
+                                <input type="text" placeholder="Kualifikasi {{ $nomor }}"
+                                    class="{{ $inputClass }}">
                                 <button type="button"
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                     aria-label="Hapus kualifikasi {{ $nomor }}">
-                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
-                                        width="20" height="20">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
+                                        class="size-5" width="20" height="20">
                                 </button>
                             </div>
                         @endforeach
@@ -140,8 +146,10 @@
             {{-- 3. Kompetensi/Jurusan --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">3. Kompetensi/Jurusan yang dibutuhkan</h2>
-                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">3. Kompetensi/Jurusan yang dibutuhkan
+                    </h2>
+                    <span aria-hidden="true"
+                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
                 <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,7 +179,8 @@
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
                     <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">4. Pelaksanaan</h2>
-                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                    <span aria-hidden="true"
+                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
                 <div class="mt-3 flex flex-col gap-3">
@@ -180,8 +189,8 @@
                         <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                             @foreach (['WFO', 'WFH', 'HYBRID'] as $index => $mode)
                                 <label class="flex cursor-pointer items-center gap-2.5 select-none">
-                                    <input type="radio" name="tempat_kerja" value="{{ $mode }}" class="peer sr-only"
-                                        @checked($index === 0)>
+                                    <input type="radio" name="tempat_kerja" value="{{ $mode }}"
+                                        class="peer sr-only" @checked($index === 0)>
                                     <span
                                         class="flex size-5 shrink-0 items-center justify-center rounded-full border border-[#8897ad] transition-colors peer-checked:border-[5px] peer-checked:border-[#2563eb]"></span>
                                     <span class="text-sm text-[#3d444e]">{{ $mode }}</span>
@@ -207,25 +216,39 @@
                         <div class="relative">
                             <input type="text" placeholder="Tulis disini jika alamat berbeda"
                                 class="{{ $inputClass }} pr-10">
-                            <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt=""
-                                class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" width="16"
-                                height="16">
+                            <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                                <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt="" class="size-4"
+                                    width="16" height="16">
+                            </span>
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Pendaftaran Dibuka</p>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            @foreach ([['mulai', 'Tanggal Mulai :', '20/11/2026'], ['selesai', 'Tanggal Selesai :', '22/5/2027']] as [$key, $teks, $nilai])
+                            @foreach ([['mulai', 'Tanggal Mulai :'], ['selesai', 'Tanggal Selesai :']] as [$key, $teks])
                                 <div class="flex flex-col gap-2">
-                                    <label for="tanggal-{{ $key }}" class="text-xs text-[#3d444e]">{{ $teks }}</label>
-                                    {{-- ponytail: input teks biar format dd/mm/yyyy sama design; ganti type="date" kalau butuh datepicker --}}
-                                    <div class="relative">
-                                        <img src="{{ asset('assets/image/perusahaan/calendar.svg') }}" alt=""
-                                            class="pointer-events-none absolute top-1/2 left-4 h-[15px] w-[14px] -translate-y-1/2"
-                                            width="14" height="15">
-                                        <input id="tanggal-{{ $key }}" type="text" value="{{ $nilai }}"
-                                            class="{{ $dateClass }} pl-11">
+                                    <label for="tanggal-{{ $key }}"
+                                        class="text-xs text-[#3d444e]">{{ $teks }}</label>
+
+                                    {{-- input date asli = pemegang nilai terstruktur (YYYY-MM-DD), disembunyikan.
+                                             Ikon memanggil showPicker() padanya; HRD juga bisa ketik angka
+                                             di input teks bertopeng yang otomatis jadi dd/mm/yyyy. --}}
+                                    <div
+                                        class="flex h-9 items-center rounded-lg border border-[#8897ad] bg-white pl-5 transition-colors focus-within:border-[#2563eb]">
+                                        <button type="button" data-date-trigger="tanggal-{{ $key }}"
+                                            class="cursor-pointer p-0" aria-label="Pilih {{ $teks }}">
+                                            <img src="{{ asset('assets/image/perusahaan/calendar.svg') }}" alt=""
+                                                class="h-[24px] w-[28px] shrink-0" width="18" height="19">
+                                        </button>
+                                        <input type="date" data-date-value="tanggal-{{ $key }}"
+                                            value="" tabindex="-1" class="sr-only">
+
+                                        <input id="tanggal-{{ $key }}"
+                                            data-date-text="tanggal-{{ $key }}" type="text"
+                                            inputmode="numeric" maxlength="10" autocomplete="off"
+                                            placeholder="dd/mm/yyyy"
+                                            class=" w-full border-none bg-transparent text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:ring-0 focus:outline-none">
                                     </div>
                                 </div>
                             @endforeach
@@ -234,7 +257,8 @@
 
                     <div class="flex flex-col gap-4">
                         <label for="kuota" class="{{ $labelClass }}">Kuota</label>
-                        <input id="kuota" type="number" min="1" placeholder="Jumlah Siswa" class="{{ $inputClass }}">
+                        <input id="kuota" type="number" min="1" placeholder="Jumlah Siswa"
+                            class="{{ $inputClass }}">
                     </div>
                 </div>
             </section>
@@ -243,7 +267,8 @@
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
                     <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">4. Pelaksanaan</h2>
-                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                    <span aria-hidden="true"
+                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
                 <div class="mt-3 flex flex-col gap-3">
@@ -252,8 +277,8 @@
                         <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                             @foreach (['CV' => true, 'Portofolio' => false] as $dokumen => $terpilih)
                                 <label class="flex cursor-pointer items-center gap-2.5 select-none">
-                                    <input type="checkbox" name="dokumen[]" value="{{ $dokumen }}" class="peer sr-only"
-                                        @checked($terpilih)>
+                                    <input type="checkbox" name="dokumen[]" value="{{ $dokumen }}"
+                                        class="peer sr-only" @checked($terpilih)>
                                     <span
                                         class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
                                         <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -271,12 +296,13 @@
                         <p class="{{ $labelClass }}">Fasilitas (Opsional)</p>
                         @foreach ($baris as $nomor)
                             <div class="flex items-center gap-2.5">
-                                <input type="text" placeholder="Fasilitas {{ $nomor }}" class="{{ $inputClass }}">
+                                <input type="text" placeholder="Fasilitas {{ $nomor }}"
+                                    class="{{ $inputClass }}">
                                 <button type="button"
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                     aria-label="Hapus fasilitas {{ $nomor }}">
-                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
-                                        width="20" height="20">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
+                                        class="size-5" width="20" height="20">
                                 </button>
                             </div>
                         @endforeach
@@ -294,7 +320,8 @@
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
                     <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">6. Pertanyaan Untuk Lowongan</h2>
-                    <span aria-hidden="true" class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
+                    <span aria-hidden="true"
+                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
                 </div>
 
                 <div class="mt-3 flex flex-col gap-4">
@@ -385,3 +412,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/lowongan/date-picker.js') }}"></script>
+@endpush
