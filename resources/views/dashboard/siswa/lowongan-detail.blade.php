@@ -203,7 +203,11 @@
                                 Kuota Penuh
                             </button>
                         @else
+                            {{-- Sudah ditempatkan: detail tetap bisa dilihat, pengajuan ditahan.
+                                 Link tetap dirender (bukan <button>) supaya tanpa JS tetap
+                                 membuka form; JS mencegatnya untuk menampilkan popup. --}}
                             <a href="{{ route('dashboard.siswa.lowongan.pengajuan', $lowongan['id']) }}"
+                                @if ($sudahPunyaMitra) data-ajukan-blocked @endif
                                 class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] text-[13px] font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc] lg:flex-none">
                                 Ajukan PKL
                                 <img src="{{ asset('assets/image/lowongan/icon-arrow-right-blue.svg') }}" alt=""
@@ -236,4 +240,10 @@
             </div>
         </div>
     </div>
+
+    @include('dashboard.siswa.partials.mitra-aktif-modal')
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/lowongan/ajukan-blocked-modal.js') }}"></script>
+@endpush

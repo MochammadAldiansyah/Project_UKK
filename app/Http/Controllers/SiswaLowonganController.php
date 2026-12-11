@@ -130,6 +130,7 @@ class SiswaLowonganController extends Controller
             return view('dashboard.siswa.lowongan-detail', [
                 'lowongan' => $this->lowonganService->formatVacancy($lowongan),
                 'sudahMengajukan' => $this->hasApplied($request->user(), $lowongan),
+                'sudahPunyaMitra' => $this->attendanceService->hasActivePlacement($request->user()),
             ]);
         }
 
