@@ -7,24 +7,10 @@
         data-process-url-template="{{ route('perusahaan.pengajuan.process', ['pengajuan' => '__ID__']) }}"
         data-list-url="{{ route('perusahaan.pengajuan', array_filter(['lowongan' => $lowongan?->id])) }}">
 
-        <!-- Hero section -->
-        <section
-            class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-6 py-8 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8">
-            <div class="relative z-10 flex flex-col gap-2">
-                <h1 class="pt-2 text-2xl font-semibold leading-tight tracking-[-0.9px] text-[#3d444e] sm:text-4xl">
-                    Pengajuan PKL</h1>
-                <div class="flex items-center gap-2 text-sm text-[#434655]">
-                    <span>Dashboard</span>
-                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>Lowongan PKL</span>
-                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>Pengajuan PKL</span>
-                </div>
-            </div>
-            <div
-                class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
-            </div>
-        </section>
+        @include('dashboard.perusahaan.partials.page-header', [
+            'judul' => 'Pengajuan PKL',
+            'breadcrumb' => ['Lowongan PKL', 'Pengajuan PKL'],
+        ])
 
         <!-- Kembali -->
         <a href="{{ route('perusahaan.lowongan') }}"
@@ -100,7 +86,7 @@
                 </label>
 
                 {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image --}}
-                <div class="relative sm:w-[92px]">
+                <div class="relative w-auto min-w-[130px]">
                     <select id="filter-status"
                         class="h-[33px] w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none pl-3 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
                         <option value="semua">Semua</option>

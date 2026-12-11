@@ -60,9 +60,17 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
     Route::get('/jurnal', [PerusahaanJurnalController::class, 'index'])->name('perusahaan.jurnal');
     Route::get('/jurnal/export', [PerusahaanJurnalController::class, 'export'])->name('perusahaan.jurnal.export');
     Route::get('/jurnal/{jurnal}', [PerusahaanJurnalController::class, 'show'])->name('perusahaan.jurnal.show');
-    Route::view('/divisi', 'dashboard.perusahaan.index')->name('perusahaan.divisi');
+    Route::view('/unit-kerja', 'dashboard.perusahaan.unit-kerja')->name('perusahaan.unit-kerja');
     Route::get('/lowongan', [PerusahaanLowonganController::class, 'index'])->name('perusahaan.lowongan');
     Route::view('/lowongan/buat', 'dashboard.perusahaan.lowongan-buat')->name('perusahaan.lowongan.buat');
+    // Display-only preview of the edit form, mirroring /lowongan/buat. The two lock
+    // states are driven by the query string so they can be viewed without a backend:
+    //   ?ada_pelamar=1 -> a vacancy that already has applicants, fields locked
+    // Backend replaces this with a controller once the data is wired up.
+    Route::get('/lowongan/{lowongan}/edit', fn (Request $request) => view('dashboard.perusahaan.lowongan-buat', [
+        'modeHalaman' => 'edit',
+        'adaPelamar' => $request->boolean('ada_pelamar'),
+    ]))->whereNumber('lowongan')->name('perusahaan.lowongan.edit');
     Route::post('/lowongan', [PerusahaanLowonganController::class, 'store'])->name('perusahaan.lowongan.store');
     Route::get('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'show'])->whereNumber('lowongan')->name('perusahaan.lowongan.show');
     Route::put('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'update'])->whereNumber('lowongan')->name('perusahaan.lowongan.update');

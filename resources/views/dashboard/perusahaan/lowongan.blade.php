@@ -5,24 +5,13 @@
 @section('content')
     <div id="lowongan-perusahaan" class="flex flex-col font-inter"
         data-update-url-template="{{ route('perusahaan.lowongan.update', ['lowongan' => '__ID__']) }}"
+        data-edit-url-template="{{ route('perusahaan.lowongan.edit', ['lowongan' => '__ID__']) }}"
         data-delete-url-template="{{ route('perusahaan.lowongan.destroy', ['lowongan' => '__ID__']) }}">
 
-        <!-- Hero section -->
-        <section
-            class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-6 py-8 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8">
-            <div class="relative z-10 flex flex-col gap-2">
-                <h1 class="pt-2 text-2xl font-semibold leading-tight tracking-[-0.9px] text-[#3d444e] sm:text-4xl">
-                    Lowongan PKL</h1>
-                <div class="flex items-center gap-2 text-sm text-[#434655]">
-                    <span>Dashboard</span>
-                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>Lowongan PKL</span>
-                </div>
-            </div>
-            <div
-                class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
-            </div>
-        </section>
+        @include('dashboard.perusahaan.partials.page-header', [
+            'judul' => 'Lowongan PKL',
+            'breadcrumb' => ['Lowongan PKL'],
+        ])
 
         <!-- Ringkasan lowongan -->
         <section class="mt-[25px] grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -103,10 +92,14 @@
                             <button type="button" data-edit-lowongan="{{ $item['id'] }}"
                                 data-posisi="{{ $item['judul'] }}" data-kuota="{{ $item['kuota_raw'] }}"
                                 data-status="{{ $item['status'] }}"
+                                data-ada-pelamar="{{ $item['pengajuan'] > 0 ? '1' : '0' }}"
                                 class="h-10 cursor-pointer rounded-lg bg-[#e9effd] px-4 text-sm font-medium text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
                                 Edit
                             </button>
                             <button type="button" data-hapus-lowongan="{{ $item['id'] }}"
+                                data-konfirmasi-judul="Tutup Lowongan {{ $item['judul'] }}?"
+                                data-konfirmasi-deskripsi="Lowongan tidak lagi tampil di Cari Lowongan dan tidak menerima pengajuan baru."
+                                data-konfirmasi-label="Tutup Lowongan"
                                 class="flex size-10 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                 aria-label="Hapus lowongan {{ $item['judul'] }}">
                                 <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
@@ -118,8 +111,11 @@
             </section>
         @endforeach
     </div>
+
+    @include('dashboard.perusahaan.partials.konfirmasi-modal')
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('assets/js/perusahaan/konfirmasi-modal.js') }}"></script>
     <script src="{{ asset('assets/js/lowongan/list.js') }}"></script>
 @endpush

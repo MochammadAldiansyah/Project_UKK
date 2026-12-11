@@ -11,8 +11,8 @@
         const root = document.getElementById('lowongan-perusahaan');
         if (!root) return;
 
-        const updateUrl = (id) => root.dataset.updateUrlTemplate?.replace('__ID__', id) || '';
         const deleteUrl = (id) => root.dataset.deleteUrlTemplate?.replace('__ID__', id) || '';
+        const editUrl = (id) => root.dataset.editUrlTemplate?.replace('__ID__', id) || '';
 
         /**
          * Mengirim permintaan JSON dengan token CSRF.
@@ -35,61 +35,40 @@
             });
 
         root.querySelectorAll('[data-hapus-lowongan]').forEach((button) => {
-            button.addEventListener('click', async () => {
+            button.addEventListener('click', () => {
                 const id = button.dataset.hapusLowongan;
-                if (!id || !window.confirm('Hapus lowongan ini? Tindakan ini tidak dapat dibatalkan.')) return;
+                if (!id) return;
 
-                button.disabled = true;
+                window.AppShared?.konfirmasi?.(button, async () => {
+                    button.disabled = true;
 
-                try {
-                    const response = await send(deleteUrl(id), 'DELETE');
+                    try {
+                        const response = await send(deleteUrl(id), 'DELETE');
 
-                    if (!response.ok) {
-                        window.alert('Gagal menghapus lowongan.');
+                        if (!response.ok) {
+                            window.alert('Gagal menghapus lowongan.');
+                            button.disabled = false;
+                            return;
+                        }
+
+                        window.location.reload();
+                    } catch {
+                        window.alert('Terjadi gangguan jaringan saat menghapus lowongan.');
                         button.disabled = false;
-                        return;
                     }
-
-                    window.location.reload();
-                } catch {
-                    window.alert('Terjadi gangguan jaringan saat menghapus lowongan.');
-                    button.disabled = false;
-                }
+                });
             });
         });
 
         root.querySelectorAll('[data-edit-lowongan]').forEach((button) => {
-            button.addEventListener('click', async () => {
+            button.addEventListener('click', () => {
                 const id = button.dataset.editLowongan;
                 if (!id) return;
 
-                const current = button.dataset.kuota || '';
-                const input = window.prompt('Jumlah kuota siswa untuk lowongan ini:', current);
-                if (input === null) return;
-
-                const kuota = Number(input);
-                if (!Number.isInteger(kuota) || kuota < 1) {
-                    window.alert('Kuota harus berupa angka bulat minimal 1.');
-                    return;
-                }
-
-                button.disabled = true;
-
-                try {
-                    const response = await send(updateUrl(id), 'PUT', { kuota });
-
-                    if (!response.ok) {
-                        const data = await response.json().catch(() => ({}));
-                        window.alert(data?.message || 'Gagal memperbarui lowongan.');
-                        button.disabled = false;
-                        return;
-                    }
-
-                    window.location.reload();
-                } catch {
-                    window.alert('Terjadi gangguan jaringan saat memperbarui lowongan.');
-                    button.disabled = false;
-                }
+                // Edit opens the form page; the lock state follows from whether the
+                // vacancy already has applicants, which the button carries.
+                const adaPelamar = button.dataset.adaPelamar === '1' ? '?ada_pelamar=1' : '';
+                window.location.href = `${editUrl(id)}${adaPelamar}`;
             });
         });
     });

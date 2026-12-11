@@ -5,22 +5,10 @@
 @section('content')
     <div id="kelola-siswa" class="flex flex-col gap-8 font-inter">
 
-        <!-- Hero section -->
-        <section
-            class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-6 py-8 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8">
-            <div class="relative z-10 flex flex-col gap-2">
-                <h1 class="pt-2 text-2xl font-semibold leading-tight tracking-[-0.9px] text-[#3d444e] sm:text-4xl">
-                    Kelola Siswa PKL</h1>
-                <div class="flex items-center gap-2 text-sm text-[#434655]">
-                    <span>Dashboard</span>
-                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>Kelola Siswa PKL</span>
-                </div>
-            </div>
-            <div
-                class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
-            </div>
-        </section>
+        @include('dashboard.perusahaan.partials.page-header', [
+            'judul' => 'Kelola Siswa PKL',
+            'breadcrumb' => ['Kelola Siswa PKL'],
+        ])
 
         <!-- Ringkasan siswa -->
         <section class="grid grid-cols-1 gap-6 sm:grid-cols-3">

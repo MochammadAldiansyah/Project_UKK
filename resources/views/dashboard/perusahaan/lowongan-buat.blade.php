@@ -1,6 +1,19 @@
 @extends('dashboard.layouts.app')
 
-@section('page_title', 'Buat Lowongan PKL')
+@php
+    // Two modes share this form: creating a vacancy, and editing an existing one.
+    // In edit mode the vacancies that already have applicants lock the fields an
+    // applicant relied on; the rest stay editable.
+    $modeHalaman = $modeHalaman ?? 'buat';
+    $adaPelamar = $adaPelamar ?? false;
+
+    $judulHalaman = $modeHalaman === 'edit' ? 'Edit Lowongan PKL' : 'Buat Lowongan PKL';
+    $breadcrumb = $modeHalaman === 'edit'
+        ? ['Lowongan PKL', 'Edit Lowongan']
+        : ['Lowongan PKL', 'Buat Lowongan'];
+@endphp
+
+@section('page_title', $judulHalaman)
 
 @php
     // Daftar kompetensi keahlian yang dapat dipilih saat membuka lowongan.
@@ -15,27 +28,16 @@
 @endphp
 
 @section('content')
-    <div id="lowongan-buat" data-store-url="{{ route('perusahaan.lowongan.store') }}"
+    {{-- data-store-url points at the create endpoint, so the submit handler stays
+         inert in edit mode until backend supplies the update URL. --}}
+    <div id="lowongan-buat" data-mode="{{ $modeHalaman }}" data-ada-pelamar="{{ $adaPelamar ? '1' : '0' }}"
+        {{ $modeHalaman === 'buat' ? 'data-store-url=' . route('perusahaan.lowongan.store') : '' }}
         data-hapus-icon="{{ asset('assets/image/perusahaan/hapus.svg') }}" class="flex flex-col font-inter">
 
-        <!-- Hero section -->
-        <section
-            class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-6 py-8 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8">
-            <div class="relative z-10 flex flex-col gap-2">
-                <h1 class="pt-2 text-2xl font-semibold leading-tight tracking-[-0.9px] text-[#3d444e] sm:text-4xl">
-                    Buat Lowongan PKL</h1>
-                <div class="flex flex-wrap items-center gap-2 text-sm text-[#434655]">
-                    <span>Dashboard</span>
-                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>Lowongan PKL</span>
-                    <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>Buat Lowongan</span>
-                </div>
-            </div>
-            <div
-                class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
-            </div>
-        </section>
+        @include('dashboard.perusahaan.partials.page-header', [
+            'judul' => $judulHalaman,
+            'breadcrumb' => $breadcrumb,
+        ])
 
         <!-- Kembali -->
         <a href="{{ route('perusahaan.lowongan') }}"
@@ -49,25 +51,36 @@
 
             {{-- 1. Informasi Dasar --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
-                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">1. Informasi Dasar</h2>
-                    <span aria-hidden="true"
-                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
-                </div>
+                @include('dashboard.perusahaan.partials.lowongan-section-heading', [
+                    'nomor' => 1,
+                    'judul' => 'Informasi Dasar',
+                    'terkunci' => false,
+                    'adaPelamar' => $adaPelamar,
+                ])
 
                 <div class="mt-3 flex flex-col gap-3">
                     <div class="flex flex-col gap-4">
-                        <label for="posisi" class="{{ $labelClass }}">Posisi PKL</label>
-                        <input id="posisi" type="text" placeholder="Tulis Posisi PKL" class="{{ $inputClass }}">
+                        @include('dashboard.perusahaan.partials.lowongan-field-label', [
+                            'teks' => 'Posisi PKL',
+                            'untuk' => 'posisi',
+                            'terkunci' => $adaPelamar,
+                        ])
+                        <input id="posisi" type="text" placeholder="Tulis Posisi PKL"
+                            class="{{ $inputClass }}">
                     </div>
 
                     <div class="flex flex-col gap-4">
-                        <label for="departemen" class="{{ $labelClass }}">Departemen</label>
+                        @include('dashboard.perusahaan.partials.lowongan-field-label', [
+                            'teks' => 'Departemen',
+                            'untuk' => 'departemen',
+                            'terkunci' => $adaPelamar,
+                        ])
                         <div class="relative">
                             {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image,
                                  yang tidak ikut hilang oleh appearance-none --}}
                             <select id="departemen"
-                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 text-[#8897ad]">
+                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 text-[#8897ad]"
+                               >
                                 <option value="">Pilih Departemen</option>
                                 <option>Teknologi Informasi</option>
                                 <option>Desain Komunikasi Visual</option>
@@ -90,12 +103,13 @@
             </section>
 
             {{-- 2. Tugas dan Kualifikasi --}}
-            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
-                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">2. Tugas dan Kualifikasi</h2>
-                    <span aria-hidden="true"
-                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
-                </div>
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
+                @include('dashboard.perusahaan.partials.lowongan-section-heading', [
+                    'nomor' => 2,
+                    'judul' => 'Tugas dan Kualifikasi',
+                    'terkunci' => $adaPelamar,
+                    'adaPelamar' => $adaPelamar,
+                ])
 
                 <div class="mt-3 flex flex-col gap-3">
                     <div data-list-container="tugas" data-item-label="Tugas" class="flex flex-col gap-4">
@@ -145,13 +159,13 @@
             </section>
 
             {{-- 3. Kompetensi/Jurusan --}}
-            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
-                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">3. Kompetensi/Jurusan yang dibutuhkan
-                    </h2>
-                    <span aria-hidden="true"
-                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
-                </div>
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
+                @include('dashboard.perusahaan.partials.lowongan-section-heading', [
+                    'nomor' => 3,
+                    'judul' => 'Kompetensi/Jurusan yang dibutuhkan',
+                    'terkunci' => $adaPelamar,
+                    'adaPelamar' => $adaPelamar,
+                ])
 
                 <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($jurusan as $index => $nama)
@@ -178,15 +192,19 @@
 
             {{-- 4. Pelaksanaan (tempat kerja, lokasi, periode, kuota) --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
-                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">4. Pelaksanaan</h2>
-                    <span aria-hidden="true"
-                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
-                </div>
+                @include('dashboard.perusahaan.partials.lowongan-section-heading', [
+                    'nomor' => 4,
+                    'judul' => 'Pelaksanaan',
+                    'terkunci' => false,
+                    'adaPelamar' => $adaPelamar,
+                ])
 
                 <div class="mt-3 flex flex-col gap-3">
-                    <fieldset>
-                        <legend class="{{ $labelClass }}">Tempat Kerja</legend>
+                    <fieldset @if ($adaPelamar) inert @endif>
+                        @include('dashboard.perusahaan.partials.lowongan-field-label', [
+                            'teks' => 'Tempat Kerja',
+                            'terkunci' => $adaPelamar,
+                        ])
                         <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                             @foreach (['WFO', 'WFH', 'HYBRID'] as $index => $mode)
                                 <label class="flex cursor-pointer items-center gap-2.5 select-none">
@@ -200,10 +218,14 @@
                         </div>
                     </fieldset>
 
-                    <div class="flex flex-col gap-4">
-                        <p class="{{ $labelClass }}">Lokasi PKL</p>
+                    <div class="flex flex-col gap-4" @if ($adaPelamar) inert @endif>
+                        @include('dashboard.perusahaan.partials.lowongan-field-label', [
+                            'teks' => 'Lokasi PKL',
+                            'terkunci' => $adaPelamar,
+                        ])
                         <label class="flex cursor-pointer items-center gap-2.5 select-none">
-                            <input type="checkbox" name="lokasi_sama" class="peer sr-only" checked>
+                            <input type="checkbox" name="lokasi_sama" class="peer sr-only" checked
+                               >
                             <span
                                 class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
                                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -216,7 +238,8 @@
 
                         <div class="relative">
                             <input id="lokasi-custom" data-lokasi-custom type="text"
-                                placeholder="Tulis disini jika alamat berbeda" class="{{ $inputClass }} pr-10">
+                                placeholder="Tulis disini jika alamat berbeda"
+                                class="{{ $inputClass }} pr-10">
                             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
                                 <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt="" class="size-4"
                                     width="16" height="16">
@@ -249,7 +272,8 @@
                                             data-date-text="tanggal-{{ $key }}" type="text"
                                             inputmode="numeric" maxlength="10" autocomplete="off"
                                             placeholder="dd/mm/yyyy"
-                                            class=" w-full border-none bg-transparent text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:ring-0 focus:outline-none">
+                                            class=" w-full border-none bg-transparent text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:ring-0 focus:outline-none"
+                                           >
                                     </div>
                                 </div>
                             @endforeach
@@ -264,13 +288,14 @@
                 </div>
             </section>
 
-            {{-- 5. Pelaksanaan (dokumen & fasilitas) --}}
-            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
-                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">4. Pelaksanaan</h2>
-                    <span aria-hidden="true"
-                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
-                </div>
+            {{-- 5. Persyaratan (dokumen & fasilitas) --}}
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
+                @include('dashboard.perusahaan.partials.lowongan-section-heading', [
+                    'nomor' => 5,
+                    'judul' => 'Persyaratan',
+                    'terkunci' => $adaPelamar,
+                    'adaPelamar' => $adaPelamar,
+                ])
 
                 <div class="mt-3 flex flex-col gap-3">
                     <fieldset>
@@ -318,12 +343,13 @@
             </section>
 
             {{-- 6. Pertanyaan Untuk Lowongan --}}
-            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
-                <div class="flex items-center gap-2.5 border-b border-[#e9eef5] pb-3">
-                    <h2 class="text-lg leading-[23px] font-semibold text-[#172640]">6. Pertanyaan Untuk Lowongan</h2>
-                    <span aria-hidden="true"
-                        class="size-[18px] shrink-0 rounded-full border-[1.5px] border-[#8897ad]"></span>
-                </div>
+            <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
+                @include('dashboard.perusahaan.partials.lowongan-section-heading', [
+                    'nomor' => 6,
+                    'judul' => 'Pertanyaan Untuk Lowongan',
+                    'terkunci' => $adaPelamar,
+                    'adaPelamar' => $adaPelamar,
+                ])
 
                 <div data-question-list class="mt-3 flex flex-col gap-4">
 
@@ -404,23 +430,36 @@
             class="mt-6 hidden rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#b91c1c]"></div>
 
         <!-- Aksi simpan -->
-        <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <a href="{{ route('perusahaan.lowongan') }}"
-                class="inline-flex h-10 items-center rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
-                Batal
-            </a>
-
-            <div class="flex flex-wrap items-center gap-4">
-                <button type="button" data-submit-status="draf"
-                    class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium transition-colors">
-                    Simpan Sebagai Draf
-                </button>
+        @if ($modeHalaman === 'edit')
+            <div class="mt-8 flex items-center justify-end gap-4">
+                <a href="{{ route('perusahaan.lowongan') }}"
+                    class="rounded-lg bg-[#e9effd] px-4 py-3 text-sm font-medium leading-4 tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
+                    Batal
+                </a>
                 <button type="button" data-submit-status="dibuka"
-                    class="h-10 cursor-pointer rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
-                    Terbitkan Lowongan
+                    class="cursor-pointer rounded-lg bg-[#2563eb] px-4 py-3 text-sm font-medium leading-4 tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
+                    Perbarui
                 </button>
             </div>
-        </div>
+        @else
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+                <a href="{{ route('perusahaan.lowongan') }}"
+                    class="inline-flex h-10 items-center rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
+                    Batal
+                </a>
+
+                <div class="flex flex-wrap items-center gap-4">
+                    <button type="button" data-submit-status="draf"
+                        class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium transition-colors">
+                        Simpan Sebagai Draf
+                    </button>
+                    <button type="button" data-submit-status="dibuka"
+                        class="h-10 cursor-pointer rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                        Terbitkan Lowongan
+                    </button>
+                </div>
+            </div>
+        @endif
     </div>
 @endsection
 

@@ -105,11 +105,6 @@
     mask-image: url('../image/perusahaan/menu-lowongan.svg');
 }
 
-.menu-icon-perusahaan-pengajuan {
-    -webkit-mask-image: url('../image/perusahaan/menu-pengajuan.svg');
-    mask-image: url('../image/perusahaan/menu-pengajuan.svg');
-}
-
 .font-plex-serif {
     font-family: 'IBM Plex Serif', serif;
 }
