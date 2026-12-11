@@ -20,7 +20,7 @@
             <div class="hidden sm:block text-right">
                 <p class="text-sm font-semibold text-slate-800 leading-tight">{{ $navUserName }}</p>
                 <p class="text-xs text-slate-500 mt-0.5">
-                    {{ auth()->user()?->hasRole('perusahaan') ? 'HRD • PT Humma Teknologi Indonesia' : $navUserSubtitle }}
+                    {{ auth()->user()?->hasRole('perusahaan') ? 'HRD • ' . ($navUser?->perusahaan?->nama ?? '-') : $navUserSubtitle }}
                 </p>
             </div>
 

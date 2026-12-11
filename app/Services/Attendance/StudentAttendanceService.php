@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Attendance;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\PlacementStatus;
 use App\Models\Absensi;
 use App\Models\Perusahaan;
 use App\Models\User;
@@ -70,6 +71,9 @@ class StudentAttendanceService
         $now = ($currentTime !== null ? Carbon::instance($currentTime) : $this->context->now())
             ->copy()
             ->timezone($this->context->timezone());
+
+        // Absensi baru hanya boleh dicatat saat periode PKL sedang berjalan.
+        $this->context->ensurePlacementAllowsActivity($student, $now);
 
         $company = $this->context->resolveCompanyForStudent($student);
         $holidayReason = $this->context->holidayReason($now, $company);
@@ -138,6 +142,26 @@ class StudentAttendanceService
             ->timezone($this->context->timezone());
         $company ??= $this->context->resolveCompanyForStudent($student);
         $todayAttendance ??= $this->getStudentAttendanceForDate($student, $now);
+
+        // Di luar periode PKL, tombol absen dikunci pada backend mengikuti status pelaksanaan.
+        $placementStatus = $this->context->placementStatus($student, $now);
+
+        if (! $placementStatus->allowsActivity()) {
+            $period = $this->context->placementPeriod($student);
+            $label = $period !== null
+                ? $period['start']->locale('id')->translatedFormat('d F Y') . ' - ' . $period['end']->locale('id')->translatedFormat('d F Y')
+                : null;
+
+            return [
+                'action' => $placementStatus->value,
+                'disabled' => true,
+                'hint' => match ($placementStatus) {
+                    PlacementStatus::Scheduled => 'Periode PKL Anda belum dimulai' . ($label !== null ? " ({$label})." : '.'),
+                    PlacementStatus::Completed => 'Periode PKL Anda telah berakhir' . ($label !== null ? " ({$label})." : '.'),
+                    default => 'Status peserta PKL Anda tidak lagi aktif.',
+                },
+            ];
+        }
 
         $schedule = $this->context->resolveScheduleForStudent($student, $company);
         $timeMinute = $now->format('H:i');

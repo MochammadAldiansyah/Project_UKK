@@ -2,72 +2,6 @@
 
 @section('page_title', 'Daftar Perusahaan')
 
-@php
-    // Data dummy (slicing). $lowongan null = belum ada lowongan.
-    $perusahaan = [
-        [
-            'nama' => 'PT Arunika Digital Nusantara',
-            'industri' => 'Teknologi Informasi',
-            'logo' => 'arunika.png',
-            'logo_box' => 'relative shrink-0 size-[46px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#eaf1ff',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'lowongan' => 2,
-        ],
-        [
-            'nama' => 'PT Karsa Kreasi Studio',
-            'industri' => 'Industri Kreatif',
-            'logo' => 'karsa.png',
-            'logo_box' => 'relative shrink-0 h-[46px] w-[47px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#f6edf8',
-            'lokasi' => 'Sidoarjo, Jawa Timur',
-            'lowongan' => 2,
-        ],
-        [
-            'nama' => 'PT Lintas Data Solusi',
-            'industri' => 'Telekomunikasi',
-            'logo' => 'lintas.png',
-            'logo_box' => 'relative shrink-0 h-[46px] w-[45px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#e5f5f6',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'lowongan' => 2,
-        ],
-        [
-            'nama' => 'PT Reka Mesin Persada',
-            'industri' => 'Manufaktur',
-            'logo' => 'reka.png',
-            'logo_box' => 'relative shrink-0 size-[55px]',
-            'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-            'logo_bg' => '#ebf0f5',
-            'lokasi' => 'Gresik, Jawa Timur',
-            'lowongan' => null,
-        ],
-        [
-            'nama' => 'PT Rantai Niaga Logistik',
-            'industri' => 'Logistik & Distribusi',
-            'logo' => 'rantai.png',
-            'logo_box' => 'relative shrink-0 h-[50px] w-[129px]',
-            'logo_img' => 'absolute left-[28.49%] top-[0.79%] h-full w-[101.22%] max-w-none',
-            'logo_bg' => '#fef1dd',
-            'lokasi' => 'Sidoarjo, Jawa Timur',
-            'lowongan' => 1,
-        ],
-        [
-            'nama' => 'PT Neraca Prima Konsultan',
-            'industri' => 'Jasa Keuangan',
-            'logo' => 'neraca.png',
-            'logo_box' => 'relative shrink-0 size-[68px]',
-            'logo_img' => 'absolute left-0 top-[5.1%] size-full max-w-none',
-            'logo_bg' => '#ebf0fc',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'lowongan' => 2,
-        ],
-    ];
-@endphp
-
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
@@ -120,22 +54,24 @@
         {{-- Judul + grid --}}
         <div class="flex flex-col gap-[14px]">
             <div class="flex flex-col gap-[3px]">
-                <h2 id="perusahaan-judul" class="text-[22px] font-bold leading-[28px] text-[#172640]">Semua Perusahaan</h2>
-                <p id="perusahaan-jumlah" class="text-[13px] leading-[19px] text-[#566984]">{{ count($perusahaan) }}
+                <h2 id="perusahaan-judul" class="text-[22px] font-bold leading-[28px] text-[#172640]">{{ $lokasi !== '' ? 'Perusahaan di "' . $lokasi . '"' : 'Semua Perusahaan' }}</h2>
+                <p id="perusahaan-jumlah" class="text-[13px] leading-[19px] text-[#566984]">{{ count($perusahaans) }}
                     Perusahaan ditemukan</p>
             </div>
 
             <div id="perusahaan-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                @foreach ($perusahaan as $item)
+                @foreach ($perusahaans as $item)
                     <article data-search="{{ strtolower($item['nama'] . ' ' . $item['industri'] . ' ' . $item['lokasi']) }}"
                         class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                         <div class="flex items-center gap-[14px]">
-                            <div class="flex size-[46px] shrink-0 items-center justify-center overflow-clip rounded-[11px]"
-                                style="background-color: {{ $item['logo_bg'] }}">
-                                <div class="{{ $item['logo_box'] }}">
-                                    <img src="{{ asset('assets/image/lowongan/' . $item['logo']) }}"
-                                        alt="Logo {{ $item['nama'] }}" class="{{ $item['logo_img'] }}">
-                                </div>
+                            <div class="flex size-[46px] shrink-0 items-center justify-center overflow-clip rounded-[11px] bg-[#eaf1ff]">
+                                @if ($item['logo'])
+                                    <img src="{{ $item['logo'] }}" alt="Logo {{ $item['nama'] }}"
+                                        class="size-full object-cover">
+                                @else
+                                    <span class="text-sm font-semibold text-[#2563eb]"
+                                        aria-hidden="true">{{ $item['inisial'] }}</span>
+                                @endif
                             </div>
                             <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
                                 <h3 class="text-[16px] font-semibold leading-[21px] text-[#172640]">{{ $item['nama'] }}
@@ -168,7 +104,7 @@
                             </div>
                         </div>
 
-                        <a href="{{ route('dashboard.siswa.perusahaan.detail') }}"
+                        <a href="{{ route('dashboard.siswa.perusahaan.show', $item['id']) }}"
                             class="inline-flex h-[38px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
                             Lihat Detail
                             <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
@@ -180,7 +116,7 @@
 
             {{-- Empty state --}}
             <div id="perusahaan-kosong"
-                class="hidden flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
+                class="{{ count($perusahaans) === 0 ? 'flex' : 'hidden' }} flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
                 <div class="flex size-[53px] shrink-0 items-center justify-center self-center rounded-[15px] bg-[#e9effd]">
                     <img src="{{ asset('assets/image/lowongan/icon-empty-search.svg') }}" alt=""
                         class="size-[27px]">
@@ -194,7 +130,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('assets/js/perusahaan-search.js') }}"></script>
-@endpush

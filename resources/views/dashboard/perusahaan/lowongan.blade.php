@@ -3,7 +3,9 @@
 @section('page_title', 'Lowongan PKL')
 
 @section('content')
-    <div id="lowongan-perusahaan" class="flex flex-col font-inter">
+    <div id="lowongan-perusahaan" class="flex flex-col font-inter"
+        data-update-url-template="{{ route('perusahaan.lowongan.update', ['lowongan' => '__ID__']) }}"
+        data-delete-url-template="{{ route('perusahaan.lowongan.destroy', ['lowongan' => '__ID__']) }}">
 
         <!-- Hero section -->
         <section
@@ -94,15 +96,17 @@
                         </div>
 
                         <div class="mt-6 flex flex-wrap items-center gap-4">
-                            <a href="{{ route('perusahaan.pengajuan') }}"
+                            <a href="{{ route('perusahaan.pengajuan', ['lowongan' => $item['id']]) }}"
                                 class="inline-flex h-10 items-center rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                                 Lihat Pengajuan ({{ $item['pengajuan'] }})
                             </a>
-                            <button type="button"
+                            <button type="button" data-edit-lowongan="{{ $item['id'] }}"
+                                data-posisi="{{ $item['judul'] }}" data-kuota="{{ $item['kuota_raw'] }}"
+                                data-status="{{ $item['status'] }}"
                                 class="h-10 cursor-pointer rounded-lg bg-[#e9effd] px-4 text-sm font-medium text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
                                 Edit
                             </button>
-                            <button type="button"
+                            <button type="button" data-hapus-lowongan="{{ $item['id'] }}"
                                 class="flex size-10 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
                                 aria-label="Hapus lowongan {{ $item['judul'] }}">
                                 <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
@@ -115,3 +119,7 @@
         @endforeach
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/lowongan/list.js') }}"></script>
+@endpush

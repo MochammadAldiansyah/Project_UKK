@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Services\Attendance;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\PlacementStatus;
 use App\Models\Absensi;
 use App\Models\HariLibur;
+use App\Models\Lowongan;
 use App\Models\Perusahaan;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Class AttendanceContextService
@@ -149,7 +152,7 @@ class AttendanceContextService
             ? Carbon::instance($upToDate)->copy()->timezone($timezone)->startOfDay()
             : null;
 
-        (new EloquentCollection($students->all()))->loadMissing('siswaProfile');
+        (new EloquentCollection($students->all()))->loadMissing('siswaProfile.lowongan');
         $studentIds = $students->pluck('id')->all();
 
         $earliestByStudent = Absensi::query()
@@ -176,6 +179,20 @@ class AttendanceContextService
                 $cutoffDate = $requested->copy();
             }
 
+            // Alpha hanya berlaku di dalam periode PKL: sebelum periode dimulai tidak ada
+            // kewajiban absen, dan setelah periode berakhir kewajibannya juga selesai.
+            $period = $this->placementPeriod($student);
+
+            if ($period !== null) {
+                if ($period['end']->lt($cutoffDate)) {
+                    $cutoffDate = $period['end']->copy();
+                }
+
+                if ($period['start']->gt($today)) {
+                    continue;
+                }
+            }
+
             $start = $student->siswaProfile?->tanggal_mulai_pkl !== null
                 ? $student->siswaProfile->tanggal_mulai_pkl->copy()->timezone($timezone)->startOfDay()
                 : ($student->created_at !== null
@@ -191,6 +208,12 @@ class AttendanceContextService
                 if ($earliest->lt($start)) {
                     $start = $earliest;
                 }
+            }
+
+            // Clamp terakhir: alpha tidak boleh dimulai sebelum periode PKL berjalan,
+            // walau ada catatan absensi yang lebih awal.
+            if ($period !== null && $period['start']->gt($start)) {
+                $start = $period['start']->copy();
             }
 
             if ($start->gt($cutoffDate)) {
@@ -303,6 +326,105 @@ class AttendanceContextService
         $student->loadMissing('siswaProfile');
 
         return $student->siswaProfile?->perusahaan_id !== null;
+    }
+
+    /**
+     * Mengambil lowongan PKL tempat siswa diterima beserta periode pelaksanaannya.
+     */
+    public function findPlacementLowongan(User $student): ?Lowongan
+    {
+        $student->loadMissing('siswaProfile.lowongan');
+
+        return $student->siswaProfile?->lowongan;
+    }
+
+    /**
+     * Menentukan periode pelaksanaan PKL siswa (tanggal mulai & selesai), atau null
+     * bila salah satu tanggal belum ditentukan oleh lowongan perusahaan.
+     *
+     * Periode lowongan menjadi acuan utama karena perusahaan menetapkannya saat membuka
+     * lowongan; `tanggal_mulai_pkl` hanya dipakai sebagai cadangan bila lowongan belum
+     * mencantumkan tanggal mulai.
+     *
+     * @return array{start: Carbon, end: Carbon}|null
+     */
+    public function placementPeriod(User $student): ?array
+    {
+        $student->loadMissing('siswaProfile');
+        $lowongan = $this->findPlacementLowongan($student);
+        $start = $lowongan?->tanggal_mulai ?? $student->siswaProfile?->tanggal_mulai_pkl;
+        $end = $lowongan?->tanggal_selesai;
+
+        if ($start === null || $end === null) {
+            return null;
+        }
+
+        return [
+            'start' => Carbon::instance($start)->copy()->timezone($this->timezone())->startOfDay(),
+            'end' => Carbon::instance($end)->copy()->timezone($this->timezone())->startOfDay(),
+        ];
+    }
+
+    /**
+     * Menentukan status pelaksanaan PKL siswa (Scheduled, Active, Completed, Terminated)
+     * berdasarkan periode lowongan yang diterima.
+     *
+     * Terminated dianggap tidak relevan pada aturan bisnis project saat ini, sehingga
+     * status hanya dihitung dari periode pelaksanaan yang tersedia.
+     */
+    public function placementStatus(User $student, ?CarbonInterface $now = null): PlacementStatus
+    {
+        if (! $this->hasActivePlacement($student)) {
+            return PlacementStatus::Scheduled;
+        }
+
+        $period = $this->placementPeriod($student);
+
+        if ($period === null) {
+            // Tanpa periode yang jelas, siswa yang sudah diterima dianggap aktif
+            // agar perilaku absensi tidak berubah dari sebelumnya.
+            return PlacementStatus::Active;
+        }
+
+        $today = ($now !== null ? Carbon::instance($now) : $this->now())
+            ->copy()
+            ->timezone($this->timezone())
+            ->startOfDay();
+
+        if ($today->lt($period['start'])) {
+            return PlacementStatus::Scheduled;
+        }
+
+        return $today->gt($period['end'])
+            ? PlacementStatus::Completed
+            : PlacementStatus::Active;
+    }
+
+    /**
+     * Memastikan siswa berada pada periode PKL aktif sebelum diizinkan mencatat
+     * aktivitas baru. Validasi ini wajib dilakukan di backend, bukan hanya di frontend.
+     *
+     * @throws ValidationException
+     */
+    public function ensurePlacementAllowsActivity(User $student, ?CarbonInterface $now = null): void
+    {
+        $status = $this->placementStatus($student, $now);
+
+        if ($status->allowsActivity()) {
+            return;
+        }
+
+        $period = $this->placementPeriod($student);
+        $startLabel = $period['start']->locale('id')->translatedFormat('d F Y');
+        $endLabel = $period['end']->locale('id')->translatedFormat('d F Y');
+
+        $message = match ($status) {
+            PlacementStatus::Scheduled => "Periode PKL Anda baru dimulai pada {$startLabel}. Absensi dan jurnal belum dapat diisi.",
+            PlacementStatus::Completed => "Periode PKL Anda telah berakhir pada {$endLabel}. Absensi dan jurnal baru sudah ditutup.",
+            default => 'Status peserta PKL Anda tidak lagi aktif.',
+        };
+
+        throw ValidationException::withMessages(['absensi' => $message]);
     }
 
     /**

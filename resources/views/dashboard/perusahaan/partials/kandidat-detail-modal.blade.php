@@ -2,29 +2,14 @@
     Modal Detail Kandidat PKL — dipicu tombol aksi (ikon mata) di daftar kandidat
     pada halaman Pengajuan PKL.
 
-    Data dummy (slicing): belum ada backend yang mengisi detail kandidat.
+    Seluruh isi modal diisi dari data pengajuan nyata oleh
+    public/assets/js/lowongan/kandidat-detail-modal.js.
 
     Catatan spacing: semua jarak di dalam modal diatur lewat `gap`/padding pada
     induk, BUKAN `mt-*` di elemen teks. Preflight Tailwind v4 menolkan margin
     p/h/dl/dd, jadi mt-* pada elemen-elemen itu tidak pernah terpakai.
 --}}
 @php
-    $profil = [
-        ['label' => 'Nama Lengkap', 'nilai' => 'NATHAN GRISELLA'],
-        ['label' => 'NISN', 'nilai' => '000800080008'],
-        ['label' => 'Kelas', 'nilai' => 'XII RPL 1'],
-        ['label' => 'Sekolah', 'nilai' => 'SMK Antartika 1 Sidoarjo'],
-        ['label' => 'Kompetensi Keahlian', 'nilai' => 'RPL/PPLG'],
-        ['label' => 'Nomor HP', 'nilai' => '08123456789'],
-        ['label' => 'Email', 'nilai' => 'nathansella@gmail.com'],
-        ['label' => 'Pembimbing Sekolah', 'nilai' => 'Pak Rizal &bull; 08111111111'],
-    ];
-
-    $pertanyaan = [
-        ['tanya' => 'Bagaimana kemampuan kamu membuat halaman web?', 'jawab' => 'Saya pernah membuat aplikasi web dengan fitur seperti formulir, pencarian, dan data dari database, memakai HTML, CSS, JavaScript, dan Git. Saya terbiasa memperbaiki bug dari masukan guru.'],
-        ['tanya' => 'Ceritakan satu proyek web yang pernah kamu buat', 'jawab' => 'Di kelas XI, kelompok saya membuat website peminjaman buku perpustakaan sekolah. Bagian saya membuat halaman daftar buku dan formulir peminjaman. Dari proyek ini saya belajar bekerja dalam tim dan memperbaiki bug dari masukan guru.'],
-    ];
-
     // Kepala kartu: judul + garis bawah, dipakai 4 kartu supaya konsisten.
     $kepalaKartu = 'border-b border-[#e9eef5] pb-[9px] text-xl font-bold leading-7 text-[#172640]';
 @endphp
@@ -43,7 +28,7 @@
         <div class="flex items-start justify-between gap-4 border-b border-[#dadfe6] px-6 pt-[22px] pb-[17px]">
             <div class="flex flex-col gap-[9px]">
                 <h3 class="text-2xl font-semibold leading-7 text-[#3d444e]">Detail Kandidat PKL</h3>
-                <p class="text-sm leading-[17px] text-[#667182]">Software Development</p>
+                <p data-kandidat-posisi class="text-sm leading-[17px] text-[#667182]">-</p>
             </div>
             <button type="button" data-close-kandidat-detail
                 class="cursor-pointer text-[#6d798a] transition-colors hover:text-[#233b56]"
@@ -59,19 +44,20 @@
         <div class="flex flex-wrap items-start justify-between gap-4 px-6 pt-[25px] pb-[24px]">
             <div class="flex items-center gap-[15px]">
                 {{-- ponytail: repo belum punya foto kandidat; pakai inisial seperti fallback navbar --}}
-                <span
+                <span data-kandidat-inisial
                     class="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-[#e9effd] text-xl font-semibold text-[#2563eb]"
-                    aria-hidden="true">NG</span>
+                    aria-hidden="true">-</span>
                 <div class="flex min-w-0 flex-col gap-[10px]">
-                    <p class="text-[26px] font-bold leading-[19px] tracking-[-0.2px] text-[#172640]">NATHAN GRISELLA</p>
-                    <p class="text-[13px] font-medium leading-[13px] text-[#34445f]">SMK Antartika 1 Sidoarjo</p>
-                    <span
-                        class="w-fit rounded bg-[#e9effd] px-[7px] py-[4px] text-xs leading-4 text-[#3763c4]">XII RPL 1</span>
+                    <p data-kandidat-nama class="text-[26px] font-bold leading-[19px] tracking-[-0.2px] text-[#172640]">-</p>
+                    <p data-kandidat-sekolah class="text-[13px] font-medium leading-[13px] text-[#34445f]">-</p>
+                    <span data-kandidat-kelas
+                        class="w-fit rounded bg-[#e9effd] px-[7px] py-[4px] text-xs leading-4 text-[#3763c4]">-</span>
                 </div>
             </div>
 
-            <span class="shrink-0 rounded bg-[#e9effd] px-3 py-[6px] text-sm leading-[13px] text-[#3763c4]">
-                Diajukan : 19/12/2026 [16:03 WIB]
+            <span data-kandidat-diajukan
+                class="shrink-0 rounded bg-[#e9effd] px-3 py-[6px] text-sm leading-[13px] text-[#3763c4]">
+                Diajukan : -
             </span>
         </div>
 
@@ -79,53 +65,19 @@
         <section class="mx-6 rounded-xl border border-[#dadfe6] px-5 pt-[6px] pb-[7px]">
             <h4 class="{{ $kepalaKartu }}">Data Profil</h4>
 
-            <dl class="grid grid-cols-1 gap-x-6 gap-y-[15px] pt-[14px] sm:grid-cols-2">
-                @foreach ($profil as $item)
-                    <div class="flex flex-col gap-[10px]">
-                        <dt class="text-sm font-bold leading-4 text-[#3d444e]">{{ $item['label'] }}</dt>
-                        <dd class="text-sm leading-4 text-[#667182]">{!! $item['nilai'] !!}</dd>
-                    </div>
-                @endforeach
-            </dl>
+            <dl data-kandidat-profil class="grid grid-cols-1 gap-x-6 gap-y-[15px] pt-[14px] sm:grid-cols-2"></dl>
         </section>
 
         {{-- Dokumen --}}
         <section class="mx-6 mt-[41px] rounded-xl border border-[#dadfe6] px-5 pt-[6px] pb-[8px]">
             <h4 class="{{ $kepalaKartu }}">Dokumen</h4>
-
-            <div class="flex items-center justify-between gap-4 pt-[14px]">
-                <span class="text-sm leading-4 text-[#667182]">CV</span>
-                <button type="button"
-                    class="cursor-pointer text-sm leading-4 text-[#2563eb] underline transition-colors hover:text-[#1e4fbc]">Lihat</button>
-            </div>
+            <div data-kandidat-dokumen class="flex flex-col gap-3 pt-[14px]"></div>
         </section>
 
         {{-- Jawaban Pertanyaan --}}
         <section class="mx-6 mt-[41px] rounded-xl border border-[#dadfe6] px-5 pt-[6px] pb-[20px]">
             <h4 class="{{ $kepalaKartu }}">Jawaban Pertanyaan</h4>
-
-            <div class="flex flex-col gap-[19px] pt-[14px]">
-                <div class="flex flex-col gap-[17px]">
-                    <p class="text-sm font-medium leading-[16px] text-[#3d444e]">Pilih yang sudah pernah kamu gunakan</p>
-
-                    <div class="flex flex-wrap items-center gap-x-[22px] gap-y-3">
-                        @foreach ([['JavaScript', true], ['Laravel', false], ['React', false]] as [$nama, $dipilih])
-                            <label class="flex cursor-pointer items-center gap-[10px]">
-                                <input type="checkbox" @checked($dipilih) disabled
-                                    class="size-[26px] shrink-0 rounded-[4px] border-[#d0d5dd] text-[#2563eb] focus:ring-0 disabled:cursor-default disabled:opacity-100">
-                                <span class="text-sm leading-4 text-[#667182]">{{ $nama }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-
-                @foreach ($pertanyaan as $tanya)
-                    <div class="flex flex-col gap-[12px]">
-                        <p class="text-sm font-medium leading-[16px] text-[#3d444e]">{{ $tanya['tanya'] }}</p>
-                        <p class="text-sm leading-[18px] text-[#667182]">{{ $tanya['jawab'] }}</p>
-                    </div>
-                @endforeach
-            </div>
+            <div data-kandidat-jawaban class="flex flex-col gap-[19px] pt-[14px]"></div>
         </section>
 
         {{-- Keputusan --}}
@@ -146,6 +98,10 @@
             </div>
         </section>
 
+        {{-- Galat keputusan --}}
+        <p data-kandidat-error role="alert"
+            class="mx-6 mt-3 hidden rounded-lg border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm text-[#b91c1c]"></p>
+
         {{-- Footer --}}
         <div class="flex flex-wrap items-center justify-between gap-4 px-6 pt-[16px] pb-[16px]">
             <button type="button" data-close-kandidat-detail
@@ -155,11 +111,11 @@
                 Kembali
             </button>
 
-            <div class="flex items-center gap-[17px]">
-                <button type="button"
-                    class="inline-flex h-10 w-[69px] cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] text-sm font-bold text-white transition-colors hover:bg-[#d10000]">Tolak</button>
-                <button type="button"
-                    class="inline-flex h-10 w-[79px] cursor-pointer items-center justify-center rounded-lg bg-[#00df52] text-sm font-bold text-white transition-colors hover:bg-[#00c948]">Terima</button>
+            <div data-kandidat-actions class="flex items-center gap-[17px]">
+                <button type="button" data-kandidat-tolak
+                    class="inline-flex h-10 w-[69px] cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] text-sm font-bold text-white transition-colors hover:bg-[#d10000] disabled:cursor-not-allowed disabled:opacity-60">Tolak</button>
+                <button type="button" data-kandidat-terima
+                    class="inline-flex h-10 w-[79px] cursor-pointer items-center justify-center rounded-lg bg-[#00df52] text-sm font-bold text-white transition-colors hover:bg-[#00c948] disabled:cursor-not-allowed disabled:opacity-60">Terima</button>
             </div>
         </div>
     </div>

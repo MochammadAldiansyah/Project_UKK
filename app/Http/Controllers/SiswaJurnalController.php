@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -69,7 +70,20 @@ class SiswaJurnalController extends Controller
         if (! $this->attendanceService->hasActivePlacement($student)) {
             return $this->noPlacementResponse($request);
         }
+
         $validated = $request->validated();
+
+        try {
+            $this->attendanceService->ensurePlacementAllowsActivity(
+                $student,
+                isset($validated['tanggal'])
+                    ? Carbon::parse($validated['tanggal'], $this->jurnalService->timezone())
+                    : null
+            );
+        } catch (ValidationException $exception) {
+            return $this->validationErrorResponse($request, $exception, 'Gagal menyimpan laporan jurnal.');
+        }
+
         $company = $this->attendanceService->resolveCompanyForStudent($student);
 
         $buktiPath = null;
@@ -188,6 +202,26 @@ class SiswaJurnalController extends Controller
         }
 
         return redirect()->route('dashboard.siswa.lowongan')->with('error', $message);
+    }
+
+    /**
+     * Mengembalikan response error validasi yang konsisten untuk request JSON maupun web.
+     */
+    private function validationErrorResponse(
+        Request $request,
+        ValidationException $exception,
+        string $fallbackMessage
+    ): JsonResponse|RedirectResponse {
+        $errorMessage = $exception->validator->errors()->first() ?: $fallbackMessage;
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $errorMessage,
+                'errors' => $exception->errors(),
+            ], 422);
+        }
+
+        return back()->withErrors($exception->errors())->withInput();
     }
 
     /**

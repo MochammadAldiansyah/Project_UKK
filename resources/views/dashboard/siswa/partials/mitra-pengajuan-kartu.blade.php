@@ -4,14 +4,17 @@
         'Diterima' => 'bg-[#e6fcee] text-[#00b242]',
         'Ditolak' => 'bg-[#fde6e6] text-[#ee0202]',
         'Dalam Proses' => 'bg-[#e9effd] text-[#2563eb]',
-    ][$kartu['status']];
+    ][$kartu['status']] ?? 'bg-[#e9effd] text-[#2563eb]';
 @endphp
 
 <article class="flex flex-col gap-2 overflow-clip rounded-lg border border-[#e0e7f0] bg-white p-4">
     <div class="flex flex-col gap-[14px] sm:flex-row sm:items-start">
         <div class="flex size-[64px] shrink-0 items-center justify-center overflow-clip rounded-[11px] bg-[#eaf1ff]">
-            <img src="{{ asset('assets/image/lowongan/' . $kartu['logo']) }}" alt="Logo {{ $kartu['perusahaan'] }}"
-                class="size-full object-cover">
+            @if ($kartu['logo'])
+                <img src="{{ $kartu['logo'] }}" alt="Logo {{ $kartu['perusahaan'] }}" class="size-full object-cover">
+            @else
+                <span class="text-lg font-semibold text-[#2563eb]" aria-hidden="true">{{ $kartu['inisial'] }}</span>
+            @endif
         </div>
         <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
             <p class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $kartu['posisi'] }}</p>
@@ -46,4 +49,10 @@
             <dd class="text-[13px] font-semibold leading-[19px] text-[#172640]">{{ $kartu['tanggal'] }}</dd>
         </div>
     </div>
+
+    @if ($kartu['status'] === 'Ditolak' && ! empty($kartu['catatan_perusahaan']))
+        <p class="rounded-lg bg-[#fde6e6] px-3 py-2 text-xs leading-[17px] text-[#6b0101]">
+            Alasan penolakan: {{ $kartu['catatan_perusahaan'] }}
+        </p>
+    @endif
 </article>

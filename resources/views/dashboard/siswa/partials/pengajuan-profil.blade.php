@@ -1,14 +1,21 @@
-{{-- Kartu "Data Profil" + "Dokumen" -- dipakai di langkah 1 dan 3 --}}
+{{-- Kartu "Data Profil" + "Dokumen" -- dipakai di langkah 1 dan 3.
+     Parameter: $profilSiswa (array datar dari controller). --}}
 @php
+    $profilSiswa = $profilSiswa ?? [];
     $profil = [
-        'Nama Lengkap' => 'NATHAN GRISELLA',
-        'NISN' => '000800080008',
-        'Kelas' => 'XII RPL 1',
-        'Sekolah' => 'SMK Antartika 1 Sidoarjo',
-        'Kompetensi Keahlian' => 'RPL/PPLG',
-        'Nomor HP' => '08123456789',
-        'Email' => 'nathansella@gmail.com',
-        'Pembimbing Sekolah' => 'Pak Rizal <span class="mx-[6px] inline-block size-[5px] rounded-full bg-[#c3c6d7] align-middle"></span> 08111111111',
+        'Nama Lengkap' => $profilSiswa['nama'] ?? '-',
+        'NISN' => $profilSiswa['nisn'] ?? '-',
+        'Kelas' => $profilSiswa['kelas'] ?? '-',
+        'Sekolah' => $profilSiswa['sekolah'] ?? '-',
+        'Kompetensi Keahlian' => $profilSiswa['kompetensi'] ?? '-',
+        'Nomor HP' => $profilSiswa['no_hp'] ?? '-',
+        'Email' => $profilSiswa['email'] ?? '-',
+        'Pembimbing Sekolah' => ($profilSiswa['pembimbing_sekolah'] ?? null)
+            ? $profilSiswa['pembimbing_sekolah']
+                . (($profilSiswa['pembimbing_sekolah_hp'] ?? null)
+                    ? ' <span class="mx-[6px] inline-block size-[5px] rounded-full bg-[#c3c6d7] align-middle"></span> ' . $profilSiswa['pembimbing_sekolah_hp']
+                    : '')
+            : '-',
     ];
 @endphp
 

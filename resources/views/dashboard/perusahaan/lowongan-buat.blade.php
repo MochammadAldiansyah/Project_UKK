@@ -3,7 +3,7 @@
 @section('page_title', 'Buat Lowongan PKL')
 
 @php
-    // Data dummy (slicing). Form Buat Lowongan PKL belum punya backend.
+    // Daftar kompetensi keahlian yang dapat dipilih saat membuka lowongan.
     $jurusan = ['RPL/PPLG', 'DKV', 'Teknik Pemesinan', 'T. Komputer Jaringan', 'AKL', 'Logistik'];
 
     $inputBase =

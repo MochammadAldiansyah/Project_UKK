@@ -2,27 +2,10 @@
 
 @section('page_title', 'Pengajuan PKL')
 
-@php
-    // Data dummy (slicing). Daftar kandidat belum punya backend tampilan.
-    $statistik = [
-        ['label' => 'Total Pengajuan Masuk', 'nilai' => 4, 'unit' => 'Per Minggu ini', 'icon' => 'stat-pengajuan.svg', 'tile' => 'bg-[#2563eb]', 'bg' => 'bg-[#e9effd]'],
-        ['label' => 'Total Menunggu Keputusan', 'nilai' => 3, 'unit' => null, 'icon' => 'stat-menunggu.svg', 'tile' => 'bg-[#eb25d7]', 'bg' => 'bg-[#ffe3fc]'],
-    ];
-
-    $kandidat = [
-        ['nama' => 'Nathan Grisella', 'posisi' => 'Software Development', 'sekolah' => 'SMK Antartika 1 Sidoarjo', 'hp' => '08123456789', 'status' => 'Diterima'],
-        ['nama' => 'Nathan Grisella', 'posisi' => 'Software Development', 'sekolah' => 'SMK Antartika 1 Sidoarjo', 'hp' => '08123456789', 'status' => null],
-        ['nama' => 'Nathan Grisella', 'posisi' => 'Software Development', 'sekolah' => 'SMK Antartika 1 Sidoarjo', 'hp' => '08123456789', 'status' => null],
-        ['nama' => 'Nathan Grisella', 'posisi' => 'Software Development', 'sekolah' => 'SMK Antartika 1 Sidoarjo', 'hp' => '08123456789', 'status' => null],
-    ];
-
-    // Paginasi dummy: partial butuh bentuk array yang sama dengan halaman ber-backend.
-    $pagination = ['current_page' => 1, 'last_page' => 2, 'total' => 20, 'from' => 1, 'to' => 10];
-
-@endphp
-
 @section('content')
-    <div id="pengajuan-perusahaan" class="flex flex-col font-inter">
+    <div id="pengajuan-perusahaan" class="flex flex-col font-inter"
+        data-process-url-template="{{ route('perusahaan.pengajuan.process', ['pengajuan' => '__ID__']) }}"
+        data-list-url="{{ route('perusahaan.pengajuan', array_filter(['lowongan' => $lowongan?->id])) }}">
 
         <!-- Hero section -->
         <section
@@ -51,28 +34,36 @@
             Kembali ke Lowongan PKL
         </a>
 
-        <!-- Lowongan yang dilamar -->
-        <article class="mt-[22px] rounded-xl border border-[#e0e7f0] bg-white px-6 pt-[18px] pb-[19px]">
-            <div class="flex items-center gap-4">
-                <img src="{{ asset('assets/image/lowongan/arunika.png') }}" alt="" width="64" height="64"
-                    class="size-16 shrink-0 rounded-full">
-                <div class="flex flex-col">
-                    <h2 class="text-xl font-semibold leading-[25px] text-[#172640]">Software Development</h2>
-                    <p class="text-sm font-medium leading-5 text-[#34445f]">PT Arunika Digital Nusantara</p>
-                    <p class="text-sm leading-5 text-[#959fb0]">Teknologi Informasi</p>
+        @if ($lowongan)
+            <!-- Lowongan yang dilamar -->
+            <article class="mt-[22px] rounded-xl border border-[#e0e7f0] bg-white px-6 pt-[18px] pb-[19px]">
+                <div class="flex items-center gap-4">
+                    @if ($lowongan->perusahaan?->logoUrl())
+                        <img src="{{ $lowongan->perusahaan->logoUrl() }}" alt="" width="64" height="64"
+                            class="size-16 shrink-0 rounded-full object-cover">
+                    @else
+                        <span
+                            class="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#eaf1ff] text-xl font-semibold text-[#2563eb]"
+                            aria-hidden="true">{{ $lowongan->perusahaan?->inisial() ?? 'P' }}</span>
+                    @endif
+                    <div class="flex flex-col">
+                        <h2 class="text-xl font-semibold leading-[25px] text-[#172640]">{{ $lowongan->posisi }}</h2>
+                        <p class="text-sm font-medium leading-5 text-[#34445f]">{{ $lowongan->perusahaan?->nama ?? '-' }}</p>
+                        <p class="text-sm leading-5 text-[#959fb0]">{{ $lowongan->perusahaan?->industri ?? $lowongan->divisi }}</p>
+                    </div>
                 </div>
-            </div>
 
-            {{-- div bergaris ini pengganti <hr>: preflight Tailwind memaksa margin elemen
-                 hr & p jadi 0, jadi jarak diatur lewat mt pada div dan pt pada p. --}}
-            <div class="mt-[14px] border-t border-[#e9eef5]"></div>
+                {{-- div bergaris ini pengganti <hr>: preflight Tailwind memaksa margin elemen
+                     hr & p jadi 0, jadi jarak diatur lewat mt pada div dan pt pada p. --}}
+                <div class="mt-[14px] border-t border-[#e9eef5]"></div>
 
-            <p class="pt-[15px] flex items-center gap-2.5 text-sm leading-5 text-[#6d798a]">
-                <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt="" class="size-[15px] shrink-0"
-                    width="16" height="16">
-                Surabaya, Jawa Timur
-            </p>
-        </article>
+                <p class="pt-[15px] flex items-center gap-2.5 text-sm leading-5 text-[#6d798a]">
+                    <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt="" class="size-[15px] shrink-0"
+                        width="16" height="16">
+                    {{ $lowongan->lokasi ?? $lowongan->perusahaan?->alamat ?? '-' }}
+                </p>
+            </article>
+        @endif
 
         <!-- Ringkasan pengajuan -->
         <section class="mt-[21px] grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -87,7 +78,8 @@
                     <p class="absolute left-[79px] top-[26px] text-sm leading-5 text-[#233b56]">{{ $stat['label'] }}
                     </p>
                     <p class="absolute left-6 top-[74px] flex items-baseline gap-7 text-[#233b56]">
-                        <span class="text-[28px] font-semibold leading-none">{{ $stat['nilai'] }}</span>
+                        <span data-stat="{{ $stat['label'] === 'Total Pengajuan Masuk' ? 'total-masuk' : 'menunggu' }}"
+                            class="text-[28px] font-semibold leading-none">{{ $stat['nilai'] }}</span>
                         @if ($stat['unit'])
                             <span class="text-[13px] leading-[18px] text-[#667182]">{{ $stat['unit'] }}</span>
                         @endif
@@ -103,7 +95,7 @@
                     class="flex h-[33px] items-center gap-2 rounded-lg border border-[#8897ad] bg-white px-3 focus-within:border-[#2563eb] sm:w-[335px]">
                     <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-[15px] shrink-0"
                         width="16" height="16">
-                    <input type="search" placeholder="Cari nama kandidat..."
+                    <input type="search" id="filter-kandidat-search" placeholder="Cari nama kandidat..."
                         class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
                 </label>
 
@@ -113,7 +105,7 @@
                         class="h-[33px] w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none pl-3 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
                         <option value="semua">Semua</option>
                         <option value="diterima">Diterima</option>
-                        <option value="menunggu">Menunggu</option>
+                        <option value="pending">Menunggu</option>
                         <option value="ditolak">Ditolak</option>
                     </select>
                     <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
@@ -123,13 +115,12 @@
                 </div>
             </div>
 
-            {{-- ponytail: ekspor dummy, arahkan ke route export begitu backend-nya ada --}}
-            <button type="button"
+            <a href="{{ route('perusahaan.pengajuan', array_filter(['lowongan' => $lowongan?->id, 'status' => 'semua', 'export' => 1])) }}"
                 class="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-colors hover:bg-[#ffecc7]">
                 <img src="{{ asset('assets/image/perusahaan/export.svg') }}" alt="" class="size-5" width="20"
                     height="20">
                 Ekspor Data
-            </button>
+            </a>
         </div>
 
         <!-- Daftar kandidat -->
@@ -151,9 +142,10 @@
                         </tr>
                     </thead>
 
-                    <tbody class="text-[#667182]">
-                        @foreach ($kandidat as $index => $row)
-                            <tr>
+                    <tbody id="pengajuan-kandidat-tbody" class="text-[#667182]">
+                        @forelse ($kandidat as $index => $row)
+                            <tr data-kandidat-row data-nama="{{ strtolower($row['nama']) }}"
+                                data-status="{{ $row['status_key'] }}">
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $index + 1 }}</td>
                                 <td class="border border-[#dadfe6] px-4 py-[9px] text-[#3d444e]">{{ $row['nama'] }}
                                 </td>
@@ -164,6 +156,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button" data-kandidat-detail
+                                            data-pengajuan-id="{{ $row['id'] }}"
                                             class="flex size-9 cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] transition-colors hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail {{ $row['nama'] }}">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -173,9 +166,12 @@
                                 </td>
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
-                                        @if ($row['status'])
+                                        @if ($row['status'] === 'Diterima')
                                             <span
                                                 class="rounded-lg bg-[#dcfce7] px-[15px] py-[7px] text-sm font-medium leading-[22px] text-[#00b242]">{{ $row['status'] }}</span>
+                                        @elseif ($row['status'] === 'Ditolak')
+                                            <span
+                                                class="rounded-lg bg-[#fde6e6] px-[15px] py-[7px] text-sm font-medium leading-[22px] text-[#ee0202]">{{ $row['status'] }}</span>
                                         @else
                                             <span
                                                 class="flex size-9 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#667182]"
@@ -184,7 +180,13 @@
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr data-kandidat-empty>
+                                <td colspan="7" class="border border-[#dadfe6] px-4 py-8 text-center text-[#667182]">
+                                    Belum ada pengajuan yang masuk untuk lowongan ini.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -203,3 +205,9 @@
 
     @include('dashboard.perusahaan.partials.kandidat-detail-modal')
 @endsection
+
+@push('scripts')
+    {{-- JSON_HEX_* mencegah nama siswa yang mengandung karakter khusus keluar dari tag script. --}}
+    <script id="pengajuan-kandidat-data" type="application/json">{!! json_encode($kandidat, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script src="{{ asset('assets/js/lowongan/pengajuan-list.js') }}"></script>
+@endpush

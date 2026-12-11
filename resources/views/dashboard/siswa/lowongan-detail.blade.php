@@ -2,6 +2,13 @@
 
 @section('page_title', 'Detail Lowongan')
 
+@php
+    $schedule = ($lowongan['tanggal_mulai'] && $lowongan['tanggal_selesai'])
+        ? \Carbon\Carbon::parse($lowongan['tanggal_mulai'])->locale('id')->translatedFormat('d F Y')
+            . ' – ' . \Carbon\Carbon::parse($lowongan['tanggal_selesai'])->locale('id')->translatedFormat('d F Y')
+        : 'Fleksibel';
+@endphp
+
 @section('content')
     <div class="flex flex-col gap-4 pb-24 font-inter lg:pb-0">
 
@@ -39,16 +46,20 @@
                 <article
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex items-start gap-[14px]">
-                        <div class="flex size-[64px] shrink-0 items-center justify-center overflow-clip rounded-[11px]"
-                            style="background-color: #eaf1ff">
-                            <img src="{{ asset('assets/image/lowongan/arunika.png') }}"
-                                alt="Logo PT Arunika Digital Nusantara" class="size-full object-cover">
+                        <div class="flex size-[64px] shrink-0 items-center justify-center overflow-clip rounded-[11px] bg-[#eaf1ff]">
+                            @if ($lowongan['perusahaan_logo'])
+                                <img src="{{ $lowongan['perusahaan_logo'] }}"
+                                    alt="Logo {{ $lowongan['perusahaan_nama'] }}" class="size-full object-cover">
+                            @else
+                                <span class="text-lg font-semibold text-[#2563eb]"
+                                    aria-hidden="true">{{ $lowongan['perusahaan_inisial'] }}</span>
+                            @endif
                         </div>
                         <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
-                            <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">Software Development</h2>
-                            <p class="text-[13px] font-semibold leading-[18px] text-[#34445f]">PT Arunika Digital Nusantara
+                            <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $lowongan['posisi'] }}</h2>
+                            <p class="text-[13px] font-semibold leading-[18px] text-[#34445f]">{{ $lowongan['perusahaan_nama'] }}
                             </p>
-                            <p class="text-xs leading-[17px] text-[#566984]">Teknologi Informasi</p>
+                            <p class="text-xs leading-[17px] text-[#566984]">{{ $lowongan['perusahaan_industri'] }}</p>
                         </div>
                     </div>
 
@@ -61,25 +72,25 @@
                                 d="M12 21s7-4.35 7-10a7 7 0 10-14 0c0 5.65 7 10 7 10z" />
                             <circle cx="12" cy="11" r="2.6" />
                         </svg>
-                        <span class="text-[13px] leading-[18px] text-[#465872]">Surabaya, Jawa Timur</span>
+                        <span class="text-[13px] leading-[18px] text-[#465872]">{{ $lowongan['lokasi'] }}</span>
                     </div>
                 </article>
 
                 {{-- Deskripsi --}}
                 <section
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
-                    <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Perusahaan</h2>
-                        <p class="text-sm leading-[22px] text-[#465872]">Perusahaan pengembang aplikasi web untuk UMKM dan
-                            lembaga pendidikan di Jawa Timur.</p>
-                    </div>
+                    @if ($lowongan['perusahaan_deskripsi'])
+                        <div class="flex flex-col gap-[6px]">
+                            <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Perusahaan</h2>
+                            <p class="text-sm leading-[22px] text-[#465872]">{{ $lowongan['perusahaan_deskripsi'] }}</p>
+                        </div>
 
-                    <div class="h-px w-full bg-[#e9eef5]"></div>
+                        <div class="h-px w-full bg-[#e9eef5]"></div>
+                    @endif
 
                     <div class="flex flex-col gap-[6px]">
                         <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Lowongan</h2>
-                        <p class="text-sm leading-[22px] text-[#465872]">Pada posisi Software Development, siswa RPL
-                            membantu tim mengembangkan aplikasi web dan belajar dari hasil review mentor.</p>
+                        <p class="text-sm leading-[22px] text-[#465872]">{{ $lowongan['deskripsi'] ?: '-' }}</p>
                     </div>
                 </section>
 
@@ -88,44 +99,43 @@
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[6px]">
                         <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Tugas dan Tanggung Jawab</h2>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Membantu tim membuat fitur sederhana.</p>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Menulis pengujian dasar.</p>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Memperbaiki bug dari hasil review mentor.
-                            </p>
-                        </div>
+                        @forelse ($lowongan['tugas'] as $tugas)
+                            <div class="flex items-start gap-2">
+                                <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
+                                <p class="flex-1 text-[13px] leading-5 text-[#465872]">{{ $tugas }}</p>
+                            </div>
+                        @empty
+                            <p class="text-[13px] leading-5 text-[#465872]">Belum ada rincian tugas.</p>
+                        @endforelse
                     </div>
 
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
                         <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Kualifikasi Peserta</h2>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Mengenal dasar HTML, CSS, JavaScript, dan
-                                Git.</p>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Siap mengikuti jadwal dan arahan
-                                pembimbing.</p>
-                        </div>
+                        @forelse ($lowongan['kualifikasi'] as $kualifikasi)
+                            <div class="flex items-start gap-2">
+                                <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
+                                <p class="flex-1 text-[13px] leading-5 text-[#465872]">{{ $kualifikasi }}</p>
+                            </div>
+                        @empty
+                            <p class="text-[13px] leading-5 text-[#465872]">Belum ada kualifikasi khusus.</p>
+                        @endforelse
                     </div>
 
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
-                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Jurusan yang Dibutuhkan</h2>
-                        <span
-                            class="w-fit rounded-lg bg-[#e9effd] px-[10px] py-[5px] text-xs font-semibold leading-[18px] text-[#1d4ed8]">Rekayasa
-                            Perangkat Lunak (RPL)</span>
+                        <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Kompetensi Keahlian yang Dibutuhkan</h2>
+                        <div class="flex flex-wrap gap-2">
+                            @forelse ($lowongan['kompetensi'] as $kompetensi)
+                                <span
+                                    class="w-fit rounded-lg bg-[#e9effd] px-[10px] py-[5px] text-xs font-semibold leading-[18px] text-[#1d4ed8]">{{ $kompetensi }}</span>
+                            @empty
+                                <span
+                                    class="w-fit rounded-lg bg-[#e9effd] px-[10px] py-[5px] text-xs font-semibold leading-[18px] text-[#1d4ed8]">{{ $lowongan['divisi'] }}</span>
+                            @endforelse
+                        </div>
                     </div>
                 </section>
 
@@ -134,26 +144,21 @@
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[6px]">
                         <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Dokumen Persyaratan</h2>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">CV singkat dan kartu pelajar</p>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Surat pengantar PKL dari sekolah</p>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
-                            <p class="flex-1 text-[13px] leading-5 text-[#465872]">Portofolio atau tautan proyek sederhana
-                                (jika ada)</p>
-                        </div>
+                        @forelse ($lowongan['dokumen'] as $dokumen)
+                            <div class="flex items-start gap-2">
+                                <span class="text-sm font-semibold leading-[21px] text-[#2563eb]">•</span>
+                                <p class="flex-1 text-[13px] leading-5 text-[#465872]">{{ $dokumen }}</p>
+                            </div>
+                        @empty
+                            <p class="text-[13px] leading-5 text-[#465872]">Tidak ada dokumen khusus yang dipersyaratkan.</p>
+                        @endforelse
                     </div>
 
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[6px]">
                         <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Periode Pelaksanaan PKL</h2>
-                        <p class="text-sm font-medium leading-[22px] text-[#172640]">11 Januari – 30 April 2027</p>
+                        <p class="text-sm font-medium leading-[22px] text-[#172640]">{{ $schedule }}</p>
                     </div>
                 </section>
             </div>
@@ -170,12 +175,12 @@
 
                     <dl class="flex flex-col gap-[10px]">
                         @foreach ([
-                            'Posisi PKL' => 'Software Development',
-                            'Tempat Kerja' => 'WFO',
-                            'Lokasi PKL' => 'Surabaya, Jawa Timur',
-                            'Tanggal pembukaan' => '1 Desember 2026',
-                            'Batas akhir pendaftaran' => '23 Desember 2026',
-                            'Kompetensi Keahlian' => 'Rekayasa Perangkat Lunak (RPL)',
+                            'Posisi PKL' => $lowongan['posisi'],
+                            'Tempat Kerja' => $lowongan['mode_kerja'],
+                            'Lokasi PKL' => $lowongan['lokasi'],
+                            'Jam Kerja' => $lowongan['jam_masuk_mulai'] . ' - ' . $lowongan['jam_pulang'] . ' WIB',
+                            'Kuota' => $lowongan['kuota'] . ' Siswa (' . $lowongan['sisa_kuota'] . ' tersisa)',
+                            'Kompetensi Keahlian' => ! empty($lowongan['kompetensi']) ? implode(', ', $lowongan['kompetensi']) : $lowongan['divisi'],
                         ] as $label => $nilai)
                             <div class="flex flex-col gap-[2px]">
                                 <dt class="text-xs font-medium leading-4 text-[#566984]">{{ $label }}</dt>
@@ -187,34 +192,40 @@
                     {{-- Di mobile jadi action bar nempel bawah biar CTA nggak terkubur di ujung halaman; di desktop balik ke dalam kartu --}}
                     <div
                         class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#e0e7f0] bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:z-auto lg:flex-col lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0">
-                        <a href="{{ route('dashboard.siswa.lowongan.pengajuan') }}"
-                            class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] text-[13px] font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc] lg:flex-none">
-                            Ajukan PKL
-                            <img src="{{ asset('assets/image/lowongan/icon-arrow-right-blue.svg') }}" alt=""
-                                class="size-4" width="16" height="16">
-                        </a>
-                        <button type="button"
-                            class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#b8cef5] text-[13px] font-semibold leading-[18px] text-[#2563eb] transition-colors hover:bg-[#f4f8ff] lg:flex-none">
-                            <img src="{{ asset('assets/image/lowongan/icon-bookmark.svg') }}" alt=""
-                                class="size-[17px]" width="17" height="17">
-                            <span class="lg:hidden">Simpan</span>
-                            <span class="hidden lg:inline">Simpan Lowongan</span>
-                        </button>
+                        @if ($sudahMengajukan)
+                            <button type="button" disabled
+                                class="inline-flex h-[42px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#e9effd] text-[13px] font-medium tracking-[0.12px] text-[#2563eb] opacity-70 lg:flex-none">
+                                Sudah Diajukan
+                            </button>
+                        @elseif ($lowongan['sisa_kuota'] <= 0)
+                            <button type="button" disabled
+                                class="inline-flex h-[42px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#f1f5f9] text-[13px] font-medium tracking-[0.12px] text-[#667182] lg:flex-none">
+                                Kuota Penuh
+                            </button>
+                        @else
+                            <a href="{{ route('dashboard.siswa.lowongan.pengajuan', $lowongan['id']) }}"
+                                class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] text-[13px] font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc] lg:flex-none">
+                                Ajukan PKL
+                                <img src="{{ asset('assets/image/lowongan/icon-arrow-right-blue.svg') }}" alt=""
+                                    class="size-4" width="16" height="16">
+                            </a>
+                        @endif
                     </div>
                 </aside>
 
                 {{-- Lokasi perusahaan --}}
                 <aside class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Lokasi Perusahaan</h2>
-                    <img src="{{ asset('assets/image/lowongan/map-jemursari.png') }}" alt="Peta lokasi PT Arunika Digital Nusantara"
+                    <img src="{{ asset('assets/image/lowongan/map-jemursari.png') }}"
+                        alt="Peta lokasi {{ $lowongan['perusahaan_nama'] }}"
                         class="aspect-[688/328] w-full rounded-lg object-cover" width="688" height="328">
                     <div class="flex items-start gap-[9px]">
                         <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt="" class="size-[18px] shrink-0"
                             width="18" height="18">
-                        <p class="flex-1 text-[13px] font-medium leading-5 text-[#465872]">Jl. Raya Jemursari 76, Surabaya
+                        <p class="flex-1 text-[13px] font-medium leading-5 text-[#465872]">{{ $lowongan['perusahaan_alamat'] }}
                         </p>
                     </div>
-                    <a href="https://www.google.com/maps/search/?api=1&query=Jl.%20Raya%20Jemursari%2076%2C%20Surabaya"
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($lowongan['perusahaan_alamat']) }}"
                         target="_blank" rel="noopener"
                         class="inline-flex w-fit cursor-pointer items-center gap-1.5 text-[13px] font-semibold leading-[18px] text-[#2563eb]">
                         Lihat di peta

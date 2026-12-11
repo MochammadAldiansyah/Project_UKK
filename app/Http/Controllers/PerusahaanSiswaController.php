@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Perusahaan;
 use App\Models\User;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Class PerusahaanSiswaController
@@ -27,7 +30,7 @@ class PerusahaanSiswaController extends Controller
     /**
      * Menampilkan daftar siswa PKL binaan perusahaan (HTML atau JSON real-time).
      */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): View|JsonResponse|StreamedResponse
     {
         $company = $this->attendanceService->resolveCompanyForManager($request->user());
         $search = trim((string) $request->query('search', ''));
@@ -53,7 +56,7 @@ class PerusahaanSiswaController extends Controller
                 'nama' => $student->name,
                 'departemen' => $profile?->divisi ?? '-',
                 'sekolah' => $profile?->sekolah ?? '-',
-                'hp' => '-',
+                'hp' => $profile?->no_hp ?? '-',
             ];
 
             $startDate = $profile?->tanggal_mulai_pkl ?? $lowongan?->tanggal_mulai;
@@ -66,6 +69,10 @@ class PerusahaanSiswaController extends Controller
             } else {
                 $aktif[] = $row;
             }
+        }
+
+        if ($request->boolean('export')) {
+            return $this->exportStudents($company, $students);
         }
 
         if ($request->expectsJson()) {
@@ -108,5 +115,29 @@ class PerusahaanSiswaController extends Controller
             'rowsByTab' => $rowsByTab,
             'paginationByTab' => $paginationByTab,
         ]);
+    }
+
+    /**
+     * Mengekspor daftar siswa PKL perusahaan ke CSV.
+     *
+     * @param  Collection<int, User>  $students
+     */
+    private function exportStudents(Perusahaan $company, Collection $students): StreamedResponse
+    {
+        $rows = $students->values()->map(fn (User $student, int $index): array => [
+            $index + 1,
+            $student->name,
+            $student->siswaProfile?->divisi ?? '-',
+            $student->siswaProfile?->sekolah ?? '-',
+            $student->siswaProfile?->no_hp ?? '-',
+        ]);
+
+        $filename = 'siswa-pkl-' . $company->id . '-' . $this->attendanceService->now()->format('Ymd') . '.csv';
+
+        return $this->attendanceService->streamCsvDownload(
+            $filename,
+            ['No', 'Nama', 'Departemen', 'Sekolah', 'Nomor HP'],
+            $rows
+        );
     }
 }

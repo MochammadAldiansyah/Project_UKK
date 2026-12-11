@@ -38,7 +38,8 @@
                     class="flex flex-1 items-center gap-2.5 rounded-[10px] border border-[#dde6f1] bg-[#f8fafd] px-[13px] py-3 lg:w-[300px] lg:flex-none">
                     <img src="{{ asset('assets/image/lowongan/icon-location.svg') }}" alt=""
                         class="size-[19px] shrink-0" width="19" height="19">
-                    <input type="text" name="lokasi" placeholder="Masukkan Kota atau Wilayah"
+                    <input type="text" name="lokasi" value="{{ request('lokasi') }}"
+                        placeholder="Masukkan Kota atau Wilayah"
                         class="w-full bg-transparent text-sm text-[#3d444e] placeholder:text-[#667182] border-none focus-visible:ring-0">
                 </label>
 
@@ -235,13 +236,14 @@
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     {{-- Logo dan status --}}
                     <div class="flex items-center justify-between">
-                        <div class="flex size-[46px] shrink-0 items-center justify-center overflow-clip rounded-[11px]"
-                            style="background-color: {{ $item['logo_bg'] }}">
-                            <div class="{{ $item['logo_box'] }}">
-                                <img src="{{ asset('assets/image/lowongan/' . $item['logo']) }}"
-                                    alt="Logo {{ $item['perusahaan'] }}"
-                                    class="{{ $item['logo_img'] }}">
-                            </div>
+                        <div class="flex size-[46px] shrink-0 items-center justify-center overflow-clip rounded-[11px] bg-[#eaf1ff]">
+                            @if ($item['logo'])
+                                <img src="{{ $item['logo'] }}" alt="Logo {{ $item['perusahaan'] }}"
+                                    class="size-full object-cover">
+                            @else
+                                <span class="text-sm font-semibold text-[#2563eb]"
+                                    aria-hidden="true">{{ $item['inisial'] }}</span>
+                            @endif
                         </div>
                         <span
                             class="rounded-full bg-[#e9effd] px-[9px] py-[5px] text-[11px] font-semibold leading-[15px] text-[#1e4fbc]">{{ $item['mode'] }}</span>
@@ -285,29 +287,19 @@
                         </div>
                     </div>
 
-                    {{-- Dummy: hanya kartu pertama yang tersambung ke halaman detail --}}
-                    @if ($loop->first)
-                        <a href="{{ route('dashboard.siswa.lowongan.detail') }}"
-                            class="inline-flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
-                            Lihat Detail
-                            <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
-                                width="16" height="16">
-                        </a>
-                    @else
-                        <button type="button"
-                            class="inline-flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
-                            Lihat Detail
-                            <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
-                                width="16" height="16">
-                        </button>
-                    @endif
+                    <a href="{{ route('dashboard.siswa.lowongan.show', $item['id']) }}"
+                        class="inline-flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
+                        Lihat Detail
+                        <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt="" class="size-4"
+                            width="16" height="16">
+                    </a>
                 </article>
             @endforeach
             </div>
 
             {{-- Empty state --}}
             <div id="lowongan-kosong"
-                class="hidden flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
+                class="{{ count($lowongan) === 0 ? 'flex' : 'hidden' }} flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
                 <div class="flex size-[53px] shrink-0 items-center justify-center self-center rounded-[15px] bg-[#e9effd]">
                     <img src="{{ asset('assets/image/lowongan/icon-empty-search.svg') }}" alt=""
                         class="size-[27px]">
@@ -322,27 +314,44 @@
         </div>
 
         {{-- Paginasi --}}
-        <section id="lowongan-paginasi" class="flex flex-wrap items-center justify-between gap-4">
-            <p class="text-[13px] leading-[18px] text-[#566984]">Menampilkan 1–6 dari 9 lowongan</p>
+        @php
+            $pageCount = max(1, $pagination['last_page']);
+            $pageStart = max(1, min($pagination['current_page'] - 2, $pageCount - 4));
+            $pageEnd = min($pageCount, $pageStart + 4);
+            $navClass = 'flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white';
+            $disabledClass = 'pointer-events-none opacity-40';
+        @endphp
+
+        <section id="lowongan-paginasi"
+            class="{{ $pagination['total'] === 0 ? 'hidden' : 'flex' }} flex-wrap items-center justify-between gap-4">
+            <p class="text-[13px] leading-[18px] text-[#566984]">
+                @if ($pagination['total'] > 0)
+                    Menampilkan {{ $pagination['from'] }}–{{ $pagination['to'] }} dari {{ $pagination['total'] }} lowongan
+                @else
+                    0 dari 0 lowongan
+                @endif
+            </p>
 
             <div class="flex items-center gap-1.5">
-                <button type="button" aria-label="Halaman sebelumnya"
-                    class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white">
+                <a href="{{ request()->fullUrlWithQuery(['page' => max(1, $pagination['current_page'] - 1)]) }}"
+                    aria-label="Halaman sebelumnya"
+                    class="{{ $navClass }} {{ $pagination['current_page'] <= 1 ? $disabledClass : '' }}">
                     <img src="{{ asset('assets/image/lowongan/icon-prev.svg') }}" alt="" class="h-[10px] w-[6px]"
                         width="6" height="10">
-                </button>
+                </a>
 
-                <button type="button"
-                    class="flex size-9 items-center justify-center rounded-lg border border-[#2563eb] bg-[#2563eb] text-[13px] font-semibold leading-[18px] text-white">1</button>
+                @for ($page = $pageStart; $page <= $pageEnd; $page++)
+                    <a href="{{ request()->fullUrlWithQuery(['page' => $page]) }}"
+                        @if ($page === $pagination['current_page']) aria-current="page" @endif
+                        class="flex size-9 items-center justify-center rounded-lg border text-[13px] font-semibold leading-[18px] {{ $page === $pagination['current_page'] ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-[#e0e7f0] bg-white text-[#34445f]' }}">{{ $page }}</a>
+                @endfor
 
-                <button type="button"
-                    class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white text-[13px] font-semibold leading-[18px] text-[#34445f]">2</button>
-
-                <button type="button" aria-label="Halaman berikutnya"
-                    class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white">
+                <a href="{{ request()->fullUrlWithQuery(['page' => min($pageCount, $pagination['current_page'] + 1)]) }}"
+                    aria-label="Halaman berikutnya"
+                    class="{{ $navClass }} {{ $pagination['current_page'] >= $pageCount ? $disabledClass : '' }}">
                     <img src="{{ asset('assets/image/lowongan/icon-next.svg') }}" alt="" class="h-[10px] w-[6px]"
                         width="6" height="10">
-                </button>
+                </a>
             </div>
         </section>
     </div>
@@ -351,5 +360,4 @@
 
 @push('scripts')
     <script src="{{ asset('assets/js/lowongan-filter.js') }}"></script>
-    <script src="{{ asset('assets/js/lowongan-search.js') }}"></script>
 @endpush

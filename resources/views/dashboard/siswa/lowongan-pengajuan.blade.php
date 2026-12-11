@@ -2,8 +2,14 @@
 
 @section('page_title', 'Pengajuan PKL')
 
+@php
+    $pertanyaan = $lowongan['pertanyaan'] ?? [];
+@endphp
+
 @section('content')
-    <div class="flex flex-col gap-[48px] pt-[37px] font-inter" id="pengajuan" data-step="1">
+    <div class="flex flex-col gap-[48px] pt-[37px] font-inter" id="pengajuan" data-step="1"
+        data-store-url="{{ route('dashboard.siswa.lowongan.ajukan', $lowongan['id']) }}"
+        data-redirect-url="{{ route('dashboard.siswa.mitra-pkl') }}">
 
         {{-- Stepper --}}
         {{-- Garis pakai flex-1 supaya tetap nyambung di lebar layar apa pun (mobile 390px pun aman) --}}
@@ -28,6 +34,9 @@
                 @endforeach
             </div>
         </div>
+
+        <div id="pengajuan-form-error" role="alert"
+            class="hidden rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#b91c1c]"></div>
 
         {{-- Langkah 1: Data Profil & Dokumen --}}
         <div data-panel="1" style="display: flex" class="flex-col gap-6 lg:flex-row lg:items-start">
@@ -63,9 +72,12 @@
 
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
-                    {{-- Label + input dibungkus per tanggal biar di mobile nggak numpuk dua label di atas --}}
+                    {{-- Durasi mengikuti periode lowongan; siswa tidak mengubahnya sendiri. --}}
                     <div class="grid grid-cols-1 gap-x-4 gap-y-[12px] sm:grid-cols-2 sm:gap-y-[8px]">
-                        @foreach (['tanggal-mulai' => ['Tanggal Mulai', '20/11/2026'], 'tanggal-selesai' => ['Tanggal Selesai', '22/5/2027']] as $id => [$label, $nilai])
+                        @foreach ([
+                            'tanggal-mulai' => ['Tanggal Mulai', $lowongan['tanggal_mulai'] ? \Carbon\Carbon::parse($lowongan['tanggal_mulai'])->locale('id')->translatedFormat('d/m/Y') : '-'],
+                            'tanggal-selesai' => ['Tanggal Selesai', $lowongan['tanggal_selesai'] ? \Carbon\Carbon::parse($lowongan['tanggal_selesai'])->locale('id')->translatedFormat('d/m/Y') : '-'],
+                        ] as $id => [$label, $nilai])
                             <div class="flex flex-col gap-[6px]">
                                 <label for="{{ $id }}"
                                     class="text-[12px] font-medium leading-[15px] text-[#3d444e]">{{ $label }} :</label>
@@ -73,8 +85,7 @@
                                     class="relative flex items-center rounded-[6px] border border-[#8897ad] bg-white px-5 py-[7px]">
                                     <img src="{{ asset('assets/image/lowongan/icon-calendar.svg') }}" alt=""
                                         class="absolute left-5 h-[19px] w-[17.1px]" width="17.1" height="19">
-                                    {{-- ponytail: input teks biar format dd/mm/yyyy sama design; ganti type="date" kalau butuh datepicker --}}
-                                    <input type="text" id="{{ $id }}" value="{{ $nilai }}"
+                                    <input type="text" id="{{ $id }}" value="{{ $nilai }}" readonly
                                         class="h-[21px] w-full border-none bg-transparent pl-[28px] text-[12px] font-medium leading-[21px] text-[#667182] focus:outline-none">
                                 </div>
                             </div>
@@ -92,35 +103,40 @@
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[13px]">
-                        <p class="text-[16px] font-medium leading-[22px] text-[#3d444e]">Pilih yang sudah pernah kamu gunakan
-                        </p>
-                        <div class="flex flex-wrap items-center gap-x-[34px] gap-y-[12px]">
-                            @foreach (['Javascript' => true, 'Laravel' => false, 'React' => false] as $alat => $terpilih)
-                                <label class="flex cursor-pointer items-center gap-[9px]">
-                                    <span
-                                        class="flex size-[27px] shrink-0 items-center justify-center rounded-[3.2px] border border-[#ccd0e5] transition-colors has-[:checked]:border-[#306bff] has-[:checked]:bg-[#306bff] peer-focus-within:ring-2 peer-focus-within:ring-[#306bff]/40">
-                                        <input type="checkbox" class="peer sr-only" @checked($terpilih)>
-                                        <img src="{{ asset('assets/image/lowongan/icon-check.svg') }}" alt=""
-                                            class="hidden peer-checked:block" width="18" height="18">
-                                    </span>
-                                    <span class="text-[16px] leading-[22px] text-[#667182]">{{ $alat }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col gap-[3px]">
-                        <label for="jawaban-1" class="text-[16px] font-medium leading-[22px] text-[#3d444e]">Bagaimana
-                            kemampuan kamu membuat halaman web?</label>
-                        <textarea id="jawaban-1" rows="3" placeholder="Tulis Jawaban"
-                            class="h-[94px] w-full resize-none rounded-lg border border-[#8897ad] px-[9px] py-[8px] text-[14px] leading-5 tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none"></textarea>
-                    </div>
-
-                    <div class="flex flex-col gap-[3px]">
-                        <label for="jawaban-2" class="text-[16px] font-medium leading-[22px] text-[#3d444e]">Ceritakan satu
-                            proyek web yang pernah kamu buat</label>
-                        <textarea id="jawaban-2" rows="3" placeholder="Tulis Jawaban"
-                            class="h-[94px] w-full resize-none rounded-lg border border-[#8897ad] px-[9px] py-[8px] text-[14px] leading-5 tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none"></textarea>
+                        @forelse ($pertanyaan as $index => $tanya)
+                            @if (($tanya['tipe'] ?? 'esai') === 'pilihan_ganda')
+                                <div class="flex flex-col gap-[13px]" data-jawaban-radio-group="{{ $index }}">
+                                    <p class="text-[16px] font-medium leading-[22px] text-[#3d444e]">
+                                        {{ $tanya['pertanyaan'] }}</p>
+                                    <div class="flex flex-wrap items-center gap-x-[34px] gap-y-[12px]">
+                                        @foreach (($tanya['opsi'] ?? []) as $opsi)
+                                            <label class="flex cursor-pointer items-center gap-[9px]">
+                                                <span
+                                                    class="flex size-[27px] shrink-0 items-center justify-center rounded-[3.2px] border border-[#ccd0e5] transition-colors has-[:checked]:border-[#306bff] has-[:checked]:bg-[#306bff]">
+                                                    <input type="radio" name="pertanyaan-{{ $index }}"
+                                                        value="{{ $opsi }}" class="peer sr-only">
+                                                    <img src="{{ asset('assets/image/lowongan/icon-check.svg') }}"
+                                                        alt="" class="hidden peer-checked:block" width="18"
+                                                        height="18">
+                                                </span>
+                                                <span class="text-[16px] leading-[22px] text-[#667182]">{{ $opsi }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @else
+                                <div class="flex flex-col gap-[3px]">
+                                    <label for="jawaban-{{ $index }}"
+                                        class="text-[16px] font-medium leading-[22px] text-[#3d444e]">{{ $tanya['pertanyaan'] }}</label>
+                                    <textarea id="jawaban-{{ $index }}" rows="3" data-jawaban-input
+                                        data-jawaban-index="{{ $index }}" placeholder="Tulis Jawaban"
+                                        class="h-[94px] w-full resize-none rounded-lg border border-[#8897ad] px-[9px] py-[8px] text-[14px] leading-5 tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none"></textarea>
+                                </div>
+                            @endif
+                        @empty
+                            <p class="text-[14px] leading-5 text-[#667182]">Lowongan ini tidak menyertakan pertanyaan
+                                tambahan.</p>
+                        @endforelse
                     </div>
                 </section>
 
@@ -161,39 +177,16 @@
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
                     <div class="flex flex-col gap-[13px]">
-                        <p class="text-[16px] font-medium leading-[22px] text-[#3d444e]">Pilih yang sudah pernah kamu gunakan
-                        </p>
-                        <div class="flex flex-wrap items-center gap-x-[34px] gap-y-[12px]">
-                            @foreach (['Javascript' => true, 'Laravel' => false, 'React' => false] as $alat => $terpilih)
-                                <div class="flex items-center gap-[9px]">
-                                    <span
-                                        class="flex size-[27px] shrink-0 items-center justify-center rounded-[3.2px] border {{ $terpilih ? 'border-[#306bff] bg-[#306bff]' : 'border-[#ccd0e5]' }}">
-                                        @if ($terpilih)
-                                            <img src="{{ asset('assets/image/lowongan/icon-check.svg') }}" alt=""
-                                                class="size-[18px]" width="18" height="18">
-                                        @endif
-                                    </span>
-                                    <span class="text-[16px] leading-[22px] text-[#667182]">{{ $alat }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col gap-[3px]">
-                        <p class="text-[16px] font-medium leading-[22px] text-[#3d444e]">Bagaimana kemampuan kamu membuat
-                            halaman web?</p>
-                        <p class="text-[16px] leading-[19px] tracking-[0.16px] text-[#667182]">Saya pernah membuat aplikasi
-                            web dengan fitur seperti formulir, pencarian, dan data dari database, memakai HTML, CSS,
-                            JavaScript, dan Git. Saya terbiasa memperbaiki bug dari masukan guru.</p>
-                    </div>
-
-                    <div class="flex flex-col gap-[3px]">
-                        <p class="text-[16px] font-medium leading-[22px] text-[#3d444e]">Ceritakan satu proyek web yang
-                            pernah kamu buat</p>
-                        <p class="text-[16px] leading-[19px] tracking-[0.16px] text-[#667182]">Di kelas XI, kelompok saya
-                            membuat website peminjaman buku perpustakaan sekolah. Bagian saya membuat halaman daftar buku
-                            dan formulir peminjaman. Dari proyek ini saya belajar bekerja dalam tim dan memperbaiki bug dari
-                            masukan guru.</p>
+                        @forelse ($pertanyaan as $index => $tanya)
+                            <div class="flex flex-col gap-[3px]">
+                                <p class="text-[16px] font-medium leading-[22px] text-[#3d444e]">{{ $tanya['pertanyaan'] }}</p>
+                                <p data-jawaban-review="{{ $index }}"
+                                    class="text-[16px] leading-[19px] tracking-[0.16px] text-[#667182]">-</p>
+                            </div>
+                        @empty
+                            <p class="text-[16px] leading-[19px] tracking-[0.16px] text-[#667182]">Tidak ada pertanyaan
+                                tambahan untuk lowongan ini.</p>
+                        @endforelse
                     </div>
                 </section>
 
@@ -204,7 +197,7 @@
                             width="16" height="16">
                         Kembali
                     </button>
-                    <button type="button"
+                    <button type="button" data-submit-pengajuan
                         class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 py-3 text-[14px] font-medium leading-4 text-white transition-colors hover:bg-[#1e4fbc]">
                         Kirim Lamaran
                         <img src="{{ asset('assets/image/lowongan/icon-arrow-right-blue.svg') }}" alt=""

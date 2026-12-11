@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\PlacementStatus;
 use App\Models\Absensi;
 use App\Models\Perusahaan;
 use App\Models\User;
@@ -116,6 +117,34 @@ class AttendanceService
     public function findCompanyForStudent(User $student): ?Perusahaan
     {
         return $this->contextService->findCompanyForStudent($student);
+    }
+
+    /**
+     * Menentukan status pelaksanaan PKL siswa (Scheduled, Active, Completed).
+     */
+    public function placementStatus(User $student, ?CarbonInterface $now = null): PlacementStatus
+    {
+        return $this->contextService->placementStatus($student, $now);
+    }
+
+    /**
+     * Menentukan periode pelaksanaan PKL siswa, atau null bila belum ditetapkan.
+     *
+     * @return array{start: Carbon, end: Carbon}|null
+     */
+    public function placementPeriod(User $student): ?array
+    {
+        return $this->contextService->placementPeriod($student);
+    }
+
+    /**
+     * Memastikan siswa berada pada periode PKL aktif sebelum mencatat aktivitas baru.
+     *
+     * @throws ValidationException
+     */
+    public function ensurePlacementAllowsActivity(User $student, ?CarbonInterface $now = null): void
+    {
+        $this->contextService->ensurePlacementAllowsActivity($student, $now);
     }
 
     /**

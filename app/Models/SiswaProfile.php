@@ -22,6 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $nisn
  * @property string|null $kelas
  * @property string|null $sekolah
+ * @property string|null $no_hp
+ * @property string|null $pembimbing_sekolah
+ * @property string|null $pembimbing_sekolah_hp
+ * @property string|null $pembimbing_industri
+ * @property string|null $pembimbing_industri_hp
  * @property string $divisi
  * @property string|null $jam_masuk_mulai
  * @property string|null $jam_masuk_selesai
@@ -51,6 +56,11 @@ class SiswaProfile extends Model
         'nisn',
         'kelas',
         'sekolah',
+        'no_hp',
+        'pembimbing_sekolah',
+        'pembimbing_sekolah_hp',
+        'pembimbing_industri',
+        'pembimbing_industri_hp',
         'divisi',
         'jam_masuk_mulai',
         'jam_masuk_selesai',

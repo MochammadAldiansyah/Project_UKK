@@ -108,10 +108,12 @@ class User extends Authenticatable
      */
     public function profileSubtitle(): string
     {
-        $class = $this->siswaProfile?->kelas ?? $this->kelas ?? 'XII RPL 1';
-        $school = $this->siswaProfile?->sekolah ?? $this->sekolah ?? 'SMK Antariksa 1 Sidoarjo';
+        $parts = array_filter([
+            $this->siswaProfile?->kelas,
+            $this->siswaProfile?->sekolah,
+        ], static fn (?string $part): bool => $part !== null && trim($part) !== '');
 
-        return "{$class} • {$school}";
+        return $parts !== [] ? implode(' • ', $parts) : '-';
     }
 
     /**

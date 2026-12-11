@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\PengajuanStatus;
+use App\Enums\PlacementStatus;
 use App\Http\Requests\Siswa\StorePengajuanRequest;
 use App\Models\Lowongan;
 use App\Models\Pengajuan;
@@ -35,33 +37,26 @@ class SiswaLowonganController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
-        $vacancies = $this->lowonganService->listActiveVacancies([
-            'search' => $request->query('search'),
-            'divisi' => $request->query('divisi'),
-            'lokasi' => $request->query('lokasi'),
-            'mode_kerja' => $request->query('mode_kerja'),
-        ]);
+        $filters = $this->vacancyFilters($request);
 
-        if (!$request->expectsJson()) {
-            $mapped = $vacancies->map(fn(Lowongan $item): array => [
-                'id' => $item->id,
-                'posisi' => $item->posisi,
-                'perusahaan' => $item->perusahaan?->nama ?? '-',
-                'industri' => $item->divisi,
-                'mode' => $item->mode_kerja,
-                'logo' => 'arunika.png',
-                'logo_box' => 'relative shrink-0 size-[46px]',
-                'logo_img' => 'absolute inset-0 size-full max-w-none object-cover',
-                'logo_bg' => '#eaf1ff',
-                'lokasi' => $item->lokasi ?? $item->perusahaan?->alamat ?? '-',
-                'jurusan' => $item->divisi,
-                'periode' => ($item->tanggal_mulai && $item->tanggal_selesai)
-                    ? $item->tanggal_mulai->locale('id')->translatedFormat('d M') . '–' . $item->tanggal_selesai->locale('id')->translatedFormat('d M Y')
-                    : 'Fleksibel',
-            ])->values()->all();
+        if (! $request->expectsJson()) {
+            $paginator = $this->lowonganService->paginateActiveVacancies($filters, 6);
 
-            return view('dashboard.siswa.lowongan', ['lowongan' => $mapped]);
+            return view('dashboard.siswa.lowongan', [
+                'lowongan' => collect($paginator->items())
+                    ->map(fn(Lowongan $item): array => $this->mapVacancyCard($item))
+                    ->values(),
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'total' => $paginator->total(),
+                    'from' => $paginator->firstItem() ?? 0,
+                    'to' => $paginator->lastItem() ?? 0,
+                ],
+            ]);
         }
+
+        $vacancies = $this->lowonganService->listActiveVacancies($filters);
 
         return response()->json([
             'lowongans' => $vacancies
@@ -71,15 +66,116 @@ class SiswaLowonganController extends Controller
     }
 
     /**
-     * Menampilkan detail satu lowongan PKL aktif dalam format JSON.
+     * Menyusun filter pencarian lowongan dari query string halaman Cari Lowongan,
+     * termasuk checkbox kompetensi keahlian dan tempat kerja yang dikirim sebagai array.
+     *
+     * @return array{search: string|null, divisi: string|null, lokasi: string|null, mode_kerja: string|null}
      */
-    public function show(Lowongan $lowongan): JsonResponse
+    private function vacancyFilters(Request $request): array
     {
-        abort_if(!$lowongan->is_active, 404, 'Lowongan tidak ditemukan.');
+        $pickFirst = static function (mixed $value): ?string {
+            if (is_array($value)) {
+                $first = collect($value)->filter(fn (mixed $item): bool => trim((string) $item) !== '')->first();
+
+                return $first !== null ? trim((string) $first) : null;
+            }
+
+            $string = trim((string) $value);
+
+            return $string !== '' ? $string : null;
+        };
+
+        return [
+            'search' => $pickFirst($request->query('search')),
+            'divisi' => $pickFirst($request->query('kompetensi')),
+            'lokasi' => $pickFirst($request->query('lokasi')),
+            'mode_kerja' => $pickFirst($request->query('tempat_kerja')),
+        ];
+    }
+
+    /**
+     * Memetakan satu lowongan ke struktur kartu halaman Cari Lowongan sesuai desain.
+     *
+     * @return array<string, mixed>
+     */
+    private function mapVacancyCard(Lowongan $item): array
+    {
+        $company = $item->perusahaan;
+
+        return [
+            'id' => $item->id,
+            'posisi' => $item->posisi,
+            'perusahaan' => $company?->nama ?? '-',
+            'industri' => $company?->industri ?? $item->divisi,
+            'logo' => $company?->logoUrl(),
+            'inisial' => $company?->inisial() ?? 'P',
+            'mode' => $item->mode_kerja,
+            'lokasi' => $item->lokasi ?? $company?->alamat ?? '-',
+            'jurusan' => ! empty($item->kompetensi) ? implode(', ', $item->kompetensi) : $item->divisi,
+            'periode' => ($item->tanggal_mulai && $item->tanggal_selesai)
+                ? $item->tanggal_mulai->locale('id')->translatedFormat('d M') . '–' . $item->tanggal_selesai->locale('id')->translatedFormat('d M Y')
+                : 'Fleksibel',
+        ];
+    }
+
+    /**
+     * Menampilkan detail satu lowongan PKL aktif (JSON untuk AJAX,
+     * atau halaman Detail Lowongan untuk permintaan HTML biasa).
+     */
+    public function show(Request $request, Lowongan $lowongan): View|JsonResponse
+    {
+        abort_if(! $lowongan->is_active, 404, 'Lowongan tidak ditemukan.');
+
+        if (! $request->expectsJson()) {
+            return view('dashboard.siswa.lowongan-detail', [
+                'lowongan' => $this->lowonganService->formatVacancy($lowongan),
+                'sudahMengajukan' => $this->hasApplied($request->user(), $lowongan),
+            ]);
+        }
 
         return response()->json([
             'lowongan' => $this->lowonganService->formatVacancy($lowongan),
         ]);
+    }
+
+    /**
+     * Menampilkan halaman formulir pengajuan PKL untuk satu lowongan aktif.
+     */
+    public function pengajuan(Request $request, Lowongan $lowongan): View
+    {
+        abort_if(! $lowongan->is_active, 404, 'Lowongan tidak ditemukan.');
+
+        /** @var User $student */
+        $student = $request->user();
+        $student->load('siswaProfile');
+
+        return view('dashboard.siswa.lowongan-pengajuan', [
+            'lowongan' => $this->lowonganService->formatVacancy($lowongan),
+            'profilSiswa' => [
+                'nama' => $student->name,
+                'nisn' => $student->siswaProfile?->nisn,
+                'kelas' => $student->siswaProfile?->kelas,
+                'sekolah' => $student->siswaProfile?->sekolah,
+                'kompetensi' => $student->siswaProfile?->divisi,
+                'no_hp' => $student->siswaProfile?->no_hp,
+                'email' => $student->email,
+                'pembimbing_sekolah' => $student->siswaProfile?->pembimbing_sekolah,
+                'pembimbing_sekolah_hp' => $student->siswaProfile?->pembimbing_sekolah_hp,
+            ],
+        ]);
+    }
+
+    /**
+     * Memeriksa apakah siswa sudah memiliki pengajuan aktif pada lowongan tertentu,
+     * agar halaman detail & formulir tidak mengizinkan pengajuan ganda.
+     */
+    private function hasApplied(User $student, Lowongan $lowongan): bool
+    {
+        return Pengajuan::query()
+            ->where('user_id', $student->id)
+            ->where('lowongan_id', $lowongan->id)
+            ->whereIn('status', [PengajuanStatus::Pending->value, PengajuanStatus::Diterima->value])
+            ->exists();
     }
 
     /**
@@ -108,13 +204,9 @@ class SiswaLowonganController extends Controller
      */
     public function mitra(Request $request): View|JsonResponse
     {
-        if (!$request->expectsJson()) {
-            return view('dashboard.siswa.mitra-pkl');
-        }
-
         /** @var User $student */
         $student = $request->user();
-        $student->load('siswaProfile.perusahaan');
+        $student->load('siswaProfile.perusahaan', 'siswaProfile.lowongan');
         $company = $this->attendanceService->findCompanyForStudent($student);
         $schedule = $company !== null
             ? $this->attendanceService->resolveScheduleForStudent($student, $company)
@@ -124,9 +216,19 @@ class SiswaLowonganController extends Controller
             ->with(['user.siswaProfile', 'lowongan', 'perusahaan'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->get()
-            ->map(fn(Pengajuan $pengajuan): array => $this->lowonganService->formatApplication($pengajuan))
-            ->values();
+            ->get();
+
+        if (! $request->expectsJson()) {
+            return view('dashboard.siswa.mitra-pkl', [
+                'mitra' => $company !== null ? $this->buildMitraViewData($student, $company, $schedule) : null,
+                'pengajuans' => $applications
+                    ->map(fn (Pengajuan $pengajuan): array => $this->mapApplicationCard($pengajuan))
+                    ->values(),
+                'pengajuanAktif' => $applications->filter(
+                    fn (Pengajuan $pengajuan): bool => $pengajuan->status === PengajuanStatus::Pending
+                )->count(),
+            ]);
+        }
 
         return response()->json([
             'has_active_placement' => $company !== null,
@@ -138,8 +240,129 @@ class SiswaLowonganController extends Controller
                 'tanggal_mulai_pkl' => $student->siswaProfile?->tanggal_mulai_pkl?->toDateString(),
                 'jadwal' => $schedule,
             ] : null,
-            'pengajuans' => $applications,
+            'pengajuans' => $applications
+                ->map(fn(Pengajuan $pengajuan): array => $this->lowonganService->formatApplication($pengajuan))
+                ->values(),
         ]);
+    }
+
+    /**
+     * Menyusun data kartu "Mitra Aktif" sesuai struktur yang dipakai desain halaman.
+     *
+     * @param  array{jam_masuk_mulai: string, jam_masuk_selesai: string, jam_pulang: string}|null  $schedule
+     * @return array<string, mixed>
+     */
+    private function buildMitraViewData(User $student, Perusahaan $company, ?array $schedule): array
+    {
+        $profile = $student->siswaProfile;
+        $lowongan = $student->siswaProfile?->lowongan;
+
+        $period = $this->attendanceService->placementPeriod($student);
+
+        return [
+            'perusahaan_id' => $company->id,
+            // Teks status mempertahankan penamaan desain kartu "Mitra Aktif",
+            // dengan penanda tambahan saat periode PKL belum dimulai atau sudah selesai.
+            'status' => match ($this->attendanceService->placementStatus($student)) {
+                PlacementStatus::Scheduled => 'Mitra PKL Aktif (Belum Dimulai)',
+                PlacementStatus::Completed => 'Mitra PKL Aktif (PKL Selesai)',
+                PlacementStatus::Terminated => 'Mitra PKL Aktif (Dihentikan)',
+                default => 'Mitra PKL Aktif',
+            },
+            'nama' => $company->nama,
+            'industri' => $company->industri ?? '-',
+            'logo' => $company->logoUrl(),
+            'inisial' => $company->inisial(),
+            'ringkasan' => [
+                [
+                    ['label' => 'Periode PKL', 'nilai' => $period !== null
+                        ? $period['start']->locale('id')->translatedFormat('d/m/Y') . ' - ' . $period['end']->locale('id')->translatedFormat('d/m/Y')
+                        : '-'],
+                    $this->withSecondary('Pembimbing Sekolah', $profile?->pembimbing_sekolah, $profile?->pembimbing_sekolah_hp),
+                ],
+                [
+                    ['label' => 'Posisi PKL', 'nilai' => $lowongan?->posisi ?? '-'],
+                    ['label' => 'Tempat Kerja', 'nilai' => $lowongan?->mode_kerja ?? '-'],
+                ],
+                [
+                    $this->withSecondary('Pembimbing Industri', $profile?->pembimbing_industri, $profile?->pembimbing_industri_hp),
+                    ['label' => 'Lokasi PKL', 'nilai' => $lowongan?->lokasi ?? $company->alamat ?? '-'],
+                ],
+            ],
+            'jadwal' => $this->buildWeeklySchedule($schedule, $company),
+        ];
+    }
+
+    /**
+     * Menyusun satu baris ringkasan yang hanya menyertakan nilai sekunder (mis. nomor HP)
+     * bila benar-benar terisi, agar desain tidak menampilkan titik pemisah kosong.
+     *
+     * @return array{label: string, nilai: string, kedua?: string}
+     */
+    private function withSecondary(string $label, ?string $value, ?string $secondary): array
+    {
+        $row = [
+            'label' => $label,
+            'nilai' => $value !== null && trim($value) !== '' ? $value : '-',
+        ];
+
+        if ($secondary !== null && trim($secondary) !== '') {
+            $row['kedua'] = $secondary;
+        }
+
+        return $row;
+    }
+
+    /**
+     * Menyusun jadwal jam kerja mingguan (Senin s/d Minggu) memakai jam kerja efektif siswa.
+     *
+     * @param  array{jam_masuk_mulai: string, jam_masuk_selesai: string, jam_pulang: string}|null  $schedule
+     * @return list<array{hari: string, sesi: string, jam: string, aktif?: bool}>
+     */
+    private function buildWeeklySchedule(?array $schedule, Perusahaan $company): array
+    {
+        $schedule ??= [
+            'jam_masuk_mulai' => $company->jamMasukMulaiFormatted(),
+            'jam_masuk_selesai' => $company->jamMasukSelesaiFormatted(),
+            'jam_pulang' => $company->jamPulangFormatted(),
+        ];
+
+        $todayName = $this->attendanceService->now()->locale('id')->translatedFormat('l');
+
+        return collect(['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu'])
+            ->map(fn (string $hari): array => [
+                'hari' => $hari,
+                'sesi' => 'Sesi 1',
+                'jam' => "Jam {$schedule['jam_masuk_selesai']} - {$schedule['jam_pulang']} WIB",
+                'aktif' => $hari === $todayName,
+            ])
+            ->all();
+    }
+
+    /**
+     * Memetakan satu pengajuan ke struktur kartu riwayat pada halaman Mitra PKL.
+     *
+     * @return array<string, mixed>
+     */
+    private function mapApplicationCard(Pengajuan $pengajuan): array
+    {
+        $company = $pengajuan->perusahaan;
+        $lowongan = $pengajuan->lowongan;
+
+        return [
+            'id' => $pengajuan->id,
+            'posisi' => $lowongan?->posisi ?? '-',
+            'perusahaan' => $company?->nama ?? '-',
+            'industri' => $company?->industri ?? '-',
+            'logo' => $company?->logoUrl(),
+            'inisial' => $company?->inisial() ?? 'P',
+            'mode' => $lowongan?->mode_kerja ?? '-',
+            'lokasi' => $lowongan?->lokasi ?? $company?->alamat ?? '-',
+            'jurusan' => $lowongan?->divisi ?? '-',
+            'tanggal' => $pengajuan->created_at?->locale('id')->translatedFormat('d/m/Y') ?? '-',
+            'status' => $pengajuan->status->label(),
+            'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
+        ];
     }
 
     /**
@@ -148,10 +371,6 @@ class SiswaLowonganController extends Controller
      */
     public function perusahaanIndex(Request $request): View|JsonResponse
     {
-        if (!$request->expectsJson()) {
-            return view('dashboard.siswa.perusahaan');
-        }
-
         $search = trim((string) $request->query('search', ''));
         $lokasi = trim((string) $request->query('lokasi', ''));
 
@@ -160,34 +379,84 @@ class SiswaLowonganController extends Controller
             ->when($search !== '', fn($query) => $query->where('nama', 'like', "%{$search}%"))
             ->when($lokasi !== '', fn($query) => $query->where('alamat', 'like', "%{$lokasi}%"))
             ->orderBy('nama')
-            ->get()
-            ->map(fn(Perusahaan $company): array => [
-                'id' => $company->id,
-                'nama' => $company->nama,
-                'alamat' => $company->alamat ?? '-',
-                'lowongan_aktif_count' => $company->lowongan_aktif_count,
-                'jam_kerja' => [
-                    'jam_masuk_mulai' => $company->jamMasukMulaiFormatted(),
-                    'jam_masuk_selesai' => $company->jamMasukSelesaiFormatted(),
-                    'jam_pulang' => $company->jamPulangFormatted(),
-                ],
-            ])
-            ->values();
+            ->get();
 
-        return response()->json(['perusahaans' => $companies]);
+        if (! $request->expectsJson()) {
+            return view('dashboard.siswa.perusahaan', [
+                'perusahaans' => $companies
+                    ->map(fn(Perusahaan $company): array => $this->mapCompanyCard($company))
+                    ->values(),
+                'lokasi' => $lokasi,
+            ]);
+        }
+
+        return response()->json([
+            'perusahaans' => $companies
+                ->map(fn(Perusahaan $company): array => [
+                    'id' => $company->id,
+                    'nama' => $company->nama,
+                    'alamat' => $company->alamat ?? '-',
+                    'lowongan_aktif_count' => $company->lowongan_aktif_count,
+                    'jam_kerja' => [
+                        'jam_masuk_mulai' => $company->jamMasukMulaiFormatted(),
+                        'jam_masuk_selesai' => $company->jamMasukSelesaiFormatted(),
+                        'jam_pulang' => $company->jamPulangFormatted(),
+                    ],
+                ])
+                ->values(),
+        ]);
     }
 
     /**
-     * Menampilkan detail satu perusahaan beserta daftar lowongan aktifnya (JSON).
+     * Memetakan satu perusahaan ke struktur kartu halaman Daftar Perusahaan.
+     *
+     * @return array<string, mixed>
      */
-    public function perusahaanShow(Perusahaan $perusahaan): JsonResponse
+    private function mapCompanyCard(Perusahaan $company): array
+    {
+        return [
+            'id' => $company->id,
+            'nama' => $company->nama,
+            'industri' => $company->industri ?? '-',
+            'logo' => $company->logoUrl(),
+            'inisial' => $company->inisial(),
+            'lokasi' => $company->alamat ?? '-',
+            'lowongan' => $company->lowongan_aktif_count > 0 ? $company->lowongan_aktif_count : null,
+        ];
+    }
+
+    /**
+     * Menampilkan detail satu perusahaan beserta daftar lowongan aktifnya
+     * (JSON untuk AJAX, atau halaman Detail Perusahaan untuk permintaan HTML biasa).
+     */
+    public function perusahaanShow(Request $request, Perusahaan $perusahaan): View|JsonResponse
     {
         $vacancies = $perusahaan->lowongans()
             ->where('is_active', true)
             ->orderByDesc('created_at')
-            ->get()
-            ->map(fn(Lowongan $lowongan): array => $this->lowonganService->formatVacancy($lowongan))
-            ->values();
+            ->get();
+
+        if (! $request->expectsJson()) {
+            return view('dashboard.siswa.perusahaan-detail', [
+                'perusahaan' => [
+                    'id' => $perusahaan->id,
+                    'nama' => $perusahaan->nama,
+                    'industri' => $perusahaan->industri ?? '-',
+                    'logo' => $perusahaan->logoUrl(),
+                    'inisial' => $perusahaan->inisial(),
+                    'lowongan_tersedia' => $vacancies->count(),
+                    'lokasi' => $perusahaan->alamat ?? '-',
+                    'deskripsi' => $perusahaan->deskripsi,
+                    'didirikan' => $perusahaan->didirikan,
+                    'ukuran' => $perusahaan->ukuran,
+                    'situs' => $perusahaan->situs,
+                    'alamat' => $perusahaan->alamat ?? '-',
+                ],
+                'lowongan' => $vacancies
+                    ->map(fn(Lowongan $item): array => $this->mapVacancyCard($item))
+                    ->values(),
+            ]);
+        }
 
         return response()->json([
             'perusahaan' => [
@@ -200,7 +469,9 @@ class SiswaLowonganController extends Controller
                     'jam_pulang' => $perusahaan->jamPulangFormatted(),
                 ],
             ],
-            'lowongans' => $vacancies,
+            'lowongans' => $vacancies
+                ->map(fn(Lowongan $lowongan): array => $this->lowonganService->formatVacancy($lowongan))
+                ->values(),
         ]);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\PlacementStatus;
 use App\Http\Requests\Attendance\StoreLeaveRequest;
 use App\Models\Perusahaan;
 use App\Models\User;
@@ -83,6 +84,8 @@ class SiswaDashboardController extends Controller
                 ],
                 'hasTodayJournal' => false,
                 'todayLabel' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
+                'placementLabel' => '• Belum Memiliki Mitra PKL',
+                'placementMode' => '-',
             ]);
         }
 
@@ -106,6 +109,13 @@ class SiswaDashboardController extends Controller
             'journalSummary' => $journalSummary,
             'hasTodayJournal' => $hasTodayJournal,
             'todayLabel' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
+            'placementLabel' => '• ' . match ($this->attendanceService->placementStatus($student, $now)) {
+                PlacementStatus::Scheduled => 'Menunggu Periode PKL Dimulai',
+                PlacementStatus::Completed => 'Telah Menyelesaikan PKL',
+                PlacementStatus::Terminated => 'PKL Dihentikan',
+                default => 'Sedang Aktif Menjalani PKL',
+            },
+            'placementMode' => $student->siswaProfile?->lowongan?->mode_kerja ?? '-',
         ]);
     }
 

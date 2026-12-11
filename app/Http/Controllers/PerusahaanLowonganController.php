@@ -242,7 +242,9 @@ class PerusahaanLowonganController extends Controller
                 ? $item->tanggal_mulai->locale('id')->translatedFormat('d M') . ' - ' . $item->tanggal_selesai->locale('id')->translatedFormat('d M Y')
                 : 'Fleksibel',
             'kuota' => "{$item->diterima_count}/{$item->kuota}",
+            'kuota_raw' => $item->kuota,
             'pengajuan' => $item->total_pengajuan_count,
+            'status' => $item->status?->value ?? LowonganStatus::Dibuka->value,
         ];
 
         $resolveStatus = static fn (Lowongan $item): LowonganStatus => $item->status

@@ -3,42 +3,11 @@
 @section('page_title', 'Detail Perusahaan')
 
 @php
-    // Data dummy (slicing). Halaman detail perusahaan belum punya backend.
-    $perusahaan = [
-        'nama' => 'PT Arunika Digital Nusantara',
-        'industri' => 'Teknologi Informasi',
-        'logo' => 'arunika.png',
-        'lowongan_tersedia' => 3,
-        'lokasi' => 'Surabaya, Jawa Timur',
-        'deskripsi' => 'Perusahaan pengembang aplikasi web untuk UMKM dan lembaga pendidikan di Jawa Timur.',
-        'didirikan' => 'Tahun 2002',
-        'ukuran' => '-',
-        'situs' => 'Situs PT Arunika Digital Nusantara',
-        'alamat' => 'Jl. Raya Jemursari 76, Surabaya',
-    ];
-
     $statistik = [
-        ['label' => 'Didirikan', 'nilai' => $perusahaan['didirikan']],
-        ['label' => 'Ukuran Perusahaan', 'nilai' => $perusahaan['ukuran']],
-        ['label' => 'Industri', 'nilai' => $perusahaan['industri']],
-        ['label' => 'Situs Web', 'nilai' => $perusahaan['situs']],
-    ];
-
-    $lowongan = [
-        [
-            'posisi' => 'Software Development',
-            'mode' => 'WFH',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'jurusan' => 'RPL',
-            'periode' => '1–23 Des 2026',
-        ],
-        [
-            'posisi' => 'Software Development',
-            'mode' => 'WFH',
-            'lokasi' => 'Surabaya, Jawa Timur',
-            'jurusan' => 'RPL',
-            'periode' => '1–23 Des 2026',
-        ],
+        ['label' => 'Didirikan', 'nilai' => $perusahaan['didirikan'] ?? '-'],
+        ['label' => 'Ukuran Perusahaan', 'nilai' => $perusahaan['ukuran'] ?? '-'],
+        ['label' => 'Industri', 'nilai' => $perusahaan['industri'] ?? '-'],
+        ['label' => 'Situs Web', 'nilai' => $perusahaan['situs'] ?? '-'],
     ];
 @endphp
 
@@ -81,9 +50,14 @@
                 <article
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[19px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex items-start gap-[14px]">
-                        <img src="{{ asset('assets/image/lowongan/' . $perusahaan['logo']) }}"
-                            alt="Logo {{ $perusahaan['nama'] }}" class="size-[72px] shrink-0 object-contain" width="72"
-                            height="72">
+                        @if ($perusahaan['logo'])
+                            <img src="{{ $perusahaan['logo'] }}" alt="Logo {{ $perusahaan['nama'] }}"
+                                class="size-[72px] shrink-0 rounded-[11px] object-cover" width="72" height="72">
+                        @else
+                            <span
+                                class="flex size-[72px] shrink-0 items-center justify-center rounded-[11px] bg-[#eaf1ff] text-xl font-semibold text-[#2563eb]"
+                                aria-hidden="true">{{ $perusahaan['inisial'] }}</span>
+                        @endif
                         <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
                             <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $perusahaan['nama'] }}</h2>
                             <p class="text-[13px] font-semibold leading-[18px] text-[#34445f]">{{ $perusahaan['industri'] }}
@@ -111,7 +85,7 @@
                 <section
                     class="flex flex-col gap-[6px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[21px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Perusahaan</h2>
-                    <p class="text-sm leading-[22px] text-[#667182]">{{ $perusahaan['deskripsi'] }}</p>
+                    <p class="text-sm leading-[22px] text-[#667182]">{{ $perusahaan['deskripsi'] ?: 'Belum ada deskripsi perusahaan.' }}</p>
                 </section>
 
                 {{-- Statistik perusahaan --}}
@@ -123,11 +97,15 @@
                             <div class="h-px w-full bg-[#e9eff7]"></div>
 
                             @if ($item['label'] === 'Situs Web')
-                                {{-- ponytail: situs perusahaan belum ada; isi URL asli begitu tersedia --}}
-                                <a href="#"
-                                    class="text-[13px] leading-[18px] text-[#2563eb] underline underline-offset-2">
-                                    {{ $item['nilai'] }}
-                                </a>
+                                @if ($item['nilai'] !== '-')
+                                    <a href="{{ \Illuminate\Support\Str::startsWith($item['nilai'], ['http://', 'https://']) ? $item['nilai'] : 'https://' . $item['nilai'] }}"
+                                        target="_blank" rel="noopener"
+                                        class="text-[13px] leading-[18px] text-[#2563eb] underline underline-offset-2">
+                                        {{ \Illuminate\Support\Str::limit($item['nilai'], 40) }}
+                                    </a>
+                                @else
+                                    <p class="text-[13px] leading-[18px] text-[#667182]">-</p>
+                                @endif
                             @else
                                 <p class="text-[13px] leading-[18px] text-[#667182]">{{ $item['nilai'] }}</p>
                             @endif
@@ -191,33 +169,30 @@
                                             class="text-[13px] leading-[18px] text-[#465872]">{{ $item['periode'] }}</span>
                                     </div>
                                 </div>
+
+                                <a href="{{ route('dashboard.siswa.lowongan.show', $item['id']) }}"
+                                    class="inline-flex h-[38px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e9effd] px-4 text-xs font-medium leading-[16px] tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
+                                    Lihat Detail
+                                    <img src="{{ asset('assets/image/lowongan/icon-arrow-right.svg') }}" alt=""
+                                        class="size-4" width="16" height="16">
+                                </a>
                             </article>
                         @endforeach
                     </div>
+
+                    @if ($lowongan->isEmpty())
+                        <div
+                            class="flex flex-col items-center gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
+                            <div class="flex size-[53px] shrink-0 items-center justify-center rounded-[15px] bg-[#e9effd]">
+                                <img src="{{ asset('assets/image/lowongan/icon-empty-search.svg') }}" alt=""
+                                    class="size-[27px]" width="27" height="27">
+                            </div>
+                            <p class="text-[20px] font-bold leading-[28px] text-[#172640]">Belum ada lowongan aktif</p>
+                            <p class="text-sm leading-5 text-[#566984]">Perusahaan ini belum membuka lowongan PKL saat ini.
+                            </p>
+                        </div>
+                    @endif
                 </div>
-
-                {{-- Paginasi --}}
-                <section class="flex flex-wrap items-center justify-end gap-4">
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" aria-label="Halaman sebelumnya"
-                            class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white">
-                            <img src="{{ asset('assets/image/lowongan/icon-prev.svg') }}" alt=""
-                                class="h-[10px] w-[6px]" width="6" height="10">
-                        </button>
-
-                        <button type="button"
-                            class="flex size-9 items-center justify-center rounded-lg border border-[#2563eb] bg-[#2563eb] text-[13px] font-semibold leading-[18px] text-white">1</button>
-
-                        <button type="button"
-                            class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white text-[13px] font-semibold leading-[18px] text-[#34445f]">2</button>
-
-                        <button type="button" aria-label="Halaman berikutnya"
-                            class="flex size-9 items-center justify-center rounded-lg border border-[#e0e7f0] bg-white">
-                            <img src="{{ asset('assets/image/lowongan/icon-next.svg') }}" alt=""
-                                class="h-[10px] w-[6px]" width="6" height="10">
-                        </button>
-                    </div>
-                </section>
             </div>
 
             {{-- Kolom kanan --}}

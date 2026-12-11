@@ -62,13 +62,12 @@
                     class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
             </label>
 
-            {{-- ponytail: ekspor dummy, arahkan ke route export begitu backend-nya ada --}}
-            <button type="button"
+            <a href="{{ route('perusahaan.kelola-siswa', ['export' => 1]) }}"
                 class="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-colors hover:bg-[#ffecc7]">
                 <img src="{{ asset('assets/image/perusahaan/export.svg') }}" alt="" class="size-6" width="24"
                     height="24">
                 Ekspor Data
-            </button>
+            </a>
         </div>
 
         <!-- Panel per status -->

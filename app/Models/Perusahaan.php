@@ -18,7 +18,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int|null $user_id
  * @property string $nama
+ * @property string|null $logo
+ * @property string|null $industri
  * @property string|null $alamat
+ * @property string|null $deskripsi
+ * @property string|null $didirikan
+ * @property string|null $ukuran
+ * @property string|null $situs
  * @property string $jam_masuk_mulai
  * @property string $jam_masuk_selesai
  * @property string $jam_pulang
@@ -43,7 +49,13 @@ class Perusahaan extends Model
     protected $fillable = [
         'user_id',
         'nama',
+        'logo',
+        'industri',
         'alamat',
+        'deskripsi',
+        'didirikan',
+        'ukuran',
+        'situs',
         'jam_masuk_mulai',
         'jam_masuk_selesai',
         'jam_pulang',
@@ -144,5 +156,32 @@ class Perusahaan extends Model
     public function jamPulangFormatted(): string
     {
         return substr((string) $this->jam_pulang, 0, 5);
+    }
+
+    /**
+     * URL logo perusahaan. Mengembalikan null bila perusahaan belum mengunggah logo
+     * sehingga tampilan dapat memakai fallback inisial yang sudah disediakan desain.
+     */
+    public function logoUrl(): ?string
+    {
+        return $this->logo !== null && trim($this->logo) !== ''
+            ? asset('storage/' . ltrim($this->logo, '/'))
+            : null;
+    }
+
+    /**
+     * Membentuk maksimal dua inisial huruf kapital dari nama perusahaan,
+     * dipakai sebagai fallback logo pada seluruh tampilan.
+     */
+    public function inisial(): string
+    {
+        $initials = collect(explode(' ', (string) $this->nama))
+            ->filter(fn (string $part): bool => $part !== '')
+            ->reject(fn (string $part): bool => in_array(mb_strtoupper($part), ['PT', 'CV', 'UD'], true))
+            ->take(2)
+            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+
+        return $initials !== '' ? $initials : 'P';
     }
 }

@@ -11,6 +11,7 @@ use App\Models\Pengajuan;
 use App\Models\Perusahaan;
 use App\Models\SiswaProfile;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,22 @@ class LowonganService
                 ->where('is_active', true),
             $filters
         )->get();
+    }
+
+    /**
+     * Mengambil daftar lowongan aktif untuk siswa secara terpaginasi.
+     *
+     * @param  array{search?: string|null, divisi?: string|null, lokasi?: string|null, mode_kerja?: string|null}  $filters
+     * @return LengthAwarePaginator<int, Lowongan>
+     */
+    public function paginateActiveVacancies(array $filters = [], int $perPage = 6): LengthAwarePaginator
+    {
+        return $this->applyVacancyFilters(
+            Lowongan::query()
+                ->with('perusahaan')
+                ->where('is_active', true),
+            $filters
+        )->paginate($perPage)->withQueryString();
     }
 
     /**
@@ -193,6 +210,22 @@ class LowonganService
                 ]);
             }
 
+            // Seluruh pertanyaan lowongan wajib dijawab sebelum lamaran diterima sistem.
+            $answers = $jawaban ?? [];
+            $missing = [];
+
+            foreach ($lockedLowongan->pertanyaan ?? [] as $index => $question) {
+                if (trim((string) ($answers[$index] ?? '')) === '') {
+                    $missing[$index + 1] = true;
+                }
+            }
+
+            if ($missing !== []) {
+                throw ValidationException::withMessages([
+                    'jawaban' => 'Seluruh pertanyaan lowongan wajib dijawab: nomor ' . implode(', ', array_keys($missing)) . '.',
+                ]);
+            }
+
             /** @var Pengajuan */
             return Pengajuan::query()->create([
                 'user_id' => $student->id,
@@ -200,7 +233,7 @@ class LowonganService
                 'perusahaan_id' => $lockedLowongan->perusahaan_id,
                 'status' => PengajuanStatus::Pending,
                 'catatan_siswa' => $catatanSiswa !== null ? trim($catatanSiswa) : null,
-                'jawaban' => $jawaban ?? [],
+                'jawaban' => array_values($answers),
             ]);
         });
     }
@@ -317,6 +350,11 @@ class LowonganService
             'id' => $lowongan->id,
             'perusahaan_id' => $lowongan->perusahaan_id,
             'perusahaan_nama' => $lowongan->perusahaan?->nama ?? '-',
+            'perusahaan_logo' => $lowongan->perusahaan?->logoUrl(),
+            'perusahaan_inisial' => $lowongan->perusahaan?->inisial() ?? 'P',
+            'perusahaan_industri' => $lowongan->perusahaan?->industri ?? $lowongan->divisi,
+            'perusahaan_alamat' => $lowongan->lokasi ?? $lowongan->perusahaan?->alamat ?? '-',
+            'perusahaan_deskripsi' => $lowongan->perusahaan?->deskripsi,
             'posisi' => $lowongan->posisi,
             'divisi' => $lowongan->divisi,
             'mode_kerja' => $lowongan->mode_kerja,

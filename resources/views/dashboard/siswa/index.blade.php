@@ -21,16 +21,16 @@
                 </h1>
 
                 <div class="flex flex-wrap items-center gap-2 text-sm text-[#434655]">
-                    <span class="font-semibold">{{ $profile?->kelas ?? 'Kelas XII RPL 1' }}</span>
+                    <span class="font-semibold">{{ $profile?->kelas ?? '-' }}</span>
                     <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>NISN: {{ $profile?->nisn ?? '0064821940' }}</span>
+                    <span>NISN: {{ $profile?->nisn ?? '-' }}</span>
                     <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                    <span>{{ $profile?->sekolah ?? 'SMK Antartika 1 Sidoarjo' }}</span>
+                    <span>{{ $profile?->sekolah ?? '-' }}</span>
                 </div>
 
                 <div class="pt-2">
                     <span class="inline-block rounded-full bg-[#e9effd] px-2.5 py-1 text-xs text-[#1e4fbc]">
-                        • Sedang Aktif Menjalani PKL
+                        {{ $placementLabel }}
                     </span>
                 </div>
             </div>
@@ -48,9 +48,14 @@
             <section class="rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-sm">
                 <div class="flex flex-col gap-3 pb-3">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('assets/image/logo/partner_hummatech_circle.webp') }}"
-                            alt="Logo {{ $company->nama }}" class="size-[70px] shrink-0 object-cover" width="70"
-                            height="70">
+                        @if ($company->logoUrl())
+                            <img src="{{ $company->logoUrl() }}" alt="Logo {{ $company->nama }}"
+                                class="size-[70px] shrink-0 rounded-full object-cover" width="70" height="70">
+                        @else
+                            <span
+                                class="flex size-[70px] shrink-0 items-center justify-center rounded-full bg-[#eaf1ff] text-xl font-semibold text-[#2563eb]"
+                                aria-hidden="true">{{ $company->inisial() }}</span>
+                        @endif
 
                         <div class="min-w-0">
                             <p class="text-xs font-medium uppercase tracking-[0.6px] text-[#434655]">Mitra PKL Saya</p>
@@ -60,7 +65,7 @@
                             <div class="mt-1 flex flex-wrap gap-2">
                                 <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">Divisi
                                     {{ $profile?->divisi ?? '-' }}</span>
-                                <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">WFO</span>
+                                <span class="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs text-[#3d444e]">{{ $placementMode }}</span>
                             </div>
                         </div>
                     </div>
@@ -90,7 +95,7 @@
                             <img src="{{ asset('assets/image/icon/location.svg') }}" alt="" class="size-6 shrink-0"
                                 width="24" height="24">
                             <span class="w-[115px]">Lokasi</span>
-                            <span>: {{ $company->alamat ?? 'Perum Gpa Blok A' }}</span>
+                            <span>: {{ $company->alamat ?? '-' }}</span>
                         </dt>
                         <dd class="text-[11px] text-[#434655]">-</dd>
                     </div>

@@ -28,8 +28,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with([
                 'sidebarMenuView' => $user?->sidebarMenuView() ?? 'dashboard.layouts.menu.siswa',
                 'navUser' => $user,
-                'navUserName' => $user?->name ?? 'Nathan Grisella',
-                'navUserSubtitle' => $user?->profileSubtitle() ?? 'XII RPL 1 • SMK Antariksa 1 Sidoarjo',
+                'navUserName' => $user?->name ?? '-',
+                'navUserSubtitle' => $user?->profileSubtitle() ?? '-',
                 'navUserInitials' => $user?->initials() ?? 'S',
             ]);
         });

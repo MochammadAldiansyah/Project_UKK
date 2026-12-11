@@ -47,6 +47,9 @@ class StudentLeaveService
             ]);
         }
 
+        // Pengajuan izin baru hanya berlaku selama periode PKL sedang berjalan.
+        $this->context->ensurePlacementAllowsActivity($student, $startDate);
+
         $timezone = $this->context->timezone();
         $start = ($startDate !== null ? Carbon::instance($startDate) : $this->context->now())
             ->copy()

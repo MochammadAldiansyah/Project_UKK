@@ -40,12 +40,10 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::get('/jurnal/{jurnal}', [SiswaJurnalController::class, 'show'])->name('dashboard.siswa.jurnal.show');
     Route::get('/mitra-pkl', [SiswaLowonganController::class, 'mitra'])->name('dashboard.siswa.mitra-pkl');
     Route::get('/cari-lowongan', [SiswaLowonganController::class, 'index'])->name('dashboard.siswa.lowongan');
-    Route::view('/cari-lowongan/detail', 'dashboard.siswa.lowongan-detail')->name('dashboard.siswa.lowongan.detail');
-    Route::view('/cari-lowongan/pengajuan', 'dashboard.siswa.lowongan-pengajuan')->name('dashboard.siswa.lowongan.pengajuan');
+    Route::get('/cari-lowongan/{lowongan}/pengajuan', [SiswaLowonganController::class, 'pengajuan'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.pengajuan');
     Route::get('/cari-lowongan/{lowongan}', [SiswaLowonganController::class, 'show'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.show');
     Route::post('/cari-lowongan/{lowongan}/ajukan', [SiswaLowonganController::class, 'storePengajuan'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.ajukan');
     Route::get('/daftar-perusahaan', [SiswaLowonganController::class, 'perusahaanIndex'])->name('dashboard.siswa.perusahaan');
-    Route::view('/daftar-perusahaan/detail', 'dashboard.siswa.perusahaan-detail')->name('dashboard.siswa.perusahaan.detail');
     Route::get('/daftar-perusahaan/{perusahaan}', [SiswaLowonganController::class, 'perusahaanShow'])->whereNumber('perusahaan')->name('dashboard.siswa.perusahaan.show');
 });
 
