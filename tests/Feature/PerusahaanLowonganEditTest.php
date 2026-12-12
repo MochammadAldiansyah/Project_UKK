@@ -243,12 +243,16 @@ class PerusahaanLowonganEditTest extends TestCase
         $this->actingAs($this->manager)
             ->get(route('perusahaan.unit-kerja'))
             ->assertOk()
-            ->assertSee('Unit Kerja &amp; Shift', false)
+            ->assertSee('Unit &amp; Jam Kerja', false)
             ->assertSee('Total Unit Kerja')
+            ->assertSee('Jam Kerja Standar Perusahaan')
+            ->assertSee('Hari Kerja')
+            ->assertSee('Istirahat Mulai')
             ->assertSee('Tambah Unit Kerja')
             ->assertSee('Engineering')
             ->assertSee('icon-edit.svg', false)
-            ->assertSee('icon-hapus-putih.svg', false);
+            ->assertSee('icon-hapus-putih.svg', false)
+            ->assertSee('icon-check-putih.svg', false);
     }
 
     public function test_navigation_points_at_unit_kerja(): void
@@ -261,7 +265,7 @@ class PerusahaanLowonganEditTest extends TestCase
         $this->actingAs($this->manager)
             ->get(route('perusahaan.unit-kerja'))
             ->assertOk()
-            ->assertSee('Unit Kerja &amp; Shift', false);
+            ->assertSee('Unit &amp; Jam Kerja', false);
     }
 
     public function test_sidebar_has_no_pengajuan_entry(): void
@@ -290,5 +294,61 @@ class PerusahaanLowonganEditTest extends TestCase
             ->assertSee('id="konfirmasi-modal"', false)
             ->assertSee('data-konfirmasi-judul', false)
             ->assertSee('Tutup Lowongan');
+    }
+
+    public function test_unit_kerja_page_has_the_three_popups(): void
+    {
+        $html = $this->actingAs($this->manager)
+            ->get(route('perusahaan.unit-kerja'))
+            ->assertOk()
+            ->assertSee('id="unit-kerja-create"', false)
+            ->assertSee('id="unit-kerja-edit"', false)
+            ->assertSee('id="jam-kerja-edit"', false)
+            ->assertSee('Buat Unit Kerja Baru')
+            ->assertSee('Edit Jam Kerja Standar Perusahaan')
+            ->assertSee('unit-kerja.js', false)
+            ->getContent();
+
+        // Two create/edit triggers and two jam-kerja triggers (card + modal edit).
+        $this->assertSame(1, substr_count($html, 'data-modal-open="unit-kerja-create"'));
+        $this->assertSame(2, substr_count($html, 'data-modal-open="unit-kerja-edit"'));
+        $this->assertSame(1, substr_count($html, 'data-modal-open="jam-kerja-edit"'));
+    }
+
+    public function test_unit_kerja_detail_page_renders_the_sliced_layout(): void
+    {
+        $html = $this->actingAs($this->manager)
+            ->get(route('perusahaan.unit-kerja.detail'))
+            ->assertOk()
+            ->assertSee('Detail Unit Kerja')
+            ->assertSee('Kembali ke Unit Kerja')
+            ->assertSee('Total Siswa')
+            ->assertSee('Pembimbing')
+            ->assertSee('Pak Ilham')
+            ->assertSee('Atur jam kerja khusus')
+            ->assertSee('Ikuti jam kerja perusahaan')
+            ->assertSee('Daftar Siswa')
+            ->assertSee('Nathan Grisella')
+            ->assertSee('Belum Mulai')
+            ->assertSee('Ekspor Rekap')
+            ->assertSee('1-3 dari 3 Data')
+            ->assertSee('icon-eye.svg', false)
+            ->assertSee('jam-kerja-mode', false)
+            ->getContent();
+
+        // The detail page reuses the two edit popups, not the create one.
+        $this->assertStringContainsString('id="unit-kerja-edit"', $html);
+        $this->assertStringContainsString('id="jam-kerja-edit"', $html);
+        $this->assertStringNotContainsString('id="unit-kerja-create"', $html);
+        $this->assertStringContainsString('data-modal-open="unit-kerja-edit"', $html);
+        $this->assertStringContainsString('data-modal-open="jam-kerja-edit"', $html);
+    }
+
+    public function test_unit_card_links_to_the_detail_page(): void
+    {
+        $this->actingAs($this->manager)
+            ->get(route('perusahaan.unit-kerja'))
+            ->assertOk()
+            ->assertSee('href="' . route('perusahaan.unit-kerja.detail') . '"', false);
     }
 }

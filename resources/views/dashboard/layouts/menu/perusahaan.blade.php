@@ -26,11 +26,11 @@
     <span>Jurnal Siswa PKL</span>
 </a>
 
-{{-- Unit Kerja & Shift --}}
+{{-- Unit & Jam Kerja --}}
 <a href="{{ route('perusahaan.unit-kerja') }}"
     class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-base transition-all duration-150 {{ request()->routeIs('perusahaan.unit-kerja*') ? 'bg-[#2563EB] text-white font-semibold shadow-sm shadow-[#4F11F0]/25' : 'font-medium text-[#3d444e] hover:bg-slate-50' }}">
     <span class="menu-icon menu-icon-perusahaan-divisi" aria-hidden="true"></span>
-    <span>Unit Kerja &amp; Shift</span>
+    <span>Unit &amp; Jam Kerja</span>
 </a>
 
 {{-- Lowongan PKL: halaman pengajuan tidak punya menu sendiri lagi, karena

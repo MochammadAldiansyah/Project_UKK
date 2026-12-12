@@ -1,10 +1,12 @@
 @extends('dashboard.layouts.app')
 
-@section('page_title', 'Unit Kerja & Shift')
+@section('page_title', 'Unit & Jam Kerja')
 
 @php
-    // Slicing only: the stat cards and unit cards are placeholder rows until the
-    // backend supplies them, mirroring how the other perusahaan pages are wired.
+    // Slicing only: the stat cards, the company work-hours card, and the unit
+    // cards are placeholder data until the backend supplies them. The work-hours
+    // card renders its values read-only; the backend has no istirahat or
+    // hari-kerja columns yet, so nothing here is wired to a request.
     $statistik = [
         [
             'bg' => 'bg-[#e9effd]',
@@ -24,30 +26,49 @@
         ],
     ];
 
+    $hariKerja = [
+        ['nama' => 'Senin', 'aktif' => true],
+        ['nama' => 'Selasa', 'aktif' => true],
+        ['nama' => 'Rabu', 'aktif' => true],
+        ['nama' => 'Kamis', 'aktif' => true],
+        ['nama' => 'Jumat', 'aktif' => true],
+        ['nama' => 'Sabtu', 'aktif' => false],
+        ['nama' => 'Minggu', 'aktif' => false],
+    ];
+
+    $jamKerja = [
+        ['label' => 'Jam Masuk', 'nilai' => '07:00'],
+        ['label' => 'Jam Pulang', 'nilai' => '15:00'],
+        ['label' => 'Istirahat Mulai', 'nilai' => '12:00'],
+        ['label' => 'Istirahat Selesai', 'nilai' => '13:00'],
+    ];
+
     $unitKerja = [
         [
             'nama' => 'Engineering',
             'deskripsi' => 'Pengembangan & Pengujian Aplikasi',
             'siswa' => 3,
-            'status' => 'Aktif',
+            'pembimbing' => 'Pak Ilham',
+            'hp' => '08222222222',
         ],
         [
             'nama' => 'Desain',
             'deskripsi' => 'Desain antarmuka dan komunikasi visual',
             'siswa' => 3,
-            'status' => 'Aktif',
+            'pembimbing' => 'Bu Sari',
+            'hp' => '08111111111',
         ],
     ];
 @endphp
 
 @section('content')
-    {{-- Spacing is explicit per block: the design uses 32px between the header,
-         stats and toolbar, but 24px between the toolbar and the unit grid. --}}
+    {{-- Spacing is explicit per block: 32px from the header down to the toolbar,
+         then 24px before the unit grid. --}}
     <div id="unit-kerja" class="flex flex-col font-inter">
 
         @include('dashboard.perusahaan.partials.page-header', [
-            'judul' => 'Unit Kerja & Shift',
-            'breadcrumb' => ['Unit Kerja'],
+            'judul' => 'Unit & Jam Kerja',
+            'breadcrumb' => ['Unit & Jam Kerja'],
         ])
 
         <!-- Ringkasan unit kerja -->
@@ -68,29 +89,92 @@
             @endforeach
         </section>
 
+        <!-- Jam kerja standar perusahaan -->
+        <section
+            class="mt-8 flex flex-col gap-4 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
+            <div class="flex items-start gap-3.5">
+                <div class="flex flex-1 flex-col gap-[3px]">
+                    <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">Jam Kerja Standar Perusahaan</h2>
+                    <p class="text-[12px] leading-[17px] text-[#566984]">Dipakai oleh divisi yang memilih "Ikuti jam
+                        kerja perusahaan" dan siswa yang belum punya divisi.</p>
+                </div>
+                <button type="button" data-modal-open="jam-kerja-edit"
+                    class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
+                    aria-label="Ubah jam kerja standar perusahaan">
+                    <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6" width="24"
+                        height="24">
+                </button>
+            </div>
+
+            <hr class="border-t border-[#e9eef5]">
+
+            <div class="flex flex-col gap-4">
+                <p class="text-base font-medium text-[#3d444e]">Hari Kerja</p>
+                <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+                    @foreach ($hariKerja as $hari)
+                        <span class="flex items-center gap-2">
+                            {{-- Decorative: the read-only card mirrors the design, so the
+                                 box is drawn rather than a real form control. --}}
+                            <span @class([
+                                'flex size-[27px] shrink-0 items-center justify-center rounded-[3px]',
+                                'bg-[#306bff]' => $hari['aktif'],
+                                'border border-[#ccd0e5]' => !$hari['aktif'],
+                            ]) aria-hidden="true">
+                                @if ($hari['aktif'])
+                                    <img src="{{ asset('assets/image/perusahaan/icon-check-putih.svg') }}" alt=""
+                                        class="size-[18px]" width="18" height="18">
+                                @endif
+                            </span>
+                            <span class="text-base text-[#667182]">{{ $hari['nama'] }}</span>
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-x-3.5 gap-y-4 md:grid-cols-2">
+                @foreach ($jamKerja as $jam)
+                    <div class="flex flex-col gap-4">
+                        <p class="text-base font-medium text-[#3d444e]">{{ $jam['label'] }}</p>
+                        <div class="relative">
+                            <p class="flex h-10 items-center rounded-lg border border-[#8897ad] pl-2 text-sm tracking-[0.14px] text-[#667182]">
+                                {{ $jam['nilai'] }}</p>
+                            {{-- The icon sits inside a 40px box, so pin it to the box
+                                 rather than to the wrapper: the wrapper also holds
+                                 nothing else, but using inset-y-0 keeps it centred
+                                 on the field no matter how the value's line-height
+                                 changes. --}}
+                            <img src="{{ asset('assets/image/perusahaan/icon-chevrons-up-down.svg') }}" alt=""
+                                class="pointer-events-none absolute inset-y-0 right-[9px] my-auto size-5" width="20"
+                                height="20">
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
         <!-- Filter unit + aksi tambah -->
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             {{-- appearance-none: the plugin's own chevron background is replaced by the icon below. --}}
             <div class="relative w-auto min-w-[130px]">
                 <select id="filter-unit"
-                    class="py-2 w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none pl-4 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
+                    class="w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none py-2 pl-4 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
                     <option value="semua">Semua Unit</option>
                     @foreach ($unitKerja as $unit)
                         <option value="{{ $unit['nama'] }}">{{ $unit['nama'] }}</option>
                     @endforeach
                 </select>
-                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
                     <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt="" class="size-4" width="16"
                         height="16">
                 </span>
             </div>
 
-            <a href="#"
-                class="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
+            <button type="button" data-modal-open="unit-kerja-create"
+                class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                 <img src="{{ asset('assets/image/perusahaan/icon-plus.svg') }}" alt="" class="size-[22px]" width="22"
                     height="22">
                 Tambah Unit Kerja
-            </a>
+            </button>
         </div>
 
         <!-- Daftar unit kerja -->
@@ -99,12 +183,7 @@
                 <article
                     class="flex flex-col gap-3.5 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[3px]">
-                        <div class="flex items-start gap-[3px]">
-                            <h3 class="flex-1 text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit['nama'] }}
-                            </h3>
-                            <span
-                                class="shrink-0 rounded-full bg-[#e9effd] px-[9px] py-[5px] text-[11px] font-semibold leading-[15px] text-[#1e4fbc]">{{ $unit['status'] }}</span>
-                        </div>
+                        <h3 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit['nama'] }}</h3>
                         <p class="text-[12px] leading-[17px] text-[#566984]">{{ $unit['deskripsi'] }}</p>
                     </div>
 
@@ -117,11 +196,13 @@
                     </p>
 
                     <div class="flex items-center gap-3.5">
-                        <a href="#"
+                        <a href="{{ route('perusahaan.unit-kerja.detail') }}"
                             class="flex-1 rounded-lg bg-[#2563eb] px-4 py-3 text-center text-sm font-medium leading-4 tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                             Lihat Detail
                         </a>
-                        <button type="button"
+                        <button type="button" data-modal-open="unit-kerja-edit" data-unit-nama="{{ $unit['nama'] }}"
+                            data-unit-deskripsi="{{ $unit['deskripsi'] }}"
+                            data-unit-pembimbing="{{ $unit['pembimbing'] }}" data-unit-hp="{{ $unit['hp'] }}"
                             class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
                             aria-label="Edit unit kerja {{ $unit['nama'] }}">
                             <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6"
@@ -138,4 +219,12 @@
             @endforeach
         </section>
     </div>
+
+    @include('dashboard.perusahaan.partials.unit-kerja-create-modal')
+    @include('dashboard.perusahaan.partials.jam-kerja-edit-modal')
+    @include('dashboard.perusahaan.partials.unit-kerja-edit-modal')
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/perusahaan/unit-kerja.js') }}"></script>
+@endpush
