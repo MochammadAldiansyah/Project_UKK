@@ -65,10 +65,8 @@
                 const id = button.dataset.editLowongan;
                 if (!id) return;
 
-                // Edit opens the form page; the lock state follows from whether the
-                // vacancy already has applicants, which the button carries.
-                const adaPelamar = button.dataset.adaPelamar === '1' ? '?ada_pelamar=1' : '';
-                window.location.href = `${editUrl(id)}${adaPelamar}`;
+                // Status kunci ditentukan backend dari data pengajuan, bukan dari sini.
+                window.location.href = editUrl(id);
             });
         });
     });

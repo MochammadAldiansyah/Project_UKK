@@ -15,8 +15,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Display-only coverage for the perusahaan lowongan pages: the shared page
- * header, the two edit-form lock states, and the close-vacancy confirmation.
+ * Coverage for the perusahaan lowongan pages: the shared page header, the two
+ * edit-form lock states (editable vs. frozen), the close-vacancy confirmation,
+ * and the backend rule that keeps frozen fields from changing.
  */
 class PerusahaanLowonganEditTest extends TestCase
 {
@@ -63,6 +64,30 @@ class PerusahaanLowonganEditTest extends TestCase
         ], $attributes));
     }
 
+    /**
+     * Menambahkan satu pengajuan pada lowongan sebagai pemicu status terkunci.
+     */
+    private function addApplicant(Lowongan $lowongan): Pengajuan
+    {
+        $student = User::factory()->create(['name' => 'SISWA PELAMAR']);
+        $student->assignRole('siswa');
+
+        SiswaProfile::query()->create([
+            'user_id' => $student->id,
+            'nisn' => '0099887766',
+            'kelas' => 'XII RPL 1',
+            'sekolah' => 'SMK Uji',
+            'divisi' => 'Rekayasa Perangkat Lunak',
+        ]);
+
+        return Pengajuan::query()->create([
+            'user_id' => $student->id,
+            'lowongan_id' => $lowongan->id,
+            'perusahaan_id' => $this->company->id,
+            'status' => PengajuanStatus::Pending,
+        ]);
+    }
+
     public function test_create_form_keeps_every_field_editable(): void
     {
         $html = $this->actingAs($this->manager)
@@ -93,12 +118,35 @@ class PerusahaanLowonganEditTest extends TestCase
         $this->assertStringNotContainsString('lock.svg', $html);
     }
 
+    public function test_edit_form_shows_the_saved_values(): void
+    {
+        $lowongan = $this->makeVacancy([
+            'posisi' => 'Backend Engineer',
+            'divisi' => 'Teknologi Informasi',
+            'deskripsi' => 'Membangun REST API.',
+            'kuota' => 4,
+            'tugas' => ['Membuat endpoint', 'Menulis migrasi'],
+            'lokasi' => 'Sidoarjo',
+        ]);
+
+        $this->actingAs($this->manager)
+            ->get(route('perusahaan.lowongan.edit', $lowongan->id))
+            ->assertOk()
+            ->assertSee('Backend Engineer')
+            ->assertSee('Membangun REST API.')
+            ->assertSee('Membuat endpoint')
+            ->assertSee('Menulis migrasi')
+            ->assertSee('Sidoarjo')
+            ->assertSee('value="4"', false);
+    }
+
     public function test_edit_form_with_applicants_locks_the_frozen_fields(): void
     {
         $lowongan = $this->makeVacancy();
+        $this->addApplicant($lowongan);
 
         $html = $this->actingAs($this->manager)
-            ->get(route('perusahaan.lowongan.edit', ['lowongan' => $lowongan->id, 'ada_pelamar' => 1]))
+            ->get(route('perusahaan.lowongan.edit', $lowongan->id))
             ->assertOk()
             ->assertSee('Edit Lowongan PKL')
             ->assertSee('Perbarui')
@@ -112,45 +160,65 @@ class PerusahaanLowonganEditTest extends TestCase
         $this->assertStringContainsString('id="kuota"', $html);
     }
 
+    public function test_locked_fields_cannot_be_changed_but_description_and_quota_can(): void
+    {
+        $lowongan = $this->makeVacancy(['posisi' => 'Software Development']);
+        $this->addApplicant($lowongan);
+
+        // Mengubah posisi pada lowongan terkunci ditolak.
+        $this->actingAs($this->manager)
+            ->putJson(route('perusahaan.lowongan.update', $lowongan->id), [
+                'posisi' => 'Posisi Baru',
+                'deskripsi' => 'Deskripsi baru.',
+                'kuota' => 5,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['posisi']);
+
+        $this->assertSame('Software Development', $lowongan->fresh()->posisi);
+
+        // Deskripsi dan kuota tetap dapat diperbarui.
+        $this->actingAs($this->manager)
+            ->putJson(route('perusahaan.lowongan.update', $lowongan->id), [
+                'deskripsi' => 'Deskripsi baru.',
+                'kuota' => 5,
+            ])
+            ->assertOk()
+            ->assertJsonPath('lowongan.deskripsi', 'Deskripsi baru.')
+            ->assertJsonPath('lowongan.kuota', 5);
+    }
+
+    public function test_unlocked_vacancy_can_change_any_field(): void
+    {
+        $lowongan = $this->makeVacancy();
+
+        $this->actingAs($this->manager)
+            ->putJson(route('perusahaan.lowongan.update', $lowongan->id), [
+                'posisi' => 'Posisi Baru',
+                'divisi' => 'Multimedia',
+                'kuota' => 2,
+            ])
+            ->assertOk()
+            ->assertJsonPath('lowongan.posisi', 'Posisi Baru')
+            ->assertJsonPath('lowongan.divisi', 'Multimedia');
+    }
+
     public function test_edit_button_points_at_the_edit_route(): void
     {
-        $denganPelamar = $this->makeVacancy(['posisi' => 'Ada Pelamar']);
-        $tanpaPelamar = $this->makeVacancy(['posisi' => 'Tanpa Pelamar']);
-
-        $student = User::factory()->create(['name' => 'SISWA UJI']);
-        $student->assignRole('siswa');
-        SiswaProfile::query()->create([
-            'user_id' => $student->id,
-            'nisn' => '0011223344',
-            'kelas' => 'XII RPL 1',
-            'sekolah' => 'SMK Uji',
-            'divisi' => 'Rekayasa Perangkat Lunak',
-        ]);
-
-        Pengajuan::query()->create([
-            'user_id' => $student->id,
-            'lowongan_id' => $denganPelamar->id,
-            'perusahaan_id' => $this->company->id,
-            'status' => PengajuanStatus::Pending,
-        ]);
+        $lowongan = $this->makeVacancy(['posisi' => 'Ada Pelamar']);
 
         $html = $this->actingAs($this->manager)
             ->get(route('perusahaan.lowongan'))
             ->assertOk()
             ->getContent();
 
-        // The template lives on the root, which the script reads.
         $this->assertStringContainsString(
             route('perusahaan.lowongan.edit', ['lowongan' => '__ID__']),
             $html,
             'template URL edit ada di root'
         );
 
-        preg_match('#data-edit-lowongan="' . $denganPelamar->id . '"[^>]*data-ada-pelamar="(\d)"#s', $html, $a);
-        $this->assertSame('1', $a[1] ?? null, 'lowongan dengan pelamar ditandai');
-
-        preg_match('#data-edit-lowongan="' . $tanpaPelamar->id . '"[^>]*data-ada-pelamar="(\d)"#s', $html, $b);
-        $this->assertSame('0', $b[1] ?? null, 'lowongan tanpa pelamar tidak ditandai');
+        $this->assertStringContainsString('data-edit-lowongan="' . $lowongan->id . '"', $html);
     }
 
     public function test_every_page_uses_the_shared_header(): void

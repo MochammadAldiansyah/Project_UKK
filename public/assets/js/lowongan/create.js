@@ -1,8 +1,12 @@
 /**
  * @file create.js
- * @description Menangani interaksi form Buat Lowongan PKL: baris dinamis
+ * @description Menangani interaksi form Buat/Edit Lowongan PKL: baris dinamis
  * tugas/kualifikasi/fasilitas, pengelolaan pertanyaan (minimal 1 pertanyaan wajib),
- * serta pengiriman data Terbitkan Lowongan dan Simpan Sebagai Draf.
+ * serta pengiriman data (POST saat buat, PUT saat edit).
+ *
+ * Saat lowongan sudah memiliki pelamar, field inti dibungkus `inert` sehingga
+ * tidak dapat diubah dari browser; handler baris dinamis sengaja tidak
+ * dipasang agar tombol tambah/hapus tidak aktif.
  */
 
 (() => {
@@ -16,12 +20,21 @@
         if (!root) return;
 
         const hapusIconUrl = root.dataset.hapusIcon || '';
+        // Lowongan dengan pelamar membekukan field inti lewat `inert` di server.
+        const terkunci = root.dataset.adaPelamar === '1';
 
         initDepartemenSelect();
+
+        if (terkunci) {
+            // Field inti dibekukan oleh server; hanya deskripsi dan kuota yang dikirim.
+            initSubmit(root, { terkunci: true });
+            return;
+        }
+
         initLocationToggle(root);
         initDynamicLists(root, hapusIconUrl);
         initQuestions(root, hapusIconUrl);
-        initSubmit(root);
+        initSubmit(root, { terkunci: false });
     });
 
     /**
@@ -411,15 +424,24 @@
     }
 
     /**
-     * Mengirim payload pembuatan lowongan sebagai Draf atau Terbitkan ke endpoint backend.
+     * Mengirim payload lowongan ke endpoint backend.
+     *
+     * Mode buat memakai POST ke `data-store-url`; mode edit memakai PUT ke
+     * `data-update-url`. Pada lowongan terkunci hanya deskripsi dan kuota yang
+     * dikirim, karena field inti tidak boleh berubah dan backend menolak payload
+     * yang masih memuatnya.
      *
      * @param {HTMLElement} root
+     * @param {{terkunci: boolean}} opsi
      */
-    function initSubmit(root) {
-        const storeUrl = root.dataset.storeUrl;
+    function initSubmit(root, { terkunci }) {
+        const updateUrl = root.dataset.updateUrl;
+        const url = updateUrl || root.dataset.storeUrl;
+        const method = updateUrl ? 'PUT' : 'POST';
+
         const errorBox = document.getElementById('lowongan-form-error');
         const submitButtons = [...root.querySelectorAll('[data-submit-status]')];
-        if (!storeUrl || !submitButtons.length) return;
+        if (!url || !submitButtons.length) return;
 
         const originalLabels = new Map(submitButtons.map((btn) => [btn, btn.textContent.trim()]));
 
@@ -437,46 +459,55 @@
             }
         };
 
-        submitButtons.forEach((button) => {
-            button.addEventListener('click', async () => {
-                renderErrors(errorBox, []);
+        /**
+         * Mengumpulkan isian form menjadi payload backend.
+         *
+         * @param {string} status
+         * @returns {{payload: Object, clientErrors: string[]}}
+         */
+        const buildPayload = (status) => {
+            const deskripsi = document.getElementById('deskripsi')?.value.trim() || '';
+            const kuotaRaw = document.getElementById('kuota')?.value.trim() || '';
 
-                const status = button.dataset.submitStatus === 'draf' ? 'draf' : 'dibuka';
-                const posisi = document.getElementById('posisi')?.value.trim() || '';
-                const divisi = document.getElementById('departemen')?.value.trim() || '';
-                const deskripsi = document.getElementById('deskripsi')?.value.trim() || '';
-                const kuotaRaw = document.getElementById('kuota')?.value.trim() || '';
-
-                const lokasiSama = Boolean(root.querySelector('input[name="lokasi_sama"]')?.checked);
-                const lokasiCustom = root.querySelector('[data-lokasi-custom]')?.value.trim() || '';
-                const tanggalMulai = root.querySelector('[data-date-value="tanggal-mulai"]')?.value || null;
-                const tanggalSelesai = root.querySelector('[data-date-value="tanggal-selesai"]')?.value || null;
-
+            // Field inti dibekukan: hanya kirim yang boleh berubah.
+            if (terkunci) {
                 const clientErrors = [];
-                if (!posisi) clientErrors.push('Posisi PKL wajib diisi.');
-                if (!divisi) clientErrors.push('Departemen wajib dipilih.');
                 if (!kuotaRaw || Number(kuotaRaw) < 1) clientErrors.push('Kuota siswa minimal 1.');
-                if (!lokasiSama && !lokasiCustom) {
-                    clientErrors.push('Lokasi PKL wajib diisi jika alamat berbeda dari perusahaan.');
+
+                return {
+                    payload: { deskripsi: deskripsi || null, kuota: Number(kuotaRaw) },
+                    clientErrors,
+                };
+            }
+
+            const posisi = document.getElementById('posisi')?.value.trim() || '';
+            const divisi = document.getElementById('departemen')?.value.trim() || '';
+            const lokasiSama = Boolean(root.querySelector('input[name="lokasi_sama"]')?.checked);
+            const lokasiCustom = root.querySelector('[data-lokasi-custom]')?.value.trim() || '';
+            const tanggalMulai = root.querySelector('[data-date-value="tanggal-mulai"]')?.value || null;
+            const tanggalSelesai = root.querySelector('[data-date-value="tanggal-selesai"]')?.value || null;
+
+            const clientErrors = [];
+            if (!posisi) clientErrors.push('Posisi PKL wajib diisi.');
+            if (!divisi) clientErrors.push('Departemen wajib dipilih.');
+            if (!kuotaRaw || Number(kuotaRaw) < 1) clientErrors.push('Kuota siswa minimal 1.');
+            if (!lokasiSama && !lokasiCustom) {
+                clientErrors.push('Lokasi PKL wajib diisi jika alamat berbeda dari perusahaan.');
+            }
+
+            const pertanyaan = collectQuestions(root);
+            if (!pertanyaan.length || !pertanyaan[0].pertanyaan) {
+                clientErrors.push('Minimal harus mengisi teks Pertanyaan 1.');
+            }
+
+            pertanyaan.forEach((item, idx) => {
+                if (item.tipe === 'pilihan_ganda' && (!item.opsi || item.opsi.length < 2)) {
+                    clientErrors.push(`Pertanyaan ${idx + 1} pilihan ganda minimal memiliki 2 pilihan yang diisi.`);
                 }
+            });
 
-                const pertanyaan = collectQuestions(root);
-                if (!pertanyaan.length || !pertanyaan[0].pertanyaan) {
-                    clientErrors.push('Minimal harus mengisi teks Pertanyaan 1.');
-                }
-
-                pertanyaan.forEach((item, idx) => {
-                    if (item.tipe === 'pilihan_ganda' && (!item.opsi || item.opsi.length < 2)) {
-                        clientErrors.push(`Pertanyaan ${idx + 1} pilihan ganda minimal memiliki 2 pilihan yang diisi.`);
-                    }
-                });
-
-                if (clientErrors.length) {
-                    renderErrors(errorBox, clientErrors);
-                    return;
-                }
-
-                const payload = {
+            return {
+                payload: {
                     posisi,
                     divisi,
                     deskripsi: deskripsi || null,
@@ -497,13 +528,28 @@
                     pertanyaan,
                     status,
                     is_active: status === 'dibuka',
-                };
+                },
+                clientErrors,
+            };
+        };
+
+        submitButtons.forEach((button) => {
+            button.addEventListener('click', async () => {
+                renderErrors(errorBox, []);
+
+                const status = button.dataset.submitStatus === 'draf' ? 'draf' : 'dibuka';
+                const { payload, clientErrors } = buildPayload(status);
+
+                if (clientErrors.length) {
+                    renderErrors(errorBox, clientErrors);
+                    return;
+                }
 
                 setLoading(button, true);
 
                 try {
-                    const response = await fetch(storeUrl, {
-                        method: 'POST',
+                    const response = await fetch(url, {
+                        method,
                         headers: {
                             Accept: 'application/json',
                             'Content-Type': 'application/json',
@@ -523,7 +569,8 @@
                         return;
                     }
 
-                    window.location.href = data.redirect_url || '/dashboard/perusahaan/lowongan';
+                    window.location.href =
+                        data.redirect_url || root.dataset.redirectUrl || '/dashboard/perusahaan/lowongan';
                 } catch {
                     renderErrors(errorBox, ['Terjadi gangguan jaringan saat menghubungi server.']);
                     setLoading(button, false);

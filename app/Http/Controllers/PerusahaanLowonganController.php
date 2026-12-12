@@ -103,6 +103,24 @@ class PerusahaanLowonganController extends Controller
     }
 
     /**
+     * Menampilkan form Edit Lowongan dengan isi lowongan yang tersimpan.
+     *
+     * Field inti terkunci begitu lowongan punya pengajuan atau siswa ditempatkan;
+     * status kunci dikirim ke view agar form menampilkan gembok dan `inert`.
+     */
+    public function edit(Request $request, Lowongan $lowongan): View
+    {
+        $company = $this->attendanceService->resolveCompanyForManager($request->user());
+        $this->ensureCompanyOwns($lowongan->perusahaan_id, $company);
+
+        return view('dashboard.perusahaan.lowongan-buat', [
+            'modeHalaman' => 'edit',
+            'lowongan' => $lowongan,
+            'adaPelamar' => $lowongan->isLocked(),
+        ]);
+    }
+
+    /**
      * Menampilkan detail satu lowongan PKL milik perusahaan.
      */
     public function show(Request $request, Lowongan $lowongan): JsonResponse
@@ -117,6 +135,9 @@ class PerusahaanLowonganController extends Controller
 
     /**
      * Memperbarui data lowongan PKL dan menyinkronkan jam kerja siswa yang ditempatkan.
+     *
+     * Field inti lowongan yang sudah terkunci tidak dapat diubah; permintaan yang
+     * mencoba mengubahnya ditolak sebelum data disentuh.
      */
     public function update(SaveLowonganRequest $request, Lowongan $lowongan): JsonResponse
     {
@@ -242,9 +263,7 @@ class PerusahaanLowonganController extends Controller
                 ? $item->tanggal_mulai->locale('id')->translatedFormat('d M') . ' - ' . $item->tanggal_selesai->locale('id')->translatedFormat('d M Y')
                 : 'Fleksibel',
             'kuota' => "{$item->diterima_count}/{$item->kuota}",
-            'kuota_raw' => $item->kuota,
             'pengajuan' => $item->total_pengajuan_count,
-            'status' => $item->status?->value ?? LowonganStatus::Dibuka->value,
         ];
 
         $resolveStatus = static fn (Lowongan $item): LowonganStatus => $item->status

@@ -5,33 +5,69 @@
     // In edit mode the vacancies that already have applicants lock the fields an
     // applicant relied on; the rest stay editable.
     $modeHalaman = $modeHalaman ?? 'buat';
+    $lowongan = $lowongan ?? null;
     $adaPelamar = $adaPelamar ?? false;
 
     $judulHalaman = $modeHalaman === 'edit' ? 'Edit Lowongan PKL' : 'Buat Lowongan PKL';
     $breadcrumb = $modeHalaman === 'edit'
         ? ['Lowongan PKL', 'Edit Lowongan']
         : ['Lowongan PKL', 'Buat Lowongan'];
-@endphp
 
-@section('page_title', $judulHalaman)
-
-@php
-    // Daftar kompetensi keahlian yang dapat dipilih saat membuka lowongan.
-    $jurusan = ['RPL/PPLG', 'DKV', 'Teknik Pemesinan', 'T. Komputer Jaringan', 'AKL', 'Logistik'];
-
+    // Kelas bersama untuk seluruh isian form.
     $inputBase =
         'w-full rounded-lg border border-[#8897ad] bg-white px-3 text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none';
     $inputClass = $inputBase . ' h-[42px]';
     $labelClass = 'text-base leading-[19px] text-[#3d444e]';
-    // Baris input yang punya tombol hapus di kanannya.
-    $baris = [1, 2];
+
+    // Pilihan kompetensi keahlian dan dokumen persyaratan yang tersedia.
+    $daftarKompetensi = ['RPL/PPLG', 'DKV', 'Teknik Pemesinan', 'T. Komputer Jaringan', 'AKL', 'Logistik'];
+    $daftarDokumen = ['CV', 'Portofolio'];
+
+    // Nilai form: diambil dari lowongan saat mode edit, atau bawaan saat membuat baru.
+    $posisi = $lowongan?->posisi ?? '';
+    $divisi = $lowongan?->divisi ?? '';
+    $deskripsi = $lowongan?->deskripsi ?? '';
+    $kuota = $lowongan?->kuota ?? '';
+    $modeKerja = $lowongan?->mode_kerja ?? 'WFO';
+    $kompetensiTerpilih = $lowongan?->kompetensi ?? ['RPL/PPLG'];
+    $dokumenTerpilih = $lowongan?->dokumen ?? ['CV'];
+
+    // Nilai tersimpan yang tidak ada di daftar tetap ditampilkan agar tidak hilang
+    // dan tidak dianggap berubah saat form disimpan kembali.
+    $opsiKompetensi = array_values(array_unique([...$daftarKompetensi, ...$kompetensiTerpilih]));
+    $opsiDokumen = array_values(array_unique([...$daftarDokumen, ...$dokumenTerpilih]));
+
+    // Dua baris kosong agar HRD bisa langsung mengetik pada lowongan baru.
+    $barisTugas = ! empty($lowongan?->tugas) ? array_values($lowongan->tugas) : ['', ''];
+    $barisKualifikasi = ! empty($lowongan?->kualifikasi) ? array_values($lowongan->kualifikasi) : ['', ''];
+    $barisFasilitas = ! empty($lowongan?->fasilitas) ? array_values($lowongan->fasilitas) : ['', ''];
+
+    // Kartu pertanyaan: satu pilihan ganda wajib dan satu isian sebagai bawaan.
+    $kartuPertanyaan = ! empty($lowongan?->pertanyaan)
+        ? array_values($lowongan->pertanyaan)
+        : [
+            ['pertanyaan' => '', 'tipe' => 'pilihan_ganda', 'opsi' => ['', '']],
+            ['pertanyaan' => '', 'tipe' => 'esai', 'opsi' => []],
+        ];
+
+    $tanggalMulai = $lowongan?->tanggal_mulai?->format('d/m/Y') ?? '';
+    $tanggalSelesai = $lowongan?->tanggal_selesai?->format('d/m/Y') ?? '';
+    $nilaiTanggalMulai = $lowongan?->tanggal_mulai?->toDateString() ?? '';
+    $nilaiTanggalSelesai = $lowongan?->tanggal_selesai?->toDateString() ?? '';
+    // Lokasi kosong berarti lowongan memakai alamat perusahaan.
+    $lokasiSamaPerusahaan = $lowongan === null || empty($lowongan->lokasi);
 @endphp
 
+@section('page_title', $judulHalaman)
+
 @section('content')
-    {{-- data-store-url points at the create endpoint, so the submit handler stays
-         inert in edit mode until backend supplies the update URL. --}}
+    {{-- Both modes post JSON to their own endpoint. Field inti yang dibekukan
+         dibungkus `inert`, sehingga nilainya tetap sama dengan yang tersimpan;
+         backend adalah penentu akhir apakah perubahan boleh diterapkan. --}}
     <div id="lowongan-buat" data-mode="{{ $modeHalaman }}" data-ada-pelamar="{{ $adaPelamar ? '1' : '0' }}"
-        {{ $modeHalaman === 'buat' ? 'data-store-url=' . route('perusahaan.lowongan.store') : '' }}
+        data-store-url="{{ route('perusahaan.lowongan.store') }}"
+        @if ($lowongan) data-update-url="{{ route('perusahaan.lowongan.update', $lowongan) }}" @endif
+        data-redirect-url="{{ route('perusahaan.lowongan', ['tab' => $lowongan?->status?->value ?? 'dibuka']) }}"
         data-hapus-icon="{{ asset('assets/image/perusahaan/hapus.svg') }}" class="flex flex-col font-inter">
 
         @include('dashboard.perusahaan.partials.page-header', [
@@ -59,17 +95,17 @@
                 ])
 
                 <div class="mt-3 flex flex-col gap-3">
-                    <div class="flex flex-col gap-4">
+                    <div class="flex flex-col gap-4" @if ($adaPelamar) inert @endif>
                         @include('dashboard.perusahaan.partials.lowongan-field-label', [
                             'teks' => 'Posisi PKL',
                             'untuk' => 'posisi',
                             'terkunci' => $adaPelamar,
                         ])
                         <input id="posisi" type="text" placeholder="Tulis Posisi PKL"
-                            class="{{ $inputClass }}">
+                            value="{{ $posisi }}" class="{{ $inputClass }}">
                     </div>
 
-                    <div class="flex flex-col gap-4">
+                    <div class="flex flex-col gap-4" @if ($adaPelamar) inert @endif>
                         @include('dashboard.perusahaan.partials.lowongan-field-label', [
                             'teks' => 'Departemen',
                             'untuk' => 'departemen',
@@ -79,12 +115,16 @@
                             {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image,
                                  yang tidak ikut hilang oleh appearance-none --}}
                             <select id="departemen"
-                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 text-[#8897ad]"
+                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 {{ $divisi === '' ? 'text-[#8897ad]' : 'text-[#3d444e]' }}"
                                >
                                 <option value="">Pilih Departemen</option>
-                                <option>Teknologi Informasi</option>
-                                <option>Desain Komunikasi Visual</option>
-                                <option>Akuntansi</option>
+                                @foreach (['Teknologi Informasi', 'Desain Komunikasi Visual', 'Akuntansi'] as $opsi)
+                                    <option value="{{ $opsi }}" @selected($divisi === $opsi)>{{ $opsi }}</option>
+                                @endforeach
+                                {{-- Divisi tersimpan yang tidak ada di daftar tetap ditampilkan agar tidak hilang. --}}
+                                @if ($divisi !== '' && ! in_array($divisi, ['Teknologi Informasi', 'Desain Komunikasi Visual', 'Akuntansi'], true))
+                                    <option value="{{ $divisi }}" selected>{{ $divisi }}</option>
+                                @endif
                             </select>
                             {{-- wrapper flex: img inline + top-1/2 -translate-y-1/2 naik setengah tinggi ikon --}}
                             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
@@ -97,7 +137,7 @@
                     <div class="flex flex-col gap-2">
                         <label for="deskripsi" class="{{ $labelClass }}">Deskripsi Lowongan</label>
                         <textarea id="deskripsi" rows="4" placeholder="Tulis Deskripsi Terkait Lowongan"
-                            class="{{ $inputBase }} h-[94px] resize-y py-2.5"></textarea>
+                            class="{{ $inputBase }} h-[94px] resize-y py-2.5">{{ $deskripsi }}</textarea>
                     </div>
                 </div>
             </section>
@@ -114,13 +154,13 @@
                 <div class="mt-3 flex flex-col gap-3">
                     <div data-list-container="tugas" data-item-label="Tugas" class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Tugas dan Tanggung Jawab</p>
-                        @foreach ($baris as $nomor)
+                        @foreach ($barisTugas as $nomor => $nilai)
                             <div data-list-row class="flex items-center gap-2.5">
-                                <input type="text" data-list-input placeholder="Tugas {{ $nomor }}"
-                                    class="{{ $inputClass }}">
+                                <input type="text" data-list-input placeholder="Tugas {{ $nomor + 1 }}"
+                                    value="{{ $nilai }}" class="{{ $inputClass }}">
                                 <button type="button" data-list-remove
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
-                                    aria-label="Hapus tugas {{ $nomor }}">
+                                    aria-label="Hapus tugas {{ $nomor + 1 }}">
                                     <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
                                         class="size-5" width="20" height="20">
                                 </button>
@@ -136,13 +176,13 @@
 
                     <div data-list-container="kualifikasi" data-item-label="Kualifikasi" class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Kualifikasi</p>
-                        @foreach ($baris as $nomor)
+                        @foreach ($barisKualifikasi as $nomor => $nilai)
                             <div data-list-row class="flex items-center gap-2.5">
-                                <input type="text" data-list-input placeholder="Kualifikasi {{ $nomor }}"
-                                    class="{{ $inputClass }}">
+                                <input type="text" data-list-input placeholder="Kualifikasi {{ $nomor + 1 }}"
+                                    value="{{ $nilai }}" class="{{ $inputClass }}">
                                 <button type="button" data-list-remove
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
-                                    aria-label="Hapus kualifikasi {{ $nomor }}">
+                                    aria-label="Hapus kualifikasi {{ $nomor + 1 }}">
                                     <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
                                         class="size-5" width="20" height="20">
                                 </button>
@@ -168,10 +208,10 @@
                 ])
 
                 <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($jurusan as $index => $nama)
+                    @foreach ($opsiKompetensi as $nama)
                         <label class="flex cursor-pointer items-center gap-2.5 select-none">
                             <input type="checkbox" name="kompetensi[]" value="{{ $nama }}" class="peer sr-only"
-                                @checked($index === 0)>
+                                @checked(in_array($nama, $kompetensiTerpilih, true))>
                             <span
                                 class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
                                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -206,10 +246,11 @@
                             'terkunci' => $adaPelamar,
                         ])
                         <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                            @foreach (['WFO', 'WFH', 'HYBRID'] as $index => $mode)
+                            @foreach (['WFO', 'WFH', 'HYBRID'] as $mode)
                                 <label class="flex cursor-pointer items-center gap-2.5 select-none">
                                     <input type="radio" name="tempat_kerja" value="{{ $mode }}"
-                                        class="peer sr-only" @checked($index === 0)>
+                                        class="peer sr-only"
+                                        @checked(strtoupper($modeKerja) === $mode)>
                                     <span
                                         class="flex size-5 shrink-0 items-center justify-center rounded-full border border-[#8897ad] transition-colors peer-checked:border-[5px] peer-checked:border-[#2563eb]"></span>
                                     <span class="text-sm text-[#3d444e]">{{ $mode }}</span>
@@ -224,8 +265,8 @@
                             'terkunci' => $adaPelamar,
                         ])
                         <label class="flex cursor-pointer items-center gap-2.5 select-none">
-                            <input type="checkbox" name="lokasi_sama" class="peer sr-only" checked
-                               >
+                            <input type="checkbox" name="lokasi_sama" class="peer sr-only"
+                                @checked($lokasiSamaPerusahaan)>
                             <span
                                 class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
                                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -239,6 +280,7 @@
                         <div class="relative">
                             <input id="lokasi-custom" data-lokasi-custom type="text"
                                 placeholder="Tulis disini jika alamat berbeda"
+                                value="{{ $lokasiSamaPerusahaan ? '' : $lowongan?->lokasi }}"
                                 class="{{ $inputClass }} pr-10">
                             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
                                 <img src="{{ asset('assets/image/perusahaan/pin.svg') }}" alt="" class="size-4"
@@ -250,7 +292,7 @@
                     <div class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Pendaftaran Dibuka</p>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            @foreach ([['mulai', 'Tanggal Mulai :'], ['selesai', 'Tanggal Selesai :']] as [$key, $teks])
+                            @foreach ([['mulai', 'Tanggal Mulai :', $tanggalMulai, $nilaiTanggalMulai], ['selesai', 'Tanggal Selesai :', $tanggalSelesai, $nilaiTanggalSelesai]] as [$key, $teks, $teksNilai, $nilaiTersimpan])
                                 <div class="flex flex-col gap-2">
                                     <label for="tanggal-{{ $key }}"
                                         class="text-xs text-[#3d444e]">{{ $teks }}</label>
@@ -266,12 +308,12 @@
                                                 class="h-[24px] w-[28px] shrink-0" width="18" height="19">
                                         </button>
                                         <input type="date" data-date-value="tanggal-{{ $key }}"
-                                            value="" tabindex="-1" class="sr-only">
+                                            value="{{ $nilaiTersimpan }}" tabindex="-1" class="sr-only">
 
                                         <input id="tanggal-{{ $key }}"
                                             data-date-text="tanggal-{{ $key }}" type="text"
                                             inputmode="numeric" maxlength="10" autocomplete="off"
-                                            placeholder="dd/mm/yyyy"
+                                            placeholder="dd/mm/yyyy" value="{{ $teksNilai }}"
                                             class=" w-full border-none bg-transparent text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:ring-0 focus:outline-none"
                                            >
                                     </div>
@@ -283,7 +325,7 @@
                     <div class="flex flex-col gap-4">
                         <label for="kuota" class="{{ $labelClass }}">Kuota</label>
                         <input id="kuota" type="number" min="1" placeholder="Jumlah Siswa"
-                            class="{{ $inputClass }}">
+                            value="{{ $kuota }}" class="{{ $inputClass }}">
                     </div>
                 </div>
             </section>
@@ -301,10 +343,10 @@
                     <fieldset>
                         <legend class="{{ $labelClass }}">Dokumen Persyaratan</legend>
                         <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                            @foreach (['CV' => true, 'Portofolio' => false] as $dokumen => $terpilih)
+                            @foreach ($opsiDokumen as $dokumen)
                                 <label class="flex cursor-pointer items-center gap-2.5 select-none">
                                     <input type="checkbox" name="dokumen[]" value="{{ $dokumen }}"
-                                        class="peer sr-only" @checked($terpilih)>
+                                        class="peer sr-only" @checked(in_array($dokumen, $dokumenTerpilih, true))>
                                     <span
                                         class="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#dadfe6] bg-white text-white transition-colors peer-checked:border-[#306bff] peer-checked:bg-[#306bff]">
                                         <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -320,13 +362,13 @@
 
                     <div data-list-container="fasilitas" data-item-label="Fasilitas" class="flex flex-col gap-4">
                         <p class="{{ $labelClass }}">Fasilitas (Opsional)</p>
-                        @foreach ($baris as $nomor)
+                        @foreach ($barisFasilitas as $nomor => $nilai)
                             <div data-list-row class="flex items-center gap-2.5">
-                                <input type="text" data-list-input placeholder="Fasilitas {{ $nomor }}"
-                                    class="{{ $inputClass }}">
+                                <input type="text" data-list-input placeholder="Fasilitas {{ $nomor + 1 }}"
+                                    value="{{ $nilai }}" class="{{ $inputClass }}">
                                 <button type="button" data-list-remove
                                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
-                                    aria-label="Hapus fasilitas {{ $nomor }}">
+                                    aria-label="Hapus fasilitas {{ $nomor + 1 }}">
                                     <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
                                         class="size-5" width="20" height="20">
                                 </button>
@@ -353,61 +395,61 @@
 
                 <div data-question-list class="mt-3 flex flex-col gap-4">
 
-                    {{-- Pertanyaan pilihan ganda (wajib min. 1 pertanyaan, tidak bisa dihapus) --}}
-                    <div data-question-card data-question-type="pilihan_ganda" data-question-required="true"
-                        class="rounded-lg border border-[#dadfe6] bg-white p-3">
-                        <div class="flex items-center justify-between gap-3">
-                            <p data-question-title class="{{ $labelClass }}">Pertanyaan 1</p>
-                            <button type="button" data-question-type-toggle title="Klik untuk ganti tipe pertanyaan"
-                                class="cursor-pointer rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Pilihan
-                                Ganda</button>
+                    @foreach ($kartuPertanyaan as $index => $kartu)
+                        @php
+                            // Kartu pertama wajib dan tidak dapat dihapus, sesuai aturan minimal 1 pertanyaan.
+                            $wajib = $index === 0;
+                            $tipe = $kartu['tipe'] ?? 'esai';
+                            $adalahPilihanGanda = $tipe === 'pilihan_ganda';
+                            $opsiKartu = ! empty($kartu['opsi']) ? array_values($kartu['opsi']) : ['', ''];
+                        @endphp
+
+                        <div data-question-card data-question-type="{{ $tipe }}"
+                            @if ($wajib) data-question-required="true" @endif
+                            class="rounded-lg border border-[#dadfe6] bg-white p-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <p data-question-title class="{{ $labelClass }}">Pertanyaan {{ $index + 1 }}</p>
+                                <button type="button" data-question-type-toggle title="Klik untuk ganti tipe pertanyaan"
+                                    class="cursor-pointer rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">{{ $adalahPilihanGanda ? 'Pilihan Ganda' : 'Isian' }}</button>
+                            </div>
+
+                            <input type="text" data-question-input placeholder="Tulis Pertanyaan"
+                                value="{{ $kartu['pertanyaan'] ?? '' }}" class="{{ $inputClass }} mt-4">
+
+                            <div data-options-wrapper
+                                class="mt-4 flex flex-col gap-3 {{ $adalahPilihanGanda ? '' : 'hidden' }}">
+                                {{-- Input pilihan lebih pendek, tombol hapus menempel di kanannya. --}}
+                                @foreach ($opsiKartu as $nomor => $nilai)
+                                    <div data-option-row class="flex items-center gap-2">
+                                        <input type="text" data-option-input
+                                            placeholder="Pilihan {{ $nomor + 1 }}" value="{{ $nilai }}"
+                                            class="{{ $inputClass }} max-w-[346px]">
+                                        <button type="button" data-option-remove
+                                            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
+                                            aria-label="Hapus pilihan {{ $nomor + 1 }}">
+                                            <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
+                                                class="size-5" width="20" height="20">
+                                        </button>
+                                    </div>
+                                @endforeach
+
+                                <button type="button" data-option-add
+                                    class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                                    <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
+                                    Tambah Pilihan
+                                </button>
+                            </div>
+
+                            @unless ($wajib)
+                                <button type="button" data-question-remove
+                                    class="mt-3 inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
+                                    <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
+                                        width="20" height="20">
+                                    <span>Hapus Pertanyaan {{ $index + 1 }}</span>
+                                </button>
+                            @endunless
                         </div>
-
-                        <input type="text" data-question-input placeholder="Tulis Pertanyaan"
-                            class="{{ $inputClass }} mt-4">
-
-                        <div data-options-wrapper class="mt-4 flex flex-col gap-3">
-                            {{-- Input pilihan lebih pendek, tombol hapus menempel di kanannya. --}}
-                            @foreach ($baris as $nomor)
-                                <div data-option-row class="flex items-center gap-2">
-                                    <input type="text" data-option-input placeholder="Pilihan {{ $nomor }}"
-                                        class="{{ $inputClass }} max-w-[346px]">
-                                    <button type="button" data-option-remove
-                                        class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
-                                        aria-label="Hapus pilihan {{ $nomor }}">
-                                        <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt=""
-                                            class="size-5" width="20" height="20">
-                                    </button>
-                                </div>
-                            @endforeach
-
-                            <button type="button" data-option-add
-                                class="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
-                                <span aria-hidden="true" class="text-lg leading-none font-normal">+</span>
-                                Tambah Pilihan
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- Pertanyaan isian --}}
-                    <div data-question-card data-question-type="esai"
-                        class="rounded-lg border border-[#dadfe6] bg-white p-3">
-                        <div class="flex items-center justify-between gap-3">
-                            <p data-question-title class="{{ $labelClass }}">Pertanyaan 2</p>
-                            <button type="button" data-question-type-toggle title="Klik untuk ganti tipe pertanyaan"
-                                class="cursor-pointer rounded-md bg-[#e9effd] px-2 py-0.5 text-xs text-[#1e4fbc]">Isian</button>
-                        </div>
-
-                        <input type="text" data-question-input placeholder="Tulis Pertanyaan"
-                            class="{{ $inputClass }} mt-4">
-
-                        <button type="button" data-question-remove
-                            class="mt-3 inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg bg-[#ee0202] px-4 text-sm font-medium text-white transition-colors hover:bg-[#d10000]">
-                            <img src="{{ asset('assets/image/perusahaan/hapus.svg') }}" alt="" class="size-5"
-                                width="20" height="20">
-                            <span>Hapus Pertanyaan 2</span>
-                        </button>
-                    </div>
+                    @endforeach
 
                     <div data-question-actions class="flex flex-wrap items-center gap-4">
                         <button type="button" data-add-question="esai"
@@ -436,7 +478,9 @@
                     class="rounded-lg bg-[#e9effd] px-4 py-3 text-sm font-medium leading-4 tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
                     Batal
                 </a>
-                <button type="button" data-submit-status="dibuka"
+                {{-- Status asli dipertahankan agar menyimpan perubahan tidak diam-diam
+                     mengubah draf menjadi terbit tanpa aksi HRD. --}}
+                <button type="button" data-submit-status="{{ $lowongan?->status?->value ?? 'dibuka' }}"
                     class="cursor-pointer rounded-lg bg-[#2563eb] px-4 py-3 text-sm font-medium leading-4 tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                     Perbarui
                 </button>

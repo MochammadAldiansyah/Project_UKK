@@ -42,6 +42,12 @@ return [
     ],
 
     'recaptcha' => [
+        /*
+         * Saklar verifikasi CAPTCHA. Default aktif agar perlindungan pada
+         * lingkungan produksi tetap berjalan; set RECAPTCHA_ENABLED=false
+         * pada .env lokal untuk mematikannya hanya di mesin sendiri.
+         */
+        'enabled' => env('RECAPTCHA_ENABLED', true),
         'site_key' => env('RECAPTCHA_SITE_KEY'),
         'secret_key' => env('RECAPTCHA_SECRET_KEY'),
     ],

@@ -45,6 +45,47 @@ class Lowongan extends Model
     use HasFactory;
 
     /**
+     * Field lowongan yang dibekukan saat lowongan sudah memiliki pelamar atau
+     * siswa ditempatkan. Pelamar menyusun lamaran berdasarkan isi field ini,
+     * sehingga perubahannya ditolak selama lowongan terkunci.
+     *
+     * Deskripsi, kuota, tanggal pelaksanaan, dan jam kerja tidak termasuk di
+     * sini karena masih dapat disesuaikan perusahaan.
+     *
+     * @var list<string>
+     */
+    public const LOCKED_FIELDS = [
+        'posisi',
+        'divisi',
+        'mode_kerja',
+        'lokasi',
+        'tugas',
+        'kualifikasi',
+        'kompetensi',
+        'dokumen',
+        'fasilitas',
+        'pertanyaan',
+    ];
+
+    /**
+     * Nama field terkunci yang ramah dibaca, dipakai pada pesan kesalahan.
+     *
+     * @var array<string, string>
+     */
+    public const LOCKED_FIELD_LABELS = [
+        'posisi' => 'posisi PKL',
+        'divisi' => 'departemen',
+        'mode_kerja' => 'tempat kerja',
+        'lokasi' => 'lokasi PKL',
+        'tugas' => 'tugas dan tanggung jawab',
+        'kualifikasi' => 'kualifikasi',
+        'kompetensi' => 'kompetensi/jurusan',
+        'dokumen' => 'dokumen persyaratan',
+        'fasilitas' => 'fasilitas',
+        'pertanyaan' => 'pertanyaan lowongan',
+    ];
+
+    /**
      * Nama tabel di database.
      *
      * @var string
@@ -141,6 +182,18 @@ class Lowongan extends Model
             ->count();
 
         return max(0, $this->kuota - $accepted);
+    }
+
+    /**
+     * Menentukan apakah field inti lowongan sudah terkunci dari perubahan.
+     *
+     * Lowongan terkunci begitu ada pengajuan masuk atau siswa yang ditempatkan,
+     * karena pelamar menyusun lamarannya berdasarkan isi lowongan tersebut.
+     * Deskripsi dan kuota tetap dapat diubah meski lowongan terkunci.
+     */
+    public function isLocked(): bool
+    {
+        return $this->pengajuans()->exists() || $this->siswaProfiles()->exists();
     }
 
     /**

@@ -112,10 +112,19 @@ class LowonganService
      * Memperbarui data lowongan dan menyinkronkan perubahan divisi / jam kerja
      * ke profil siswa yang sudah ditempatkan pada lowongan ini.
      *
+     * Ketika lowongan sudah memiliki pelamar atau siswa ditempatkan, field inti
+     * yang dibekukan (lihat `Lowongan::LOCKED_FIELDS`) tidak boleh ikut dikirim.
+     * Form terkunci hanya mengirim deskripsi dan kuota, sehingga isi lowongan
+     * tetap utuh sementara dua field tersebut masih dapat disesuaikan.
+     *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
      */
     public function updateVacancy(Lowongan $lowongan, array $data): Lowongan
     {
+        $this->ensureLockedFieldsUnchanged($lowongan, $data);
+
         return DB::transaction(function () use ($lowongan, $data): Lowongan {
             if (array_key_exists('status', $data) || array_key_exists('is_active', $data)) {
                 $statusState = $this->resolveVacancyStatus($data, $lowongan->status);
@@ -139,6 +148,40 @@ class LowonganService
         });
     }
 
+    /**
+     * Menolak pembaruan yang menyertakan field terkunci pada lowongan yang sudah
+     * memiliki pelamar atau siswa ditempatkan.
+     *
+     * Form terkunci tidak mengirim field tersebut sama sekali, sehingga payload
+     * yang masih memuatnya berarti perubahan tidak sah dan harus ditolak.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    private function ensureLockedFieldsUnchanged(Lowongan $lowongan, array $data): void
+    {
+        if (! $lowongan->isLocked()) {
+            return;
+        }
+
+        $changed = array_intersect(Lowongan::LOCKED_FIELDS, array_keys($data));
+
+        if ($changed === []) {
+            return;
+        }
+
+        $labels = array_map(
+            static fn (string $field): string => Lowongan::LOCKED_FIELD_LABELS[$field] ?? $field,
+            $changed
+        );
+
+        throw ValidationException::withMessages([
+            'posisi' => 'Lowongan ini sudah memiliki pelamar, sehingga '
+                . implode(', ', $labels)
+                . ' tidak dapat diubah lagi. Anda masih dapat memperbarui deskripsi dan kuota.',
+        ]);
+    }
     /**
      * Memperbarui jadwal jam kerja default perusahaan.
      *

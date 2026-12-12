@@ -90,9 +90,6 @@
                                 Lihat Pengajuan ({{ $item['pengajuan'] }})
                             </a>
                             <button type="button" data-edit-lowongan="{{ $item['id'] }}"
-                                data-posisi="{{ $item['judul'] }}" data-kuota="{{ $item['kuota_raw'] }}"
-                                data-status="{{ $item['status'] }}"
-                                data-ada-pelamar="{{ $item['pengajuan'] > 0 ? '1' : '0' }}"
                                 class="h-10 cursor-pointer rounded-lg bg-[#e9effd] px-4 text-sm font-medium text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
                                 Edit
                             </button>
