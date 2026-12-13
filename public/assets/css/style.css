@@ -43,6 +43,44 @@
     mask-size: contain;
 }
 
+/*
+   Ikon kartu ringkasan (summary card).
+   Sama seperti menu-icon: memakai mask sehingga warnanya mengikuti
+   `background-color` elemen — ikon putih di atas tile berwarna tanpa perlu
+   menyediakan berkas SVG terpisah untuk tiap warna.
+   */
+.stat-icon {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.stat-icon-siswa {
+    -webkit-mask-image: url('../image/perusahaan/menu-siswa.svg');
+    mask-image: url('../image/perusahaan/menu-siswa.svg');
+}
+
+.stat-icon-kelas {
+    -webkit-mask-image: url('../image/perusahaan/icon-jurusan.svg');
+    mask-image: url('../image/perusahaan/icon-jurusan.svg');
+}
+
+.stat-icon-sudah-mitra {
+    -webkit-mask-image: url('../image/perusahaan/stat-hadir.svg');
+    mask-image: url('../image/perusahaan/stat-hadir.svg');
+}
+
+.stat-icon-belum-mitra {
+    -webkit-mask-image: url('../image/perusahaan/stat-alpha.svg');
+    mask-image: url('../image/perusahaan/stat-alpha.svg');
+}
+
 .menu-icon-dashboard {
     -webkit-mask-image: url('../image/icon/dashboard.svg');
     mask-image: url('../image/icon/dashboard.svg');
@@ -71,6 +109,21 @@
 .menu-icon-company {
     -webkit-mask-image: url('../image/icon/company_list.svg');
     mask-image: url('../image/icon/company_list.svg');
+}
+
+/*
+   Menu role Sekolah.
+   Ikon diambil dari aset yang sudah ada: topi wisuda untuk Kelola Kelas, dan
+   berkas surat untuk Surat Pengantar.
+   */
+.menu-icon-kelas-sekolah {
+    -webkit-mask-image: url('../image/perusahaan/icon-jurusan.svg');
+    mask-image: url('../image/perusahaan/icon-jurusan.svg');
+}
+
+.menu-icon-surat {
+    -webkit-mask-image: url('../image/perusahaan/stat-pengajuan.svg');
+    mask-image: url('../image/perusahaan/stat-pengajuan.svg');
 }
 
 .menu-icon-perusahaan-dashboard {

@@ -10,6 +10,7 @@ use App\Http\Controllers\PerusahaanProfilController;
 use App\Http\Controllers\PerusahaanSiswaController;
 use App\Http\Controllers\PerusahaanUnitKerjaController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SekolahDashboardController;
 use App\Http\Controllers\SiswaDashboardController;
 use App\Http\Controllers\SiswaJurnalController;
 use App\Http\Controllers\SiswaLowonganController;
@@ -101,7 +102,10 @@ Route::middleware(['auth', 'role:pembimbing'])->prefix('dashboard/pembimbing')->
 });
 
 Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(function () {
-    Route::view('/', 'dashboard.sekolah.index')->name('sekolah.dashboard');
+    Route::get('/', [SekolahDashboardController::class, 'index'])->name('sekolah.dashboard');
+    Route::get('/kelas', [SekolahDashboardController::class, 'kelasIndex'])->name('sekolah.kelas');
+    Route::get('/kelas/{kelas}', [SekolahDashboardController::class, 'kelas'])->name('sekolah.kelas.detail');
+    Route::get('/surat-pengantar', [SekolahDashboardController::class, 'suratPengantar'])->name('sekolah.surat-pengantar');
 });
 
 Route::middleware('auth')->group(function () {

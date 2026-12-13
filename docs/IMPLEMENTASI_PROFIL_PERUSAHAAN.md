@@ -149,9 +149,27 @@ pernah berubah per perusahaan. Konstanta yang sama dipakai aturan validasi
 `Rule::in(...)`, jadi opsi di form dan opsi yang diterima backend tidak mungkin
 berbeda.
 
-Di form, bidang industri memakai dropdown pencarian berbasis `<details>`-style
-panel: daftar panjang hanya muncul saat dibuka dan punya kolom pencarian
-tersendiri, sehingga tidak menutupi kartu di bawahnya.
+Di form, Bidang Industri berupa **kolom pencarian berikon** (bukan dropdown
+panah): mengetik menyaring daftar berkelompok yang muncul tepat di bawahnya,
+dan memilih salah satu baris mengisi kolom itu sendiri. Nilai akhirnya disimpan
+di isian tersembunyi `industri`.
+
+## 9a. Kota & Provinsi
+
+- **Provinsi** berupa dropdown berisi 38 provinsi (`WilayahIndonesia::PROVINSI`).
+- **Kota** berupa isian dengan saran (`datalist`) yang menyesuaikan provinsi
+  terpilih. Nilainya tetap teks bebas, karena daftar kota/kabupaten seluruh
+  Indonesia sangat panjang dan perusahaan di kota kecil harus tetap bisa
+  menyimpan profil.
+- Memilih titik pada peta atau menekan **Cari** pada alamat akan mengisi kota,
+  provinsi, dan kode pos otomatis dari hasil pencarian. Nilai yang sudah diubah
+  manual tidak ditimpa.
+
+## 9b. Tahun Didirikan
+
+Tahun apa pun diterima (divalidasi hanya `digits:4`). Tidak ada batas tahun
+berjalan atau tahun minimum, karena yang mengisi adalah perusahaan sendiri dan
+perusahaan lama bisa saja berdiri sebelum 1900.
 
 ## 10. Antrean admin
 
@@ -169,6 +187,8 @@ alasan yang wajib diisi — alasannya ditampilkan kembali ke perusahaan pada kot
 | --- | --- |
 | `app/Enums/VerificationStatus.php` | Status, label, warna badge |
 | `app/Support/CompanyProfileOptions.php` | Daftar industri, ukuran, bentuk usaha |
+| `app/Support/CompanyProfileStyles.php` | Kelas Tailwind form (satu sumber) |
+| `app/Support/WilayahIndonesia.php` | Daftar provinsi & saran kota |
 | `app/Support/CompanyProfileCompleteness.php` | Perhitungan kelengkapan (satu sumber) |
 | `app/Services/CompanyProfileService.php` | Simpan profil, ajukan verifikasi, keputusan admin |
 | `app/Http/Controllers/PerusahaanProfilController.php` | Halaman profil perusahaan |
