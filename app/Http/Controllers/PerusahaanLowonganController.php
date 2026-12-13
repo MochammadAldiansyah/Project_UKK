@@ -8,13 +8,13 @@ use App\Enums\LowonganStatus;
 use App\Enums\PengajuanStatus;
 use App\Http\Requests\Perusahaan\SaveLowonganRequest;
 use App\Http\Requests\Perusahaan\StoreHariLiburRequest;
-use App\Http\Requests\Perusahaan\UpdateJamKerjaRequest;
 use App\Models\HariLibur;
 use App\Models\Lowongan;
 use App\Models\Pengajuan;
 use App\Models\Perusahaan;
 use App\Services\AttendanceService;
 use App\Services\LowonganService;
+use App\Services\WorkUnitService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +30,8 @@ class PerusahaanLowonganController extends Controller
 {
     public function __construct(
         private readonly LowonganService $lowonganService,
-        private readonly AttendanceService $attendanceService
+        private readonly AttendanceService $attendanceService,
+        private readonly WorkUnitService $workUnitService
     ) {}
 
     /**
@@ -103,6 +104,19 @@ class PerusahaanLowonganController extends Controller
     }
 
     /**
+     * Menampilkan form Buat Lowongan dengan daftar unit kerja milik perusahaan.
+     */
+    public function create(Request $request): View
+    {
+        $company = $this->attendanceService->resolveCompanyForManager($request->user());
+
+        return view('dashboard.perusahaan.lowongan-buat', [
+            'modeHalaman' => 'buat',
+            'units' => $this->workUnitService->listUnits($company, activeOnly: true),
+        ]);
+    }
+
+    /**
      * Menampilkan form Edit Lowongan dengan isi lowongan yang tersimpan.
      *
      * Field inti terkunci begitu lowongan punya pengajuan atau siswa ditempatkan;
@@ -117,6 +131,7 @@ class PerusahaanLowonganController extends Controller
             'modeHalaman' => 'edit',
             'lowongan' => $lowongan,
             'adaPelamar' => $lowongan->isLocked(),
+            'units' => $this->workUnitService->listUnits($company, activeOnly: true),
         ]);
     }
 
@@ -164,24 +179,6 @@ class PerusahaanLowonganController extends Controller
 
         return response()->json([
             'message' => 'Lowongan PKL berhasil dihapus.',
-        ]);
-    }
-
-    /**
-     * Memperbarui jadwal jam masuk dan jam pulang default milik perusahaan.
-     */
-    public function updateJamKerja(UpdateJamKerjaRequest $request): JsonResponse
-    {
-        $company = $this->attendanceService->resolveCompanyForManager($request->user());
-        $updated = $this->lowonganService->updateCompanyWorkHours($company, $request->validated());
-
-        return response()->json([
-            'message' => 'Jadwal jam kerja perusahaan berhasil diperbarui.',
-            'jam_kerja' => [
-                'jam_masuk_mulai' => $updated->jamMasukMulaiFormatted(),
-                'jam_masuk_selesai' => $updated->jamMasukSelesaiFormatted(),
-                'jam_pulang' => $updated->jamPulangFormatted(),
-            ],
         ]);
     }
 

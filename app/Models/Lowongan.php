@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int $perusahaan_id
+ * @property int|null $work_unit_id
  * @property string $posisi
  * @property string $divisi
  * @property string $mode_kerja
@@ -55,6 +56,7 @@ class Lowongan extends Model
      * @var list<string>
      */
     public const LOCKED_FIELDS = [
+        'work_unit_id',
         'posisi',
         'divisi',
         'mode_kerja',
@@ -73,6 +75,7 @@ class Lowongan extends Model
      * @var array<string, string>
      */
     public const LOCKED_FIELD_LABELS = [
+        'work_unit_id' => 'unit kerja',
         'posisi' => 'posisi PKL',
         'divisi' => 'departemen',
         'mode_kerja' => 'tempat kerja',
@@ -99,6 +102,7 @@ class Lowongan extends Model
      */
     protected $fillable = [
         'perusahaan_id',
+        'work_unit_id',
         'posisi',
         'divisi',
         'mode_kerja',
@@ -150,6 +154,26 @@ class Lowongan extends Model
     public function perusahaan(): BelongsTo
     {
         return $this->belongsTo(Perusahaan::class, 'perusahaan_id');
+    }
+
+    /**
+     * Unit kerja yang dipilih saat membuka lowongan ini (bila ada).
+     *
+     * @return BelongsTo<WorkUnit, $this>
+     */
+    public function workUnit(): BelongsTo
+    {
+        return $this->belongsTo(WorkUnit::class, 'work_unit_id');
+    }
+
+    /**
+     * Penempatan PKL yang berasal dari lowongan ini.
+     *
+     * @return HasMany<PklPlacement, $this>
+     */
+    public function placements(): HasMany
+    {
+        return $this->hasMany(PklPlacement::class, 'lowongan_id');
     }
 
     /**

@@ -32,7 +32,12 @@ class UpdateJamKerjaRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->workHoursRules(true);
+        return array_merge($this->workHoursRules(true), [
+            'istirahat_mulai' => ['nullable', 'date_format:H:i'],
+            'istirahat_selesai' => ['nullable', 'date_format:H:i', 'after:istirahat_mulai'],
+            'hari_kerja' => ['nullable', 'array'],
+            'hari_kerja.*' => ['string', 'in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu'],
+        ]);
     }
 
     /**
@@ -42,6 +47,10 @@ class UpdateJamKerjaRequest extends FormRequest
      */
     public function messages(): array
     {
-        return $this->workHoursMessages();
+        return array_merge($this->workHoursMessages(), [
+            'istirahat_mulai.date_format' => 'Format jam mulai istirahat harus HH:MM.',
+            'istirahat_selesai.after' => 'Jam selesai istirahat harus lebih akhir dari jam mulai istirahat.',
+            'hari_kerja.*.in' => 'Hari kerja yang dipilih tidak valid.',
+        ]);
     }
 }

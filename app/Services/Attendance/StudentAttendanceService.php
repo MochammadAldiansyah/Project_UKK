@@ -76,7 +76,7 @@ class StudentAttendanceService
         $this->context->ensurePlacementAllowsActivity($student, $now);
 
         $company = $this->context->resolveCompanyForStudent($student);
-        $holidayReason = $this->context->holidayReason($now, $company);
+        $holidayReason = $this->context->holidayReasonForStudent($student, $now, $company);
 
         if ($holidayReason !== null) {
             throw ValidationException::withMessages([
@@ -170,7 +170,7 @@ class StudentAttendanceService
         $checkoutMinute = $schedule['jam_pulang'];
 
         if ($todayAttendance === null) {
-            $holidayReason = $this->context->holidayReason($now, $company);
+            $holidayReason = $this->context->holidayReasonForStudent($student, $now, $company);
 
             if ($holidayReason !== null) {
                 return [

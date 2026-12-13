@@ -9,8 +9,8 @@ use App\Enums\PengajuanStatus;
 use App\Models\Lowongan;
 use App\Models\Pengajuan;
 use App\Models\Perusahaan;
-use App\Models\SiswaProfile;
 use App\Models\User;
+use App\Models\WorkUnit;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -25,6 +25,10 @@ use Illuminate\Validation\ValidationException;
  */
 class LowonganService
 {
+    public function __construct(
+        private readonly PlacementService $placementService
+    ) {}
+
     /**
      * Mengambil daftar lowongan milik perusahaan tertentu dengan filter opsional.
      *
@@ -83,11 +87,16 @@ class LowonganService
     {
         $statusState = $this->resolveVacancyStatus($data, LowonganStatus::Dibuka);
 
+        // Bila unit kerja dipilih, lowongan mengikuti jadwal unit tersebut.
+        // Snapshot jadwal siswa nanti diambil dari unit saat pengajuan diterima.
+        $unit = $this->resolveOwnedUnit($company, $data['work_unit_id'] ?? null);
+
         /** @var Lowongan */
         return Lowongan::query()->create([
             'perusahaan_id' => $company->id,
+            'work_unit_id' => $unit?->id,
             'posisi' => trim((string) $data['posisi']),
-            'divisi' => trim((string) $data['divisi']),
+            'divisi' => $unit?->nama ?? (trim((string) ($data['divisi'] ?? '')) ?: 'Umum'),
             'mode_kerja' => $data['mode_kerja'] ?? 'WFO',
             'lokasi' => $data['lokasi'] ?? $company->alamat,
             'deskripsi' => $data['deskripsi'] ?? null,
@@ -98,9 +107,9 @@ class LowonganService
             'kuota' => (int) $data['kuota'],
             'dokumen' => $data['dokumen'] ?? [],
             'fasilitas' => $data['fasilitas'] ?? [],
-            'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $company->jam_masuk_mulai,
-            'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $company->jam_masuk_selesai,
-            'jam_pulang' => $data['jam_pulang'] ?? $company->jam_pulang,
+            'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $unit?->jam_masuk_mulai ?? $company->jam_masuk_mulai,
+            'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $unit?->jam_masuk_selesai ?? $company->jam_masuk_selesai,
+            'jam_pulang' => $data['jam_pulang'] ?? $unit?->jam_pulang ?? $company->jam_pulang,
             'tanggal_mulai' => $data['tanggal_mulai'] ?? null,
             'tanggal_selesai' => $data['tanggal_selesai'] ?? null,
             'is_active' => $statusState['is_active'],
@@ -109,13 +118,47 @@ class LowonganService
     }
 
     /**
-     * Memperbarui data lowongan dan menyinkronkan perubahan divisi / jam kerja
-     * ke profil siswa yang sudah ditempatkan pada lowongan ini.
+     * Memastikan unit kerja yang dipilih benar milik perusahaan dan masih aktif.
+     * Mengembalikan null bila lowongan memang tidak memakai unit.
+     *
+     * @throws ValidationException
+     */
+    private function resolveOwnedUnit(Perusahaan $company, mixed $workUnitId): ?WorkUnit
+    {
+        if ($workUnitId === null || $workUnitId === '') {
+            return null;
+        }
+
+        $unit = WorkUnit::query()
+            ->where('perusahaan_id', $company->id)
+            ->whereKey((int) $workUnitId)
+            ->first();
+
+        if ($unit === null) {
+            throw ValidationException::withMessages([
+                'work_unit_id' => 'Unit kerja yang dipilih tidak ditemukan pada perusahaan Anda.',
+            ]);
+        }
+
+        if (! $unit->is_active) {
+            throw ValidationException::withMessages([
+                'work_unit_id' => 'Unit kerja yang dipilih sudah tidak aktif.',
+            ]);
+        }
+
+        return $unit;
+    }
+
+    /**
+     * Memperbarui data lowongan.
      *
      * Ketika lowongan sudah memiliki pelamar atau siswa ditempatkan, field inti
      * yang dibekukan (lihat `Lowongan::LOCKED_FIELDS`) tidak boleh ikut dikirim.
      * Form terkunci hanya mengirim deskripsi dan kuota, sehingga isi lowongan
      * tetap utuh sementara dua field tersebut masih dapat disesuaikan.
+     *
+     * Perubahan jadwal TIDAK disalin ke profil siswa yang sudah ditempatkan:
+     * jadwal mereka tersimpan sebagai snapshot pada `pkl_placements` saat diterima.
      *
      * @param  array<string, mixed>  $data
      *
@@ -126,6 +169,20 @@ class LowonganService
         $this->ensureLockedFieldsUnchanged($lowongan, $data);
 
         return DB::transaction(function () use ($lowongan, $data): Lowongan {
+            // Unit kerja hanya boleh diganti selama lowongan belum terkunci.
+            if (array_key_exists('work_unit_id', $data) && ! $lowongan->isLocked()) {
+                $unit = $this->resolveOwnedUnit($lowongan->perusahaan, $data['work_unit_id']);
+                $data['work_unit_id'] = $unit?->id;
+
+                if ($unit !== null) {
+                    // Lowongan yang memakai unit mengikuti jadwal unit tersebut.
+                    $data['divisi'] = $unit->nama;
+                    $data['jam_masuk_mulai'] = $unit->jam_masuk_mulai;
+                    $data['jam_masuk_selesai'] = $unit->jam_masuk_selesai;
+                    $data['jam_pulang'] = $unit->jam_pulang;
+                }
+            }
+
             if (array_key_exists('status', $data) || array_key_exists('is_active', $data)) {
                 $statusState = $this->resolveVacancyStatus($data, $lowongan->status);
                 $data['status'] = $statusState['status'];
@@ -134,15 +191,6 @@ class LowonganService
 
             $lowongan->fill($data);
             $lowongan->save();
-
-            SiswaProfile::query()
-                ->where('lowongan_id', $lowongan->id)
-                ->update([
-                    'divisi' => $lowongan->divisi,
-                    'jam_masuk_mulai' => $lowongan->jam_masuk_mulai,
-                    'jam_masuk_selesai' => $lowongan->jam_masuk_selesai,
-                    'jam_pulang' => $lowongan->jam_pulang,
-                ]);
 
             return $lowongan->fresh('perusahaan') ?? $lowongan;
         });
@@ -182,22 +230,6 @@ class LowonganService
                 . ' tidak dapat diubah lagi. Anda masih dapat memperbarui deskripsi dan kuota.',
         ]);
     }
-    /**
-     * Memperbarui jadwal jam kerja default perusahaan.
-     *
-     * @param  array{jam_masuk_mulai: string, jam_masuk_selesai: string, jam_pulang: string}  $data
-     */
-    public function updateCompanyWorkHours(Perusahaan $company, array $data): Perusahaan
-    {
-        $company->update([
-            'jam_masuk_mulai' => $data['jam_masuk_mulai'],
-            'jam_masuk_selesai' => $data['jam_masuk_selesai'],
-            'jam_pulang' => $data['jam_pulang'],
-        ]);
-
-        return $company->fresh() ?? $company;
-    }
-
     /**
      * Mencatat pengajuan PKL siswa ke lowongan tertentu dengan validasi kuota dan duplikasi.
      *
@@ -344,18 +376,13 @@ class LowonganService
                     ]);
                 }
 
-                SiswaProfile::query()->updateOrCreate(
-                    ['user_id' => $lockedPengajuan->user_id],
-                    [
-                        'perusahaan_id' => $lockedLowongan->perusahaan_id,
-                        'lowongan_id' => $lockedLowongan->id,
-                        'divisi' => $lockedLowongan->divisi,
-                        'jam_masuk_mulai' => $lockedLowongan->jam_masuk_mulai,
-                        'jam_masuk_selesai' => $lockedLowongan->jam_masuk_selesai,
-                        'jam_pulang' => $lockedLowongan->jam_pulang,
-                        'tanggal_mulai_pkl' => now()->toDateString(),
-                    ]
-                );
+                // Penempatan dibuat di dalam transaksi yang sama: bila pembuatan
+                // penempatan gagal, perubahan status pengajuan ikut dibatalkan.
+                $placement = $this->placementService->createForApplication($lockedPengajuan, now());
+
+                // Profil siswa disinkronkan agar halaman lama (dashboard, mitra,
+                // absensi) tetap membaca perusahaan & jadwal yang benar.
+                $this->placementService->syncStudentProfile($lockedPengajuan->user, $placement);
 
                 // Batalkan pengajuan lain milik siswa yang masih pending agar tidak ganda.
                 Pengajuan::query()
@@ -386,8 +413,9 @@ class LowonganService
      */
     public function formatVacancy(Lowongan $lowongan): array
     {
-        $lowongan->loadMissing('perusahaan');
+        $lowongan->loadMissing('perusahaan', 'workUnit');
         $schedule = $lowongan->formattedSchedule();
+        $unit = $lowongan->workUnit;
 
         return [
             'id' => $lowongan->id,
@@ -398,6 +426,14 @@ class LowonganService
             'perusahaan_industri' => $lowongan->perusahaan?->industri ?? $lowongan->divisi,
             'perusahaan_alamat' => $lowongan->lokasi ?? $lowongan->perusahaan?->alamat ?? '-',
             'perusahaan_deskripsi' => $lowongan->perusahaan?->deskripsi,
+            'work_unit_id' => $lowongan->work_unit_id,
+            'work_unit_nama' => $unit?->nama ?? $lowongan->divisi,
+            'work_unit_deskripsi' => $unit?->deskripsi,
+            'pembimbing_nama' => $unit?->pembimbing_nama,
+            'pembimbing_hp' => $unit?->pembimbing_hp,
+            'hari_kerja' => $unit?->hariKerja() ?? $lowongan->perusahaan?->hariKerja() ?? Perusahaan::HARI_KERJA_DEFAULT,
+            'istirahat_mulai' => $unit?->istirahat_mulai !== null ? substr((string) $unit->istirahat_mulai, 0, 5) : null,
+            'istirahat_selesai' => $unit?->istirahat_selesai !== null ? substr((string) $unit->istirahat_selesai, 0, 5) : null,
             'posisi' => $lowongan->posisi,
             'divisi' => $lowongan->divisi,
             'mode_kerja' => $lowongan->mode_kerja,
@@ -464,8 +500,9 @@ class LowonganService
      */
     public function formatApplication(Pengajuan $pengajuan): array
     {
-        $pengajuan->loadMissing(['user.siswaProfile', 'lowongan', 'perusahaan']);
+        $pengajuan->loadMissing(['user.siswaProfile', 'lowongan.workUnit', 'perusahaan']);
         $schedule = $pengajuan->lowongan?->formattedSchedule();
+        $unit = $pengajuan->lowongan?->workUnit;
 
         return [
             'id' => $pengajuan->id,
@@ -473,6 +510,8 @@ class LowonganService
             'nama_siswa' => $pengajuan->user?->name ?? '-',
             'sekolah' => $pengajuan->user?->siswaProfile?->sekolah ?? '-',
             'lowongan_id' => $pengajuan->lowongan_id,
+            'work_unit_id' => $unit?->id,
+            'work_unit_nama' => $unit?->nama ?? $pengajuan->lowongan?->divisi ?? '-',
             'posisi' => $pengajuan->lowongan?->posisi ?? '-',
             'divisi' => $pengajuan->lowongan?->divisi ?? '-',
             'perusahaan_id' => $pengajuan->perusahaan_id,
@@ -486,6 +525,37 @@ class LowonganService
             'jawaban' => $pengajuan->jawaban ?? [],
             'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
             'diproses_pada' => $pengajuan->diproses_pada?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Memformat satu pengajuan menjadi kartu ringkas untuk dashboard & halaman
+     * Mitra PKL: hanya data yang ditampilkan pada kartu, tanpa detail kandidat.
+     *
+     * Dibuat di service agar dashboard dan halaman mitra memakai bentuk data yang
+     * sama dan tidak menduplikasi struktur kartu di masing-masing controller.
+     *
+     * @return array<string, mixed>
+     */
+    public function formatApplicationCard(Pengajuan $pengajuan): array
+    {
+        $pengajuan->loadMissing(['lowongan', 'perusahaan']);
+        $company = $pengajuan->perusahaan;
+        $lowongan = $pengajuan->lowongan;
+
+        return [
+            'id' => $pengajuan->id,
+            'posisi' => $lowongan?->posisi ?? '-',
+            'perusahaan' => $company?->nama ?? '-',
+            'industri' => $company?->industri ?? '-',
+            'logo' => $company?->logoUrl(),
+            'inisial' => $company?->inisial() ?? 'P',
+            'mode' => $lowongan?->mode_kerja ?? '-',
+            'lokasi' => $lowongan?->lokasi ?? $company?->alamat ?? '-',
+            'jurusan' => $lowongan?->divisi ?? '-',
+            'tanggal' => $pengajuan->created_at?->locale('id')->translatedFormat('d/m/Y') ?? '-',
+            'status' => $pengajuan->status->label(),
+            'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
         ];
     }
 

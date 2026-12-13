@@ -3,68 +3,49 @@
 @section('page_title', 'Unit & Jam Kerja')
 
 @php
-    // Slicing only: the stat cards, the company work-hours card, and the unit
-    // cards are placeholder data until the backend supplies them. The work-hours
-    // card renders its values read-only; the backend has no istirahat or
-    // hari-kerja columns yet, so nothing here is wired to a request.
+    // Seluruh data berasal dari database: jam kerja standar perusahaan dan daftar
+    // unit kerja milik perusahaan yang sedang login.
+    $totalUnit = $units->count();
+    $unitAktif = $units->where('is_active', true)->count();
+
     $statistik = [
         [
             'bg' => 'bg-[#e9effd]',
             'tile' => 'bg-[#2563eb]',
             'icon' => 'stat-total.svg',
             'label' => 'Total Unit Kerja',
-            'nilai' => 4,
+            'nilai' => $totalUnit,
             'unit' => 'Unit Terdaftar',
         ],
         [
             'bg' => 'bg-[#e6fcee]',
             'tile' => 'bg-[#00df52]',
             'icon' => 'stat-aktif.svg',
-            'label' => 'Unit Aktif (Hari ini)',
-            'nilai' => 55,
+            'label' => 'Unit Aktif',
+            'nilai' => $unitAktif,
             'unit' => 'Unit',
         ],
     ];
 
-    $hariKerja = [
-        ['nama' => 'Senin', 'aktif' => true],
-        ['nama' => 'Selasa', 'aktif' => true],
-        ['nama' => 'Rabu', 'aktif' => true],
-        ['nama' => 'Kamis', 'aktif' => true],
-        ['nama' => 'Jumat', 'aktif' => true],
-        ['nama' => 'Sabtu', 'aktif' => false],
-        ['nama' => 'Minggu', 'aktif' => false],
-    ];
+    $hariKerjaAktif = $company->hariKerja();
+
+    $hariKerja = collect(\App\Models\Perusahaan::HARI_KERJA_PILIHAN)
+        ->map(fn (string $nama): array => ['nama' => $nama, 'aktif' => in_array($nama, $hariKerjaAktif, true)])
+        ->all();
 
     $jamKerja = [
-        ['label' => 'Jam Masuk', 'nilai' => '07:00'],
-        ['label' => 'Jam Pulang', 'nilai' => '15:00'],
-        ['label' => 'Istirahat Mulai', 'nilai' => '12:00'],
-        ['label' => 'Istirahat Selesai', 'nilai' => '13:00'],
-    ];
-
-    $unitKerja = [
-        [
-            'nama' => 'Engineering',
-            'deskripsi' => 'Pengembangan & Pengujian Aplikasi',
-            'siswa' => 3,
-            'pembimbing' => 'Pak Ilham',
-            'hp' => '08222222222',
-        ],
-        [
-            'nama' => 'Desain',
-            'deskripsi' => 'Desain antarmuka dan komunikasi visual',
-            'siswa' => 3,
-            'pembimbing' => 'Bu Sari',
-            'hp' => '08111111111',
-        ],
+        ['label' => 'Jam Masuk', 'nilai' => $company->jamMasukMulaiFormatted()],
+        ['label' => 'Jam Pulang', 'nilai' => $company->jamPulangFormatted()],
+        ['label' => 'Istirahat Mulai', 'nilai' => $company->istirahatMulaiFormatted() ?? '-'],
+        ['label' => 'Istirahat Selesai', 'nilai' => $company->istirahatSelesaiFormatted() ?? '-'],
     ];
 @endphp
 
 @section('content')
     {{-- Spacing is explicit per block: 32px from the header down to the toolbar,
          then 24px before the unit grid. --}}
-    <div id="unit-kerja" class="flex flex-col font-inter">
+    <div id="unit-kerja" class="flex flex-col font-inter"
+        data-delete-url-template="{{ route('perusahaan.unit-kerja.destroy', ['workUnit' => '__ID__']) }}">
 
         @include('dashboard.perusahaan.partials.page-header', [
             'judul' => 'Unit & Jam Kerja',
@@ -99,6 +80,12 @@
                         kerja perusahaan" dan siswa yang belum punya divisi.</p>
                 </div>
                 <button type="button" data-modal-open="jam-kerja-edit"
+                    data-jam-masuk-mulai="{{ $company->jamMasukMulaiFormatted() }}"
+                    data-jam-masuk-selesai="{{ $company->jamMasukSelesaiFormatted() }}"
+                    data-jam-pulang="{{ $company->jamPulangFormatted() }}"
+                    data-jam-istirahat-mulai="{{ $company->istirahatMulaiFormatted() }}"
+                    data-jam-istirahat-selesai="{{ $company->istirahatSelesaiFormatted() }}"
+                    data-jam-hari-kerja="{{ implode(',', $hariKerjaAktif) }}"
                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
                     aria-label="Ubah jam kerja standar perusahaan">
                     <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6" width="24"
@@ -159,8 +146,8 @@
                 <select id="filter-unit"
                     class="w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none py-2 pl-4 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
                     <option value="semua">Semua Unit</option>
-                    @foreach ($unitKerja as $unit)
-                        <option value="{{ $unit['nama'] }}">{{ $unit['nama'] }}</option>
+                    @foreach ($units as $unit)
+                        <option value="{{ $unit->id }}">{{ $unit->nama }}</option>
                     @endforeach
                 </select>
                 <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
@@ -179,12 +166,12 @@
 
         <!-- Daftar unit kerja -->
         <section class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            @foreach ($unitKerja as $unit)
-                <article
+            @forelse ($units as $unit)
+                <article data-unit-card data-unit-id="{{ $unit->id }}"
                     class="flex flex-col gap-3.5 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex flex-col gap-[3px]">
-                        <h3 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit['nama'] }}</h3>
-                        <p class="text-[12px] leading-[17px] text-[#566984]">{{ $unit['deskripsi'] }}</p>
+                        <h3 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit->nama }}</h3>
+                        <p class="text-[12px] leading-[17px] text-[#566984]">{{ $unit->deskripsi ?? '-' }}</p>
                     </div>
 
                     <hr class="border-t border-[#e9eef5]">
@@ -192,31 +179,42 @@
                     <p class="flex items-center gap-2 text-[13px] leading-[18px] text-[#465872]">
                         <img src="{{ asset('assets/image/perusahaan/icon-siswa.svg') }}" alt="" class="size-[18px] shrink-0"
                             width="18" height="18">
-                        {{ $unit['siswa'] }} Siswa
+                        {{ $unit->activeStudentCount() }} Siswa
                     </p>
 
                     <div class="flex items-center gap-3.5">
-                        <a href="{{ route('perusahaan.unit-kerja.detail') }}"
+                        <a href="{{ route('perusahaan.unit-kerja.detail', $unit) }}"
                             class="flex-1 rounded-lg bg-[#2563eb] px-4 py-3 text-center text-sm font-medium leading-4 tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                             Lihat Detail
                         </a>
-                        <button type="button" data-modal-open="unit-kerja-edit" data-unit-nama="{{ $unit['nama'] }}"
-                            data-unit-deskripsi="{{ $unit['deskripsi'] }}"
-                            data-unit-pembimbing="{{ $unit['pembimbing'] }}" data-unit-hp="{{ $unit['hp'] }}"
+                        <button type="button" data-modal-open="unit-kerja-edit" data-unit-id="{{ $unit->id }}"
+                            data-unit-nama="{{ $unit->nama }}"
+                            data-unit-deskripsi="{{ $unit->deskripsi }}"
+                            data-unit-pembimbing="{{ $unit->pembimbing_nama }}"
+                            data-unit-hp="{{ $unit->pembimbing_hp }}"
+                            data-unit-jam-masuk="{{ $unit->jam_masuk_mulai }}"
+                            data-unit-jam-masuk-selesai="{{ $unit->jam_masuk_selesai }}"
+                            data-unit-jam-pulang="{{ $unit->jam_pulang }}"
+                            data-unit-istirahat-mulai="{{ $unit->istirahat_mulai }}"
+                            data-unit-istirahat-selesai="{{ $unit->istirahat_selesai }}"
+                            data-unit-hari-kerja="{{ implode(',', $unit->hariKerja()) }}"
                             class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
-                            aria-label="Edit unit kerja {{ $unit['nama'] }}">
+                            aria-label="Edit unit kerja {{ $unit->nama }}">
                             <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6"
                                 width="24" height="24">
                         </button>
-                        <button type="button"
+                        <button type="button" data-hapus-unit="{{ $unit->id }}"
                             class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] transition-colors hover:bg-[#d10000]"
-                            aria-label="Hapus unit kerja {{ $unit['nama'] }}">
+                            aria-label="Nonaktifkan unit kerja {{ $unit->nama }}">
                             <img src="{{ asset('assets/image/perusahaan/icon-hapus-putih.svg') }}" alt="" class="size-6"
                                 width="24" height="24">
                         </button>
                     </div>
                 </article>
-            @endforeach
+            @empty
+                <p class="col-span-full rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-10 text-center text-sm text-[#566984]">
+                    Belum ada unit kerja. Tambahkan unit kerja pertama Anda.</p>
+            @endforelse
         </section>
     </div>
 

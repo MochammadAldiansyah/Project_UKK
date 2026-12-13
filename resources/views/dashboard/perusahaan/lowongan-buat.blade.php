@@ -7,6 +7,8 @@
     $modeHalaman = $modeHalaman ?? 'buat';
     $lowongan = $lowongan ?? null;
     $adaPelamar = $adaPelamar ?? false;
+    // Unit kerja milik perusahaan, dipakai mengisi dropdown Departemen.
+    $units = $units ?? collect();
 
     $judulHalaman = $modeHalaman === 'edit' ? 'Edit Lowongan PKL' : 'Buat Lowongan PKL';
     $breadcrumb = $modeHalaman === 'edit'
@@ -25,10 +27,10 @@
 
     // Nilai form: diambil dari lowongan saat mode edit, atau bawaan saat membuat baru.
     $posisi = $lowongan?->posisi ?? '';
-    $divisi = $lowongan?->divisi ?? '';
     $deskripsi = $lowongan?->deskripsi ?? '';
     $kuota = $lowongan?->kuota ?? '';
     $modeKerja = $lowongan?->mode_kerja ?? 'WFO';
+    $workUnitTerpilih = $lowongan?->work_unit_id ?? '';
     $kompetensiTerpilih = $lowongan?->kompetensi ?? ['RPL/PPLG'];
     $dokumenTerpilih = $lowongan?->dokumen ?? ['CV'];
 
@@ -114,17 +116,18 @@
                         <div class="relative">
                             {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image,
                                  yang tidak ikut hilang oleh appearance-none --}}
-                            <select id="departemen"
-                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 {{ $divisi === '' ? 'text-[#8897ad]' : 'text-[#3d444e]' }}"
+                            {{-- Opsi berasal dari unit kerja milik perusahaan; ID unit dipakai backend
+                                 dan jadwal lowongan otomatis mengikuti jadwal unit tersebut. --}}
+                            <select id="departemen" name="work_unit_id"
+                                class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 {{ $workUnitTerpilih === '' ? 'text-[#8897ad]' : 'text-[#3d444e]' }}"
                                >
                                 <option value="">Pilih Departemen</option>
-                                @foreach (['Teknologi Informasi', 'Desain Komunikasi Visual', 'Akuntansi'] as $opsi)
-                                    <option value="{{ $opsi }}" @selected($divisi === $opsi)>{{ $opsi }}</option>
-                                @endforeach
-                                {{-- Divisi tersimpan yang tidak ada di daftar tetap ditampilkan agar tidak hilang. --}}
-                                @if ($divisi !== '' && ! in_array($divisi, ['Teknologi Informasi', 'Desain Komunikasi Visual', 'Akuntansi'], true))
-                                    <option value="{{ $divisi }}" selected>{{ $divisi }}</option>
-                                @endif
+                                @forelse ($units as $unit)
+                                    <option value="{{ $unit->id }}" @selected((string) $workUnitTerpilih === (string) $unit->id)>{{ $unit->nama }}</option>
+                                @empty
+                                    {{-- Belum ada unit: arahkan HRD membuat unit lebih dulu. --}}
+                                    <option value="" disabled>Belum ada unit kerja</option>
+                                @endforelse
                             </select>
                             {{-- wrapper flex: img inline + top-1/2 -translate-y-1/2 naik setengah tinggi ikon --}}
                             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
@@ -132,6 +135,12 @@
                                     class="size-4" width="16" height="16">
                             </span>
                         </div>
+                        @if ($units->isEmpty())
+                            <p class="text-xs text-[#667182]">
+                                Buat unit kerja terlebih dahulu di halaman
+                                <a href="{{ route('perusahaan.unit-kerja') }}" class="text-[#2563eb] underline">Unit &amp; Jam Kerja</a>.
+                            </p>
+                        @endif
                     </div>
 
                     <div class="flex flex-col gap-2">

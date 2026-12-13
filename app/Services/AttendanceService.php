@@ -8,6 +8,7 @@ use App\Enums\AttendanceStatus;
 use App\Enums\PlacementStatus;
 use App\Models\Absensi;
 use App\Models\Perusahaan;
+use App\Models\PklPlacement;
 use App\Models\User;
 use App\Services\Attendance\AttendanceContextService;
 use App\Services\Attendance\AttendanceFormatterService;
@@ -125,6 +126,24 @@ class AttendanceService
     public function placementStatus(User $student, ?CarbonInterface $now = null): PlacementStatus
     {
         return $this->contextService->placementStatus($student, $now);
+    }
+
+    /**
+     * Mengambil penempatan PKL aktif milik siswa beserta unit kerjanya.
+     */
+    public function findActivePlacement(User $student): ?PklPlacement
+    {
+        return $this->contextService->findActivePlacement($student);
+    }
+
+    /**
+     * Daftar hari kerja efektif siswa (snapshot penempatan bila ada).
+     *
+     * @return list<string>
+     */
+    public function resolveWorkDaysForStudent(User $student, ?Perusahaan $company = null): array
+    {
+        return $this->contextService->resolveWorkDaysForStudent($student, $company);
     }
 
     /**

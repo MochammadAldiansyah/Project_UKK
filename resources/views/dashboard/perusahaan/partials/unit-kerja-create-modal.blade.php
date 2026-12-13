@@ -6,6 +6,7 @@
     also handles the scroll lock, Escape and focus return.
 --}}
 <div id="unit-kerja-create" role="dialog" aria-modal="true" aria-labelledby="unit-kerja-create-judul"
+    data-unit-form="create" data-store-url="{{ route('perusahaan.unit-kerja.store') }}"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
     <div tabindex="-1"
         class="flex w-full max-w-[461px] flex-col gap-6 rounded-2xl bg-white p-6 shadow-xl focus:outline-none">
@@ -54,10 +55,11 @@
                 class="flex-1 cursor-pointer rounded-lg border border-[#8897ad] px-4 py-2 text-xs font-medium tracking-[0.12px] text-[#667182] transition-colors hover:bg-[#f4f7fb]">
                 Batal
             </button>
-            <button type="button"
-                class="flex-1 cursor-pointer rounded-lg bg-[#2563eb] px-4 py-2 text-xs font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
+            <button type="button" data-unit-submit
+                class="flex-1 cursor-pointer rounded-lg bg-[#2563eb] px-4 py-2 text-xs font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc] disabled:cursor-not-allowed disabled:opacity-60">
                 Buat Unit Kerja
             </button>
         </div>
+        <p data-unit-form-error role="alert" class="hidden text-xs font-medium text-[#ee0202]"></p>
     </div>
 </div>

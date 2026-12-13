@@ -481,7 +481,8 @@
             }
 
             const posisi = document.getElementById('posisi')?.value.trim() || '';
-            const divisi = document.getElementById('departemen')?.value.trim() || '';
+            // Dropdown Departemen memakai ID unit kerja; backend menurunkan divisi & jadwal.
+            const workUnitId = document.getElementById('departemen')?.value || '';
             const lokasiSama = Boolean(root.querySelector('input[name="lokasi_sama"]')?.checked);
             const lokasiCustom = root.querySelector('[data-lokasi-custom]')?.value.trim() || '';
             const tanggalMulai = root.querySelector('[data-date-value="tanggal-mulai"]')?.value || null;
@@ -489,7 +490,7 @@
 
             const clientErrors = [];
             if (!posisi) clientErrors.push('Posisi PKL wajib diisi.');
-            if (!divisi) clientErrors.push('Departemen wajib dipilih.');
+            if (!workUnitId) clientErrors.push('Departemen (unit kerja) wajib dipilih.');
             if (!kuotaRaw || Number(kuotaRaw) < 1) clientErrors.push('Kuota siswa minimal 1.');
             if (!lokasiSama && !lokasiCustom) {
                 clientErrors.push('Lokasi PKL wajib diisi jika alamat berbeda dari perusahaan.');
@@ -509,7 +510,7 @@
             return {
                 payload: {
                     posisi,
-                    divisi,
+                    work_unit_id: workUnitId ? Number(workUnitId) : null,
                     deskripsi: deskripsi || null,
                     tugas: collectListValues(root, 'tugas'),
                     kualifikasi: collectListValues(root, 'kualifikasi'),

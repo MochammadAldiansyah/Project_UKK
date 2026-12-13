@@ -10,6 +10,7 @@ use App\Models\Absensi;
 use App\Models\HariLibur;
 use App\Models\Lowongan;
 use App\Models\Perusahaan;
+use App\Models\PklPlacement;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -62,6 +63,19 @@ class AttendanceContextService
     public function resolveScheduleForStudent(User $student, ?Perusahaan $company = null): array
     {
         $company ??= $this->resolveCompanyForStudent($student);
+
+        // Penempatan aktif menyimpan snapshot jadwal hasil salinan dari unit kerja
+        // saat siswa diterima, jadi jadwal inilah yang berlaku untuk absensi.
+        $placement = $this->findActivePlacement($student);
+
+        if ($placement !== null) {
+            return [
+                'jam_masuk_mulai' => substr((string) $placement->jam_masuk_mulai, 0, 5),
+                'jam_masuk_selesai' => substr((string) $placement->jam_masuk_selesai, 0, 5),
+                'jam_pulang' => substr((string) $placement->jam_pulang, 0, 5),
+            ];
+        }
+
         $student->loadMissing('siswaProfile');
         $profile = $student->siswaProfile;
 
@@ -73,15 +87,59 @@ class AttendanceContextService
     }
 
     /**
+     * Mengambil penempatan PKL aktif milik siswa (bila ada).
+     */
+    public function findActivePlacement(User $student): ?PklPlacement
+    {
+        /** @var PklPlacement|null */
+        return PklPlacement::query()
+            ->with('workUnit')
+            ->where('user_id', $student->id)
+            ->where('status', PklPlacement::STATUS_ACTIVE)
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Daftar hari kerja efektif siswa: dari snapshot penempatan bila ada,
+     * atau dari jam kerja perusahaan sebagai cadangan.
+     *
+     * @return list<string>
+     */
+    public function resolveWorkDaysForStudent(User $student, ?Perusahaan $company = null): array
+    {
+        $placement = $this->findActivePlacement($student);
+
+        if ($placement !== null) {
+            return $placement->hariKerja();
+        }
+
+        $company ??= $this->resolveCompanyForStudent($student);
+
+        return $company->hariKerja();
+    }
+
+    /**
      * Mengembalikan keterangan hari libur jika tanggal termasuk akhir pekan (Sabtu/Minggu)
      * atau tanggal merah (nasional / khusus perusahaan), atau null jika hari kerja.
      */
-    public function holidayReason(CarbonInterface $date, ?Perusahaan $company = null): ?string
+    /**
+     * Mengembalikan keterangan hari libur bila tanggal bukan hari kerja siswa
+     * (berdasarkan hari kerja penempatan/perusahaan) atau termasuk tanggal merah.
+     *
+     * @param  list<string>|null  $hariKerja  Daftar hari kerja; null berarti mengikuti perusahaan.
+     */
+    public function holidayReason(CarbonInterface $date, ?Perusahaan $company = null, ?array $hariKerja = null): ?string
     {
         $localDate = Carbon::instance($date)->copy()->timezone($this->timezone());
+        $namaHari = $localDate->locale('id')->translatedFormat('l');
 
-        if ($localDate->isWeekend()) {
-            return 'Hari Sabtu dan Minggu merupakan hari libur PKL.';
+        // Hari kerja mengikuti konfigurasi penempatan (snapshot unit) bila ada,
+        // bukan sekadar Sabtu/Minggu, karena unit bisa bekerja di hari lain.
+        $hariKerja ??= $company?->hariKerja() ?? Perusahaan::HARI_KERJA_DEFAULT;
+
+        if (! in_array($namaHari, $hariKerja, true)) {
+            return "Hari {$namaHari} bukan hari kerja PKL.";
         }
 
         $holiday = HariLibur::query()
@@ -99,6 +157,17 @@ class AttendanceContextService
     public function isHoliday(CarbonInterface $date, ?Perusahaan $company = null): bool
     {
         return $this->holidayReason($date, $company) !== null;
+    }
+
+    /**
+     * Keterangan hari libur untuk seorang siswa, memakai hari kerja snapshot
+     * penempatannya bila sudah ada.
+     */
+    public function holidayReasonForStudent(User $student, CarbonInterface $date, ?Perusahaan $company = null): ?string
+    {
+        $company ??= $this->resolveCompanyForStudent($student);
+
+        return $this->holidayReason($date, $company, $this->resolveWorkDaysForStudent($student, $company));
     }
 
     /**
@@ -263,10 +332,17 @@ class AttendanceContextService
             $cursor = $studentRanges[$student->id]['start']->copy();
             $cutoff = $studentRanges[$student->id]['cutoff'];
 
+            // Alpha hanya dicatat pada hari kerja siswa (mengikuti snapshot unit),
+            // bukan sekadar Senin–Jumat, karena unit bisa bekerja di hari lain.
+            $hariKerjaSiswa = $this->resolveWorkDaysForStudent($student, $company);
+
             while ($cursor->lte($cutoff)) {
                 $dateString = $cursor->toDateString();
+                $namaHari = $cursor->locale('id')->translatedFormat('l');
 
-                if (! $cursor->isWeekend() && ! isset($holidayLookup[$dateString]) && ! isset($existingLookup[$student->id][$dateString])) {
+                if (in_array($namaHari, $hariKerjaSiswa, true)
+                    && ! isset($holidayLookup[$dateString])
+                    && ! isset($existingLookup[$student->id][$dateString])) {
                     $rowsToInsert[] = [
                         'user_id' => $student->id,
                         'perusahaan_id' => $perusahaanId,
@@ -323,6 +399,12 @@ class AttendanceContextService
      */
     public function hasActivePlacement(User $student): bool
     {
+        // Sumber kebenaran penempatan adalah tabel pkl_placements; profil hanya
+        // cadangan untuk data lama yang belum sempat dimigrasi.
+        if ($this->findActivePlacement($student) !== null) {
+            return true;
+        }
+
         $student->loadMissing('siswaProfile');
 
         return $student->siswaProfile?->perusahaan_id !== null;
@@ -350,10 +432,18 @@ class AttendanceContextService
      */
     public function placementPeriod(User $student): ?array
     {
-        $student->loadMissing('siswaProfile');
-        $lowongan = $this->findPlacementLowongan($student);
-        $start = $lowongan?->tanggal_mulai ?? $student->siswaProfile?->tanggal_mulai_pkl;
-        $end = $lowongan?->tanggal_selesai;
+        $placement = $this->findActivePlacement($student);
+
+        $start = $placement?->tanggal_mulai;
+        $end = $placement?->tanggal_selesai;
+
+        if ($start === null || $end === null) {
+            // Cadangan: lowongan yang ditempati siswa sebelum ada penempatan tersimpan.
+            $student->loadMissing('siswaProfile');
+            $lowongan = $this->findPlacementLowongan($student);
+            $start ??= $lowongan?->tanggal_mulai ?? $student->siswaProfile?->tanggal_mulai_pkl;
+            $end ??= $lowongan?->tanggal_selesai;
+        }
 
         if ($start === null || $end === null) {
             return null;
@@ -432,6 +522,15 @@ class AttendanceContextService
      */
     public function findCompanyForStudent(User $student): ?Perusahaan
     {
+        // Perusahaan mengikuti penempatan aktif bila ada; profil jadi cadangan.
+        $placement = $this->findActivePlacement($student);
+
+        if ($placement !== null) {
+            $placement->loadMissing('perusahaan');
+
+            return $placement->perusahaan;
+        }
+
         $student->loadMissing('siswaProfile.perusahaan');
 
         return $student->siswaProfile?->perusahaan;

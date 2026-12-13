@@ -109,4 +109,29 @@ class SiswaProfile extends Model
     {
         return $this->belongsTo(Lowongan::class, 'lowongan_id');
     }
+
+    /**
+     * Persentase kelengkapan profil siswa, dihitung dari field yang wajib
+     * terisi sebelum siswa dapat mengajukan PKL.
+     *
+     * Dipakai dashboard untuk menampilkan progress "Kelengkapan Profil" tanpa
+     * memerlukan kolom tersimpan: nilainya selalu ikut data terkini.
+     */
+    public function completenessPercent(): int
+    {
+        $fields = ['nisn', 'kelas', 'sekolah', 'no_hp', 'pembimbing_sekolah'];
+        $terisi = collect($fields)->filter(
+            fn (string $field): bool => trim((string) $this->{$field}) !== ''
+        )->count();
+
+        return (int) round(($terisi / count($fields)) * 100);
+    }
+
+    /**
+     * Menentukan apakah profil sudah lengkap untuk mengajukan PKL.
+     */
+    public function isComplete(): bool
+    {
+        return $this->completenessPercent() === 100;
+    }
 }

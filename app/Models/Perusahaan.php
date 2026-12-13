@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $jam_masuk_mulai
  * @property string $jam_masuk_selesai
  * @property string $jam_pulang
+ * @property string|null $istirahat_mulai
+ * @property string|null $istirahat_selesai
+ * @property array<int, string>|null $hari_kerja
  * @property bool $is_default
  */
 class Perusahaan extends Model
@@ -59,6 +62,9 @@ class Perusahaan extends Model
         'jam_masuk_mulai',
         'jam_masuk_selesai',
         'jam_pulang',
+        'istirahat_mulai',
+        'istirahat_selesai',
+        'hari_kerja',
         'is_default',
     ];
 
@@ -70,6 +76,7 @@ class Perusahaan extends Model
     protected function casts(): array
     {
         return [
+            'hari_kerja' => 'array',
             'is_default' => 'boolean',
         ];
     }
@@ -92,6 +99,26 @@ class Perusahaan extends Model
     public function siswaProfiles(): HasMany
     {
         return $this->hasMany(SiswaProfile::class, 'perusahaan_id');
+    }
+
+    /**
+     * Daftar unit kerja milik perusahaan ini.
+     *
+     * @return HasMany<WorkUnit, $this>
+     */
+    public function workUnits(): HasMany
+    {
+        return $this->hasMany(WorkUnit::class, 'perusahaan_id');
+    }
+
+    /**
+     * Daftar penempatan PKL siswa pada perusahaan ini.
+     *
+     * @return HasMany<PklPlacement, $this>
+     */
+    public function placements(): HasMany
+    {
+        return $this->hasMany(PklPlacement::class, 'perusahaan_id');
     }
 
     /**
@@ -168,6 +195,47 @@ class Perusahaan extends Model
             ? asset('storage/' . ltrim($this->logo, '/'))
             : null;
     }
+
+    /**
+     * Mengambil format waktu istirahat dalam HH:MM, atau null bila belum diatur.
+     */
+    public function istirahatMulaiFormatted(): ?string
+    {
+        return $this->istirahat_mulai !== null ? substr((string) $this->istirahat_mulai, 0, 5) : null;
+    }
+
+    /**
+     * Mengambil format waktu selesai istirahat dalam HH:MM, atau null bila belum diatur.
+     */
+    public function istirahatSelesaiFormatted(): ?string
+    {
+        return $this->istirahat_selesai !== null ? substr((string) $this->istirahat_selesai, 0, 5) : null;
+    }
+
+    /**
+     * Daftar hari kerja perusahaan. Bila belum diatur, dipakai Senin–Jumat
+     * sebagai bawaan agar jadwal tetap wajar.
+     *
+     * @return list<string>
+     */
+    public function hariKerja(): array
+    {
+        return ! empty($this->hari_kerja) ? array_values($this->hari_kerja) : self::HARI_KERJA_DEFAULT;
+    }
+
+    /**
+     * Daftar hari kerja yang ditampilkan pada form, selalu tujuh hari penuh.
+     *
+     * @var list<string>
+     */
+    public const HARI_KERJA_DEFAULT = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+
+    /**
+     * Seluruh nama hari yang dapat dipilih sebagai hari kerja.
+     *
+     * @var list<string>
+     */
+    public const HARI_KERJA_PILIHAN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
     /**
      * Membentuk maksimal dua inisial huruf kapital dari nama perusahaan,

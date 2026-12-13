@@ -47,6 +47,9 @@ class DatabaseSeeder extends Seeder
                 'jam_masuk_mulai' => '05:00:00',
                 'jam_masuk_selesai' => '07:00:00',
                 'jam_pulang' => '15:00:00',
+                'istirahat_mulai' => '12:00:00',
+                'istirahat_selesai' => '13:00:00',
+                'hari_kerja' => ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
             ]
         );
 

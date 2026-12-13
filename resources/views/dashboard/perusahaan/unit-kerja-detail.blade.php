@@ -3,39 +3,23 @@
 @section('page_title', 'Detail Unit Kerja')
 
 @php
-    // Slicing only: the unit, its mentor, the work-hours, and the student table
-    // are the design's placeholder data. Nothing on this page submits.
-    $unit = [
-        'nama' => 'Engineering',
-        'deskripsi' => 'Pengembangan & Pengujian Aplikasi',
-        'siswa' => 3,
-        'pembimbing' => 'Pak Ilham',
-        'hp' => '08222222222',
-    ];
+    // Seluruh data berasal dari database: identitas unit, jadwalnya, dan siswa
+    // yang sedang ditempatkan (penempatan aktif), bukan pengajuan.
+    $schedule = $unit->formattedSchedule();
+    $hariKerjaAktif = $unit->hariKerja();
 
-    $hariKerja = [
-        ['nama' => 'Senin', 'aktif' => true],
-        ['nama' => 'Selasa', 'aktif' => true],
-        ['nama' => 'Rabu', 'aktif' => true],
-        ['nama' => 'Kamis', 'aktif' => true],
-        ['nama' => 'Jumat', 'aktif' => true],
-        ['nama' => 'Sabtu', 'aktif' => false],
-        ['nama' => 'Minggu', 'aktif' => false],
-    ];
+    $hariKerja = collect(\App\Models\Perusahaan::HARI_KERJA_PILIHAN)
+        ->map(fn (string $nama): array => ['nama' => $nama, 'aktif' => in_array($nama, $hariKerjaAktif, true)])
+        ->all();
 
-    // Jam pulang differs from the company default: this unit has its own hours.
     $jamKerjaUnit = [
-        ['label' => 'Jam Masuk', 'nilai' => '07:00'],
-        ['label' => 'Jam Pulang', 'nilai' => '16:00'],
-        ['label' => 'Istirahat Mulai', 'nilai' => '12:00'],
-        ['label' => 'Istirahat Selesai', 'nilai' => '13:00'],
+        ['label' => 'Jam Masuk', 'nilai' => $schedule['jam_masuk_mulai']],
+        ['label' => 'Jam Pulang', 'nilai' => $schedule['jam_pulang']],
+        ['label' => 'Istirahat Mulai', 'nilai' => $schedule['istirahat_mulai'] ?? '-'],
+        ['label' => 'Istirahat Selesai', 'nilai' => $schedule['istirahat_selesai'] ?? '-'],
     ];
 
-    $siswa = [
-        ['nama' => 'Nathan Grisella', 'posisi' => 'Software Development', 'periode' => '20/11/2026 - 22/5/2027', 'status' => 'Belum Mulai'],
-        ['nama' => 'Jekli', 'posisi' => 'Backend Developer', 'periode' => 'SMK Antartika 1 Sidoarjo', 'status' => 'Aktif'],
-        ['nama' => 'Zackly', 'posisi' => 'Backend Developer', 'periode' => 'SMK Antartika 1 Sidoarjo', 'status' => 'Aktif'],
-    ];
+    $totalSiswa = $students->count();
 
     // Column widths come from the design (67/243/185/251/172/226 = 1144 of 1150).
     $kolom = [67, 243, 185, 251, 172, 226];
@@ -61,14 +45,15 @@
             class="mt-6 flex flex-col gap-3.5 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
             <div class="flex items-start gap-3.5">
                 <div class="flex flex-1 flex-col gap-[3px] overflow-clip">
-                    <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit['nama'] }}</h2>
-                    <p class="text-[12px] leading-[17px] text-[#566984]">{{ $unit['deskripsi'] }}</p>
+                    <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit->nama }}</h2>
+                    <p class="text-[12px] leading-[17px] text-[#566984]">{{ $unit->deskripsi ?? '-' }}</p>
                 </div>
-                <button type="button" data-modal-open="unit-kerja-edit" data-unit-nama="{{ $unit['nama'] }}"
-                    data-unit-deskripsi="{{ $unit['deskripsi'] }}" data-unit-pembimbing="{{ $unit['pembimbing'] }}"
-                    data-unit-hp="{{ $unit['hp'] }}"
+                <button type="button" data-modal-open="unit-kerja-edit" data-unit-id="{{ $unit->id }}"
+                    data-unit-nama="{{ $unit->nama }}"
+                    data-unit-deskripsi="{{ $unit->deskripsi }}" data-unit-pembimbing="{{ $unit->pembimbing_nama }}"
+                    data-unit-hp="{{ $unit->pembimbing_hp }}"
                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
-                    aria-label="Edit unit kerja {{ $unit['nama'] }}">
+                    aria-label="Edit unit kerja {{ $unit->nama }}">
                     <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6" width="24"
                         height="24">
                 </button>
@@ -85,7 +70,7 @@
                     </span>
                     <p class="absolute top-[27px] left-[78px] text-base text-[#233b56]">Total Siswa</p>
                     <p class="absolute top-[70px] left-6 text-[32px] leading-none font-medium text-[#233b56]">
-                        {{ $unit['siswa'] }}</p>
+                        {{ $totalSiswa }}</p>
                     <p class="absolute top-[87px] left-[76.75px] text-[13px] text-[#667182]">Siswa</p>
                 </div>
 
@@ -97,9 +82,9 @@
                     </span>
                     <p class="absolute top-[27px] left-[78px] text-base text-[#233b56]">Pembimbing</p>
                     <div class="absolute top-[70px] left-6 flex items-center gap-2">
-                        <p class="text-base leading-[19px] font-semibold text-[#233b56]">{{ $unit['pembimbing'] }}</p>
+                        <p class="text-base leading-[19px] font-semibold text-[#233b56]">{{ $unit->pembimbing_nama ?? '-' }}</p>
                         <span class="size-1.5 rounded-full bg-[#c3c6d7]"></span>
-                        <p class="text-sm leading-[19px] text-[#6d798a]">{{ $unit['hp'] }}</p>
+                        <p class="text-sm leading-[19px] text-[#6d798a]">{{ $unit->pembimbing_hp ?? '-' }}</p>
                     </div>
                 </div>
             </div>
@@ -113,9 +98,14 @@
                     <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">Jam Kerja</h2>
                     <p class="text-[12px] leading-[17px] text-[#566984]">Berlaku untuk seluruh siswa dalam unit ini</p>
                 </div>
-                <button type="button" data-modal-open="jam-kerja-edit"
+                {{-- Tombol ini membuka popup Edit Unit: popup tersebut memuat nama, deskripsi,
+                 pembimbing, sekaligus jadwal unit, sehingga perubahan jadwal unit
+                 tersimpan lewat endpoint unit yang sama (tanpa modal duplikat). --}}
+                <button type="button" data-modal-open="unit-kerja-edit" data-unit-id="{{ $unit->id }}"
+                    data-unit-nama="{{ $unit->nama }}" data-unit-deskripsi="{{ $unit->deskripsi }}"
+                    data-unit-pembimbing="{{ $unit->pembimbing_nama }}" data-unit-hp="{{ $unit->pembimbing_hp }}"
                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
-                    aria-label="Ubah jam kerja unit {{ $unit['nama'] }}">
+                    aria-label="Ubah jam kerja unit {{ $unit->nama }}">
                     <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6" width="24"
                         height="24">
                 </button>
@@ -200,7 +190,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($siswa as $murid)
+                        @forelse ($students as $murid)
                             <tr class="border-b border-[#dadfe6] last:border-b-0">
                                 <td class="py-[18px] text-center text-sm text-[#667182]">{{ $loop->iteration }}</td>
                                 <td class="border-l border-[#dadfe6] px-2.5 py-[18px] text-sm text-[#667182]">
@@ -229,13 +219,19 @@
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-8 text-center text-sm text-[#667182]">
+                                    Belum ada siswa yang ditempatkan pada unit ini.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <p class="text-[13px] leading-[18px] text-[#566984]">1-3 dari 3 Data</p>
+                <p class="text-[13px] leading-[18px] text-[#566984]">
+                    {{ $totalSiswa > 0 ? '1-' . $totalSiswa . ' dari ' . $totalSiswa . ' Data' : '0 dari 0 Data' }}</p>
                 <div class="flex items-center gap-1.5">
                     <button type="button"
                         class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-[#e0e7f0] bg-white transition-colors hover:bg-[#f4f7fb]"
@@ -259,7 +255,6 @@
     </div>
 
     @include('dashboard.perusahaan.partials.unit-kerja-edit-modal')
-    @include('dashboard.perusahaan.partials.jam-kerja-edit-modal')
 @endsection
 
 @push('scripts')

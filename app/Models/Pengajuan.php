@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class Pengajuan
@@ -94,5 +95,15 @@ class Pengajuan extends Model
     public function perusahaan(): BelongsTo
     {
         return $this->belongsTo(Perusahaan::class, 'perusahaan_id');
+    }
+
+    /**
+     * Penempatan PKL yang dihasilkan bila pengajuan ini diterima.
+     *
+     * @return HasOne<PklPlacement, $this>
+     */
+    public function placement(): HasOne
+    {
+        return $this->hasOne(PklPlacement::class, 'pengajuan_id');
     }
 }

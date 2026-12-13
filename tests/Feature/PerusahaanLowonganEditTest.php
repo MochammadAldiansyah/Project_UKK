@@ -240,6 +240,18 @@ class PerusahaanLowonganEditTest extends TestCase
 
     public function test_unit_kerja_page_renders_the_sliced_layout(): void
     {
+        // Kartu unit kini berasal dari database, jadi siapkan satu unit nyata.
+        \App\Models\WorkUnit::query()->create([
+            'perusahaan_id' => $this->company->id,
+            'nama' => 'Engineering',
+            'deskripsi' => 'Pengembangan & Pengujian Aplikasi',
+            'jam_masuk_mulai' => '07:00:00',
+            'jam_masuk_selesai' => '08:00:00',
+            'jam_pulang' => '15:00:00',
+            'hari_kerja' => ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
+            'is_active' => true,
+        ]);
+
         $this->actingAs($this->manager)
             ->get(route('perusahaan.unit-kerja'))
             ->assertOk()

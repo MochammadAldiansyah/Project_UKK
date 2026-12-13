@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Perusahaan;
+use App\Models\PklPlacement;
 use App\Models\User;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
@@ -36,31 +37,34 @@ class PerusahaanSiswaController extends Controller
         $search = trim((string) $request->query('search', ''));
         $today = $this->attendanceService->now()->startOfDay();
 
-        $students = User::query()
-            ->with(['siswaProfile.lowongan'])
-            ->whereHas('roles', fn (Builder $q) => $q->where('name', 'siswa'))
-            ->whereHas('siswaProfile', fn (Builder $q) => $q->where('perusahaan_id', $company->id))
-            ->when($search !== '', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
-            ->orderBy('name')
+        // Data siswa binaan diambil dari penempatan PKL (sumber kebenaran), bukan
+        // dari pengajuan, sehingga hanya siswa yang benar-benar diterima yang tampil.
+        $placements = PklPlacement::query()
+            ->with(['user.siswaProfile', 'lowongan', 'workUnit'])
+            ->where('perusahaan_id', $company->id)
+            ->when($search !== '', fn (Builder $q) => $q->whereHas(
+                'user',
+                fn (Builder $user) => $user->where('name', 'like', "%{$search}%")
+            ))
+            ->orderBy('id')
             ->get();
 
         $aktif = [];
         $belumMulai = [];
         $selesai = [];
 
-        foreach ($students as $student) {
-            $profile = $student->siswaProfile;
-            $lowongan = $profile?->lowongan;
+        foreach ($placements as $placement) {
+            $profile = $placement->user?->siswaProfile;
             $row = [
-                'id' => $student->id,
-                'nama' => $student->name,
-                'departemen' => $profile?->divisi ?? '-',
+                'id' => $placement->user_id,
+                'nama' => $placement->user?->name ?? '-',
+                'departemen' => $placement->workUnit?->nama ?? $placement->lowongan?->divisi ?? $profile?->divisi ?? '-',
                 'sekolah' => $profile?->sekolah ?? '-',
                 'hp' => $profile?->no_hp ?? '-',
             ];
 
-            $startDate = $profile?->tanggal_mulai_pkl ?? $lowongan?->tanggal_mulai;
-            $endDate = $lowongan?->tanggal_selesai;
+            $startDate = $placement->tanggal_mulai;
+            $endDate = $placement->tanggal_selesai;
 
             if ($endDate !== null && Carbon::instance($endDate)->startOfDay()->lt($today)) {
                 $selesai[] = $row;
@@ -70,6 +74,8 @@ class PerusahaanSiswaController extends Controller
                 $aktif[] = $row;
             }
         }
+
+        $students = $placements->pluck('user')->filter()->values();
 
         if ($request->boolean('export')) {
             return $this->exportStudents($company, $students);

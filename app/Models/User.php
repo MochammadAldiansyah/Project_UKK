@@ -84,6 +84,28 @@ class User extends Authenticatable
     }
 
     /**
+     * Penempatan PKL aktif milik siswa, bila sudah diterima di sebuah unit kerja.
+     *
+     * @return HasOne<PklPlacement, $this>
+     */
+    public function activePlacement(): HasOne
+    {
+        return $this->hasOne(PklPlacement::class, 'user_id')
+            ->where('status', PklPlacement::STATUS_ACTIVE)
+            ->latestOfMany();
+    }
+
+    /**
+     * Seluruh penempatan PKL yang pernah dijalani siswa (termasuk yang selesai).
+     *
+     * @return HasMany<PklPlacement, $this>
+     */
+    public function placements(): HasMany
+    {
+        return $this->hasMany(PklPlacement::class, 'user_id');
+    }
+
+    /**
      * Riwayat absensi milik siswa.
      *
      * @return HasMany<Absensi, $this>

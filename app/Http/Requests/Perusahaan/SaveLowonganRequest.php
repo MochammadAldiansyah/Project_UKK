@@ -77,8 +77,10 @@ class SaveLowonganRequest extends FormRequest
         $required = $isUpdate ? 'sometimes' : 'required';
 
         return array_merge([
+            'work_unit_id' => ['nullable', 'integer', 'exists:work_units,id'],
             'posisi' => [$required, 'string', 'max:150'],
-            'divisi' => [$required, 'string', 'max:150'],
+            // Divisi diturunkan dari unit kerja; wajib hanya bila lowongan tidak memakai unit.
+            'divisi' => ['nullable', 'string', 'max:150'],
             'mode_kerja' => ['nullable', 'string', Rule::in(['WFO', 'WFH', 'Hybrid'])],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string', 'max:2000'],
@@ -113,6 +115,7 @@ class SaveLowonganRequest extends FormRequest
     public function messages(): array
     {
         return array_merge([
+            'work_unit_id.exists' => 'Unit kerja yang dipilih tidak valid.',
             'posisi.required' => 'Posisi lowongan wajib diisi.',
             'divisi.required' => 'Divisi lowongan wajib diisi.',
             'mode_kerja.in' => 'Mode kerja hanya boleh WFO, WFH, atau Hybrid.',

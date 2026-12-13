@@ -223,7 +223,7 @@ class SiswaLowonganController extends Controller
             return view('dashboard.siswa.mitra-pkl', [
                 'mitra' => $company !== null ? $this->buildMitraViewData($student, $company, $schedule) : null,
                 'pengajuans' => $applications
-                    ->map(fn (Pengajuan $pengajuan): array => $this->mapApplicationCard($pengajuan))
+                    ->map(fn (Pengajuan $pengajuan): array => $this->lowonganService->formatApplicationCard($pengajuan))
                     ->values(),
                 'pengajuanAktif' => $applications->filter(
                     fn (Pengajuan $pengajuan): bool => $pengajuan->status === PengajuanStatus::Pending
@@ -256,7 +256,9 @@ class SiswaLowonganController extends Controller
     private function buildMitraViewData(User $student, Perusahaan $company, ?array $schedule): array
     {
         $profile = $student->siswaProfile;
-        $lowongan = $student->siswaProfile?->lowongan;
+        // Unit & pembimbing diambil dari penempatan aktif (snapshot), bukan profil.
+        $placement = $this->attendanceService->findActivePlacement($student);
+        $lowongan = $placement?->lowongan ?? $student->siswaProfile?->lowongan;
 
         $period = $this->attendanceService->placementPeriod($student);
 
@@ -286,8 +288,14 @@ class SiswaLowonganController extends Controller
                     ['label' => 'Tempat Kerja', 'nilai' => $lowongan?->mode_kerja ?? '-'],
                 ],
                 [
-                    $this->withSecondary('Pembimbing Industri', $profile?->pembimbing_industri, $profile?->pembimbing_industri_hp),
+                    // Pembimbing industri mengikuti snapshot penempatan.
+                    $this->withSecondary(
+                        'Pembimbing Industri',
+                        $placement?->pembimbing_nama ?? $profile?->pembimbing_industri,
+                        $placement?->pembimbing_hp ?? $profile?->pembimbing_industri_hp
+                    ),
                     ['label' => 'Lokasi PKL', 'nilai' => $lowongan?->lokasi ?? $company->alamat ?? '-'],
+                    ['label' => 'Unit Kerja', 'nilai' => $placement?->workUnit?->nama ?? $lowongan?->divisi ?? '-'],
                 ],
             ],
             'jadwal' => $this->buildWeeklySchedule($schedule, $company),
@@ -338,32 +346,6 @@ class SiswaLowonganController extends Controller
                 'aktif' => $hari === $todayName,
             ])
             ->all();
-    }
-
-    /**
-     * Memetakan satu pengajuan ke struktur kartu riwayat pada halaman Mitra PKL.
-     *
-     * @return array<string, mixed>
-     */
-    private function mapApplicationCard(Pengajuan $pengajuan): array
-    {
-        $company = $pengajuan->perusahaan;
-        $lowongan = $pengajuan->lowongan;
-
-        return [
-            'id' => $pengajuan->id,
-            'posisi' => $lowongan?->posisi ?? '-',
-            'perusahaan' => $company?->nama ?? '-',
-            'industri' => $company?->industri ?? '-',
-            'logo' => $company?->logoUrl(),
-            'inisial' => $company?->inisial() ?? 'P',
-            'mode' => $lowongan?->mode_kerja ?? '-',
-            'lokasi' => $lowongan?->lokasi ?? $company?->alamat ?? '-',
-            'jurusan' => $lowongan?->divisi ?? '-',
-            'tanggal' => $pengajuan->created_at?->locale('id')->translatedFormat('d/m/Y') ?? '-',
-            'status' => $pengajuan->status->label(),
-            'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
-        ];
     }
 
     /**
