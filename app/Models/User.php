@@ -13,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'google_id'])]
+#[Fillable(['name', 'email', 'password', 'google_id', 'avatar'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -50,6 +50,20 @@ class User extends Authenticatable
     }
 
     /**
+     * Halaman profil yang sesuai role pengguna. Siswa memakai halaman Profil
+     * Siswa dan perusahaan memakai halaman Profil Perusahaan di dashboard;
+     * role lain memakai halaman profil bawaan.
+     */
+    public function profileRoute(): string
+    {
+        return match (true) {
+            $this->hasRole('siswa') => route('dashboard.siswa.profil'),
+            $this->hasRole('perusahaan') => route('perusahaan.profil'),
+            default => route('profile.edit'),
+        };
+    }
+
+    /**
      * Build up to two uppercase initials from the user's name.
      */
     public function initials(): string
@@ -61,6 +75,19 @@ class User extends Authenticatable
             ->implode('');
 
         return $initials !== '' ? $initials : 'S';
+    }
+
+    /**
+     * URL foto profil. Null bila belum diunggah, sehingga tampilan memakai
+     * fallback inisial yang sudah tersedia di navbar dan kartu profil.
+     */
+    public function avatarUrl(): ?string
+    {
+        if ($this->avatar === null || trim((string) $this->avatar) === '') {
+            return null;
+        }
+
+        return asset('storage/' . ltrim((string) $this->avatar, '/'));
     }
 
     /**
@@ -126,10 +153,20 @@ class User extends Authenticatable
     }
 
     /**
-     * Format the navbar profile subtitle from class and school attributes.
+     * Format the navbar profile subtitle from class and school attributes,
+     * atau dari nama perusahaan untuk akun role perusahaan.
+     *
+     * Nama perusahaan dibaca lewat relasi, jadi begitu Profil Perusahaan
+     * disimpan, kartu profil di header langsung menampilkan nama yang baru.
      */
     public function profileSubtitle(): string
     {
+        if ($this->hasRole('perusahaan')) {
+            $nama = trim((string) $this->perusahaan?->nama);
+
+            return 'HRD • ' . ($nama !== '' ? $nama : '-');
+        }
+
         $parts = array_filter([
             $this->siswaProfile?->kelas,
             $this->siswaProfile?->sekolah,

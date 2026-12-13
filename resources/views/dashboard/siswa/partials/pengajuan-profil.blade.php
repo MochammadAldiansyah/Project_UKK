@@ -10,6 +10,7 @@
         'Kompetensi Keahlian' => $profilSiswa['kompetensi'] ?? '-',
         'Nomor HP' => $profilSiswa['no_hp'] ?? '-',
         'Email' => $profilSiswa['email'] ?? '-',
+        'Alamat' => $profilSiswa['alamat'] ?? '-',
         'Pembimbing Sekolah' => ($profilSiswa['pembimbing_sekolah'] ?? null)
             ? $profilSiswa['pembimbing_sekolah']
                 . (($profilSiswa['pembimbing_sekolah_hp'] ?? null)
@@ -27,7 +28,7 @@
             <img src="{{ asset('assets/image/lowongan/icon-circle-check.svg') }}" alt="" class="size-[19px] shrink-0"
                 width="19" height="19">
         </div>
-        <a href="{{ route('profile.edit') }}"
+        <a href="{{ route('dashboard.siswa.profil') }}"
             class="text-[14px] leading-[21px] text-[#1e4fbc] underline">Ubah di profil</a>
     </div>
 
@@ -51,7 +52,7 @@
             <img src="{{ asset('assets/image/lowongan/icon-circle-check.svg') }}" alt="" class="size-[19px] shrink-0"
                 width="19" height="19">
         </div>
-        <a href="{{ route('profile.edit') }}"
+        <a href="{{ route('dashboard.siswa.profil') }}"
             class="text-[14px] leading-[21px] text-[#1e4fbc] underline">Ubah di profil</a>
     </div>
 
@@ -59,7 +60,13 @@
 
     <div class="flex items-center justify-between gap-3">
         <span class="text-[16px] leading-[22px] text-[#3d444e]">CV</span>
-        <button type="button"
-            class="cursor-pointer text-[14px] leading-[21px] text-[#1e4fbc] underline">Lihat</button>
+        @if ($profilSiswa['cv_url'] ?? null)
+            {{-- CV sudah diunggah siswa pada halaman Profil Siswa. --}}
+            <a href="{{ $profilSiswa['cv_url'] }}" target="_blank" rel="noopener"
+                class="text-[14px] leading-[21px] text-[#1e4fbc] underline">Lihat</a>
+        @else
+            <a href="{{ route('dashboard.siswa.profil') }}"
+                class="text-[14px] leading-[21px] text-[#8897ad] underline">Belum diunggah</a>
+        @endif
     </div>
 </section>

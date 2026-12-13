@@ -1,16 +1,19 @@
 <?php
 
+use App\Http\Controllers\AdminVerifikasiPerusahaanController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PerusahaanAbsensiController;
 use App\Http\Controllers\PerusahaanJurnalController;
 use App\Http\Controllers\PerusahaanLowonganController;
 use App\Http\Controllers\PerusahaanPengajuanController;
+use App\Http\Controllers\PerusahaanProfilController;
 use App\Http\Controllers\PerusahaanSiswaController;
 use App\Http\Controllers\PerusahaanUnitKerjaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaDashboardController;
 use App\Http\Controllers\SiswaJurnalController;
 use App\Http\Controllers\SiswaLowonganController;
+use App\Http\Controllers\SiswaProfilController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +43,10 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
     Route::get('/jurnal/export', [SiswaJurnalController::class, 'export'])->name('dashboard.siswa.jurnal.export');
     Route::get('/jurnal/{jurnal}', [SiswaJurnalController::class, 'show'])->name('dashboard.siswa.jurnal.show');
     Route::get('/mitra-pkl', [SiswaLowonganController::class, 'mitra'])->name('dashboard.siswa.mitra-pkl');
+    Route::get('/profil', [SiswaProfilController::class, 'edit'])->name('dashboard.siswa.profil');
+    // Sengaja POST, bukan PUT: PHP tidak mengurai multipart/form-data pada PUT
+    // sehingga unggahan foto & CV tidak akan pernah sampai ke server.
+    Route::post('/profil', [SiswaProfilController::class, 'update'])->name('dashboard.siswa.profil.update');
     Route::get('/cari-lowongan', [SiswaLowonganController::class, 'index'])->name('dashboard.siswa.lowongan');
     Route::get('/cari-lowongan/{lowongan}/pengajuan', [SiswaLowonganController::class, 'pengajuan'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.pengajuan');
     Route::get('/cari-lowongan/{lowongan}', [SiswaLowonganController::class, 'show'])->whereNumber('lowongan')->name('dashboard.siswa.lowongan.show');
@@ -50,10 +57,17 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
     Route::view('/', 'dashboard.admin.index')->name('admin.dashboard');
+    Route::get('/verifikasi-perusahaan', [AdminVerifikasiPerusahaanController::class, 'index'])->name('admin.verifikasi-perusahaan');
+    Route::patch('/verifikasi-perusahaan/{perusahaan}', [AdminVerifikasiPerusahaanController::class, 'decide'])->whereNumber('perusahaan')->name('admin.verifikasi-perusahaan.putus');
 });
 
 Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {
     Route::view('/', 'dashboard.perusahaan.index')->name('perusahaan.dashboard');
+    Route::get('/profil', [PerusahaanProfilController::class, 'edit'])->name('perusahaan.profil');
+    // Sengaja POST, bukan PUT: form memuat unggahan logo & dokumen NIB, dan PHP
+    // tidak mengurai multipart/form-data pada PUT.
+    Route::post('/profil', [PerusahaanProfilController::class, 'update'])->name('perusahaan.profil.update');
+    Route::post('/profil/verifikasi', [PerusahaanProfilController::class, 'ajukanVerifikasi'])->name('perusahaan.profil.verifikasi');
     Route::get('/kelola-siswa', [PerusahaanSiswaController::class, 'index'])->name('perusahaan.kelola-siswa');
     Route::get('/absensi', [PerusahaanAbsensiController::class, 'index'])->name('perusahaan.absensi');
     Route::get('/absensi/export', [PerusahaanAbsensiController::class, 'export'])->name('perusahaan.absensi.export');

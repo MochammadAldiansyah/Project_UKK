@@ -25,27 +25,29 @@
         <div class="flex flex-col gap-6">
             <div class="flex flex-col gap-4">
                 <label for="unit-kerja-nama" class="text-base font-medium leading-[19px] text-[#3d444e]">Nama Unit Kerja</label>
-                <input id="unit-kerja-nama" type="text" placeholder="Tulis nama unit kerja"
+                <input id="unit-kerja-nama" data-unit-nama type="text" placeholder="Tulis nama unit kerja"
                     class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="unit-kerja-deskripsi" class="text-base font-medium leading-[19px] text-[#3d444e]">Deskripsi</label>
-                <textarea id="unit-kerja-deskripsi" rows="4" placeholder="Tuliskan deskripsi singkat terkait Unit ini"
+                <textarea id="unit-kerja-deskripsi" data-unit-deskripsi rows="4" placeholder="Tuliskan deskripsi singkat terkait Unit ini"
                     class="h-[92px] resize-none rounded-lg border border-[#8897ad] px-2 py-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none"></textarea>
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="unit-kerja-pembimbing" class="text-base font-medium leading-[19px] text-[#3d444e]">Nama Pembimbing
                     Industri</label>
-                <input id="unit-kerja-pembimbing" type="text" placeholder="Tulis nama pembimbing"
+                <input id="unit-kerja-pembimbing" data-unit-pembimbing type="text" placeholder="Tulis nama pembimbing"
                     class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="unit-kerja-hp" class="text-base font-medium leading-[19px] text-[#3d444e]">Nomor HP Pembimbing
                     Industri</label>
-                <input id="unit-kerja-hp" type="text" placeholder="Tulis nomor hp pembimbing"
+                <input id="unit-kerja-hp" data-unit-hp data-hanya-angka type="tel" inputmode="numeric"
+                    pattern="[0-9+\-() ]*" maxlength="20" autocomplete="tel"
+                    placeholder="Tulis nomor hp pembimbing"
                     class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
         </div>

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\AttendanceService;
 use App\Services\Jurnal\JurnalService;
 use App\Services\LowonganService;
+use App\Support\StudentProfileCompleteness;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -63,7 +64,7 @@ class SiswaDashboardController extends Controller
         $payload = [
             'student' => $student,
             'hasActivePlacement' => $hasActivePlacement,
-            'profileCompleteness' => $student->siswaProfile?->completenessPercent() ?? 0,
+            'profileCompleteness' => StudentProfileCompleteness::percent($student),
             'pengajuans' => $this->recentApplications($student),
             'todayLabel' => $now->copy()->locale('id')->translatedFormat('l, d F Y'),
         ];

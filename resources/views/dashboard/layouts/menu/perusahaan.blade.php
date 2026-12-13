@@ -41,3 +41,6 @@
     <span class="menu-icon menu-icon-perusahaan-lowongan" aria-hidden="true"></span>
     <span>Lowongan PKL</span>
 </a>
+
+{{-- Profil Perusahaan sengaja tidak punya menu sidebar: halaman ini dibuka
+     lewat kartu profil di header (lihat dashboard.layouts.navbar). --}}

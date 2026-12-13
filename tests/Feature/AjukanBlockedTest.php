@@ -10,6 +10,7 @@ use App\Models\SiswaProfile;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CompletesStudentProfile;
 use Tests\TestCase;
 
 /**
@@ -18,7 +19,7 @@ use Tests\TestCase;
  */
 class AjukanBlockedTest extends TestCase
 {
-    use RefreshDatabase;
+    use CompletesStudentProfile, RefreshDatabase;
 
     private User $student;
 
@@ -98,8 +99,54 @@ class AjukanBlockedTest extends TestCase
             ->assertSee('Kamu sudah memiliki Mitra Aktif');
     }
 
+    /**
+     * Siswa tanpa mitra tetapi profilnya belum lengkap melihat popup
+     * "Lengkapi Profilmu" dengan tombol menuju halaman Profil Siswa.
+     */
+    public function test_incomplete_profile_shows_the_complete_profile_popup(): void
+    {
+        $baru = User::factory()->create(['name' => 'SISWA PROFIL KOSONG']);
+        $baru->assignRole('siswa');
+
+        SiswaProfile::query()->create([
+            'user_id' => $baru->id,
+            'nisn' => '0011223344',
+            'kelas' => 'XII RPL 1',
+            'sekolah' => 'SMK Test',
+            'divisi' => 'Rekayasa Perangkat Lunak',
+        ]);
+
+        $html = $this->actingAs($baru)
+            ->get(route('dashboard.siswa.lowongan.show', $this->lowongan->id))
+            ->assertOk()
+            ->assertSee('id="profil-belum-lengkap-modal"', false)
+            ->assertSee('Lengkapi Profilmu Terlebih Dahulu')
+            ->assertSee('Lengkapi Profil')
+            ->getContent();
+
+        $this->assertStringContainsString('data-ajukan-blocked="profil-belum-lengkap-modal"', $html);
+        $this->assertStringNotContainsString('data-ajukan-blocked="mitra-aktif-modal"', $html);
+    }
+
+    /**
+     * Formulir pengajuan tidak dibuka bila profil belum lengkap: siswa
+     * diarahkan ke halaman profil, bukan dibiarkan mengisi lamaran.
+     */
+    public function test_incomplete_profile_cannot_open_the_application_form(): void
+    {
+        $baru = User::factory()->create(['name' => 'SISWA PROFIL KOSONG']);
+        $baru->assignRole('siswa');
+
+        $this->actingAs($baru)
+            ->get(route('dashboard.siswa.lowongan.pengajuan', $this->lowongan->id))
+            ->assertRedirect(route('dashboard.siswa.profil'));
+    }
+
     public function test_unplaced_student_has_no_blocked_marker(): void
     {
+        // Profil dilengkapi lebih dulu: tanpa itu tombol memang ditahan karena
+        // alasan profil, sehingga penanda blokir tetap muncul.
+        $this->completeStudentProfile($this->student);
         $this->student->siswaProfile->update(['perusahaan_id' => null]);
 
         $html = $this->actingAs($this->student)

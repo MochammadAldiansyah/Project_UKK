@@ -28,7 +28,6 @@
         <hr class="border-t border-[#e9eef5]">
 
         @include('dashboard.perusahaan.partials.jam-kerja-fields', ['editable' => true])
-
         <div class="flex justify-end pt-2">
             <div class="flex items-center gap-4">
                 <button type="button" data-modal-close

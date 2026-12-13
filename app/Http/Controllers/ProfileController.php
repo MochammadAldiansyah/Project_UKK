@@ -13,9 +13,16 @@ class ProfileController extends Controller
 {
     /**
      * Display the user's profile form.
+     *
+     * Siswa diarahkan ke halaman Profil Siswa milik dashboard; role lain tetap
+     * memakai halaman profil akun standar.
      */
-    public function edit(Request $request): View
+    public function edit(Request $request): View|RedirectResponse
     {
+        if ($request->user()?->hasRole('siswa')) {
+            return Redirect::route('dashboard.siswa.profil');
+        }
+
         return view('profile.edit', [
             'user' => $request->user(),
         ]);

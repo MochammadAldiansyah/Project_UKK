@@ -1,57 +1,72 @@
 /**
  * @file ajukan-blocked-modal.js
- * @description Popup "Kamu sudah memiliki Mitra Aktif" di halaman Detail Lowongan.
+ * @description Popup penahan pengajuan PKL di halaman Detail Lowongan.
  *
- * Siswa yang sudah ditempatkan tetap boleh membuka detail lowongan; hanya tombol
- * "Ajukan PKL" yang ditahan. Tombol itu dirender sebagai link menuju form
- * pengajuan dengan atribut data-ajukan-blocked, jadi di sini cukup cegah
- * navigasinya lalu tampilkan popup.
+ * Dua keadaan memakai partial dan skrip yang sama:
+ * 1. `data-ajukan-blocked="mitra-aktif-modal"` — siswa sudah punya mitra aktif.
+ * 2. `data-ajukan-blocked="profil-belum-lengkap-modal"` — profil belum lengkap.
+ *
+ * Hanya tombol "Ajukan PKL" yang ditahan; halaman detail tetap bisa dibaca.
+ * Tombol tetap dirender sebagai link supaya tanpa JS pengguna tetap sampai ke
+ * form, lalu JS mencegat navigasinya untuk menampilkan popup yang sesuai.
  */
 
 (() => {
     'use strict';
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const modal = document.getElementById('mitra-aktif-modal');
+    /** Modal yang sedang terbuka, beserta tombol pemicunya untuk fokus balik. */
+    let modalAktif = null;
+    let pemicuAktif = null;
+
+    /**
+     * Membuka modal yang ditunjuk tombol pemicu.
+     *
+     * @param {HTMLElement} tombol
+     */
+    const buka = (tombol) => {
+        const modal = document.getElementById(tombol.dataset.ajukanBlocked || '');
         if (!modal) return;
 
-        const panel = modal.querySelector('[data-mitra-aktif-panel]');
-        let pemicu = null;
+        modalAktif = modal;
+        pemicuAktif = tombol;
 
-        const buka = (tombol) => {
-            pemicu = tombol;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            window.AppShared?.lockScroll?.();
-            panel?.focus({ preventScroll: true });
-        };
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        window.AppShared?.lockScroll?.();
+        modal.querySelector('[data-blocked-panel]')?.focus({ preventScroll: true });
+    };
 
-        const tutup = () => {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            window.AppShared?.unlockScroll?.();
-            pemicu?.focus({ preventScroll: true });
-            pemicu = null;
-        };
+    /** Menutup modal yang sedang terbuka dan mengembalikan fokus ke pemicunya. */
+    const tutup = () => {
+        if (!modalAktif) return;
 
-        // Delegation: tombol bisa dirender ulang, tapi saat ini statis.
-        document.addEventListener('click', (event) => {
-            const tombol = event.target.closest('[data-ajukan-blocked]');
-            if (tombol) {
-                event.preventDefault();
-                buka(tombol);
-                return;
-            }
+        modalAktif.classList.add('hidden');
+        modalAktif.classList.remove('flex');
+        window.AppShared?.unlockScroll?.();
 
-            if (!modal.classList.contains('hidden') && event.target === modal) {
-                tutup();
-            }
-        });
+        pemicuAktif?.focus({ preventScroll: true });
+        modalAktif = null;
+        pemicuAktif = null;
+    };
 
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-                tutup();
-            }
-        });
+    document.addEventListener('click', (event) => {
+        const tombol = event.target.closest('[data-ajukan-blocked]');
+
+        if (tombol) {
+            event.preventDefault();
+            buka(tombol);
+            return;
+        }
+
+        // Klik area gelap di luar panel menutup modal; klik di dalam panel tidak.
+        if (modalAktif && event.target === modalAktif) {
+            tutup();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modalAktif) {
+            tutup();
+        }
     });
 })();

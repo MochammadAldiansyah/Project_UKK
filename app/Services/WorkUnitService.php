@@ -30,12 +30,15 @@ class WorkUnitService
      */
     public function updateCompanyWorkHours(Perusahaan $company, array $data): Perusahaan
     {
+        $this->ensureScheduleOrder($data);
+
         $company->update([
             'jam_masuk_mulai' => $data['jam_masuk_mulai'],
             'jam_masuk_selesai' => $data['jam_masuk_selesai'],
             'jam_pulang' => $data['jam_pulang'],
-            'istirahat_mulai' => $data['istirahat_mulai'] ?? null,
-            'istirahat_selesai' => $data['istirahat_selesai'] ?? null,
+            // Array_key_exists memungkinkan istirahat dikosongkan kembali.
+            'istirahat_mulai' => $this->nullIfBlank($data['istirahat_mulai'] ?? null),
+            'istirahat_selesai' => $this->nullIfBlank($data['istirahat_selesai'] ?? null),
             'hari_kerja' => $this->normalizeHariKerja($data['hari_kerja'] ?? null),
         ]);
 
@@ -59,6 +62,45 @@ class WorkUnitService
     }
 
     /**
+     * memastikan urutan jadwal masuk → pulang dan istirahat konsisten.
+     *
+     * Aturan urutan diletakkan di sini (bukan di FormRequest) karena field jadwal
+     * boleh kosong dan diwarisi perusahaan; validasi hanya berlaku untuk nilai
+     * yang benar-benar diisi.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    private function ensureScheduleOrder(array $data): void
+    {
+        $masuk = $data['jam_masuk_mulai'] ?? null;
+        $batas = $data['jam_masuk_selesai'] ?? null;
+        $pulang = $data['jam_pulang'] ?? null;
+
+        if ($masuk !== null && $batas !== null && $batas <= $masuk) {
+            throw ValidationException::withMessages([
+                'jam_masuk_selesai' => 'Batas jam masuk harus lebih akhir dari jam mulai.',
+            ]);
+        }
+
+        if ($batas !== null && $pulang !== null && $pulang <= $batas) {
+            throw ValidationException::withMessages([
+                'jam_pulang' => 'Jam pulang harus lebih akhir dari batas jam masuk.',
+            ]);
+        }
+
+        $istirahatMulai = $data['istirahat_mulai'] ?? null;
+        $istirahatSelesai = $data['istirahat_selesai'] ?? null;
+
+        if ($istirahatMulai !== null && $istirahatSelesai !== null && $istirahatSelesai <= $istirahatMulai) {
+            throw ValidationException::withMessages([
+                'istirahat_selesai' => 'Jam selesai istirahat harus lebih akhir dari jam mulai istirahat.',
+            ]);
+        }
+    }
+
+    /**
      * Membuat unit kerja baru. Jadwal yang tidak diisi diwarisi dari jam kerja
      * standar perusahaan agar unit langsung memiliki konfigurasi lengkap.
      *
@@ -66,6 +108,8 @@ class WorkUnitService
      */
     public function createUnit(Perusahaan $company, array $data): WorkUnit
     {
+        $this->ensureScheduleOrder($data);
+
         /** @var WorkUnit */
         return WorkUnit::query()->create([
             'perusahaan_id' => $company->id,
@@ -76,8 +120,10 @@ class WorkUnitService
             'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $company->jam_masuk_mulai,
             'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $company->jam_masuk_selesai,
             'jam_pulang' => $data['jam_pulang'] ?? $company->jam_pulang,
-            'istirahat_mulai' => $data['istirahat_mulai'] ?? $company->istirahat_mulai,
-            'istirahat_selesai' => $data['istirahat_selesai'] ?? $company->istirahat_selesai,
+            // Nilai istirahat kosong sengaja dinormalkan ke null, bukan diwarisi,
+            // agar kolom opsional tidak berisi string kosong.
+            'istirahat_mulai' => $this->nullIfBlank($data['istirahat_mulai'] ?? $company->istirahat_mulai),
+            'istirahat_selesai' => $this->nullIfBlank($data['istirahat_selesai'] ?? $company->istirahat_selesai),
             'hari_kerja' => $this->normalizeHariKerja($data['hari_kerja'] ?? $company->hari_kerja),
             'is_active' => (bool) ($data['is_active'] ?? true),
         ]);
@@ -91,6 +137,8 @@ class WorkUnitService
      */
     public function updateUnit(WorkUnit $unit, array $data): WorkUnit
     {
+        $this->ensureScheduleOrder($data);
+
         $unit->fill([
             'nama' => isset($data['nama']) ? trim((string) $data['nama']) : $unit->nama,
             'deskripsi' => $this->nullIfBlank($data['deskripsi'] ?? $unit->deskripsi),
@@ -99,8 +147,14 @@ class WorkUnitService
             'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $unit->jam_masuk_mulai,
             'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $unit->jam_masuk_selesai,
             'jam_pulang' => $data['jam_pulang'] ?? $unit->jam_pulang,
-            'istirahat_mulai' => $data['istirahat_mulai'] ?? $unit->istirahat_mulai,
-            'istirahat_selesai' => $data['istirahat_selesai'] ?? $unit->istirahat_selesai,
+            // Istirahat memakai array_key_exists agar HRD dapat mengosongkannya
+            // kembali; `??` akan diam-diam mempertahankan nilai lama.
+            'istirahat_mulai' => array_key_exists('istirahat_mulai', $data)
+                ? $this->nullIfBlank($data['istirahat_mulai'])
+                : $unit->istirahat_mulai,
+            'istirahat_selesai' => array_key_exists('istirahat_selesai', $data)
+                ? $this->nullIfBlank($data['istirahat_selesai'])
+                : $unit->istirahat_selesai,
             'hari_kerja' => array_key_exists('hari_kerja', $data)
                 ? $this->normalizeHariKerja($data['hari_kerja'])
                 : $unit->hari_kerja,

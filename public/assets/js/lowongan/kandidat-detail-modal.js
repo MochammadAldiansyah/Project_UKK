@@ -43,6 +43,106 @@
         };
 
         /**
+         * Menampilkan foto profil kandidat, atau inisialnya bila belum diunggah.
+         *
+         * @param {Object} kandidat
+         */
+        const isiFoto = (kandidat) => {
+            const box = modal.querySelector('[data-kandidat-foto]');
+            if (!box) return;
+
+            const escape = window.AppShared.escapeHtml;
+
+            box.innerHTML = kandidat.foto
+                ? `<img src="${escape(kandidat.foto)}" alt="Foto ${escape(kandidat.nama)}"
+                        class="size-[72px] rounded-full object-cover" width="72" height="72">`
+                : `<span class="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-[#e9effd] text-xl font-semibold text-[#2563eb]"
+                        aria-hidden="true">${escape(kandidat.inisial)}</span>`;
+        };
+
+        /**
+         * Menampilkan persentase dan daftar centang kelengkapan profil kandidat,
+         * memakai bobot yang sama dengan halaman Profil Siswa.
+         *
+         * @param {Object} kandidat
+         */
+        const isiKelengkapan = (kandidat) => {
+            const persen = Number(kandidat.kelengkapan_persen || 0);
+            const items = kandidat.kelengkapan || [];
+            const escape = window.AppShared.escapeHtml;
+
+            setText('[data-kandidat-kelengkapan-persen]', `${persen}%`);
+
+            const bar = modal.querySelector('[data-kandidat-kelengkapan-bar]');
+            if (bar) bar.style.width = `${persen}%`;
+
+            const list = modal.querySelector('[data-kandidat-kelengkapan-list]');
+            if (!list) return;
+
+            list.innerHTML = items
+                .map(
+                    (item) => `
+                    <div class="flex items-center gap-[8px]">
+                        <span class="flex size-[16px] shrink-0 items-center justify-center rounded-[3px] ${
+                            item.complete ? 'bg-[#2563eb]' : 'border border-[#ccd0e5] bg-white'
+                        }">${
+                            item.complete
+                                ? `<svg viewBox="0 0 18 18" fill="none" class="size-[10px]" aria-hidden="true"><path d="M3.75 9L7.5 12.75L15 5.25" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+                                : ''
+                        }</span>
+                        <span class="text-[12px] leading-4 ${
+                            item.complete ? 'text-[#172640]' : 'text-[#667182]'
+                        }">${escape(item.label)}</span>
+                    </div>
+                `
+                )
+                .join('');
+        };
+
+        /**
+         * Menampilkan dokumen kandidat: CV yang benar-benar diunggah siswa, dan
+         * daftar dokumen yang dipersyaratkan lowongan.
+         *
+         * @param {Object} kandidat
+         */
+        const isiDokumen = (kandidat) => {
+            const box = modal.querySelector('[data-kandidat-dokumen]');
+            if (!box) return;
+
+            const escape = window.AppShared.escapeHtml;
+            const syarat = kandidat.dokumen || [];
+            const baris = [];
+
+            if (kandidat.cv_url) {
+                baris.push(`
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="min-w-0 truncate text-sm leading-4 text-[#667182]">${escape(kandidat.cv_nama || 'CV')}</span>
+                        <a href="${escape(kandidat.cv_url)}" target="_blank" rel="noopener"
+                            class="shrink-0 text-sm font-medium leading-4 text-[#2563eb] underline">Lihat</a>
+                    </div>
+                `);
+            }
+
+            const terpenuhi = new Set(kandidat.cv_url ? ['cv'] : []);
+
+            syarat.forEach((nama) => {
+                const sudahAda = terpenuhi.has(String(nama).toLowerCase());
+                baris.push(`
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-sm leading-4 text-[#667182]">${escape(nama)}</span>
+                        <span class="text-sm leading-4 ${sudahAda ? 'text-[#00b242]' : 'text-[#959fb0]'}">
+                            ${sudahAda ? 'Tersedia' : 'Belum diunggah'}
+                        </span>
+                    </div>
+                `);
+            });
+
+            box.innerHTML = baris.length
+                ? baris.join('')
+                : '<p class="text-sm leading-4 text-[#959fb0]">Lowongan ini tidak mempersyaratkan dokumen tambahan.</p>';
+        };
+
+        /**
          * Mengisi seluruh bagian modal dari satu data kandidat.
          *
          * @param {Object} kandidat
@@ -51,12 +151,16 @@
             const escape = window.AppShared.escapeHtml;
 
             setText('[data-kandidat-posisi]', kandidat.posisi);
-            setText('[data-kandidat-inisial]', kandidat.inisial);
             setText('[data-kandidat-nama]', kandidat.nama);
             setText('[data-kandidat-sekolah]', kandidat.sekolah);
             setText('[data-kandidat-kelas]', kandidat.kelas);
             setText('[data-kandidat-diajukan]', `Diajukan : ${kandidat.diajukan_pada}`);
 
+            isiFoto(kandidat);
+            isiKelengkapan(kandidat);
+
+            // "Alamat" hanya ditampilkan bila siswa mengisinya: memakai kolom
+            // penuh akan membuat baris kosong pada kandidat yang belum melengkapi profil.
             const profil = [
                 ['Nama Lengkap', kandidat.nama],
                 ['NISN', kandidat.nisn],
@@ -72,6 +176,16 @@
                 ],
             ];
 
+            const alamat = (kandidat.alamat || '').trim();
+            if (alamat !== '') {
+                profil.push(['Alamat', alamat]);
+            }
+
+            const portofolio = (kandidat.portofolio || '').trim();
+            if (portofolio !== '') {
+                profil.push(['Portofolio', portofolio]);
+            }
+
             const profilBox = modal.querySelector('[data-kandidat-profil]');
             if (profilBox) {
                 profilBox.innerHTML = profil
@@ -86,22 +200,7 @@
                     .join('');
             }
 
-            const dokumenBox = modal.querySelector('[data-kandidat-dokumen]');
-            if (dokumenBox) {
-                const dokumen = kandidat.dokumen || [];
-                dokumenBox.innerHTML = dokumen.length
-                    ? dokumen
-                          .map(
-                              (nama) => `
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-sm leading-4 text-[#667182]">${escape(nama)}</span>
-                                <span class="text-sm leading-4 text-[#959fb0]">Belum diunggah</span>
-                            </div>
-                        `
-                          )
-                          .join('')
-                    : '<p class="text-sm leading-4 text-[#959fb0]">Lowongan ini tidak mempersyaratkan dokumen tambahan.</p>';
-            }
+            isiDokumen(kandidat);
 
             const jawabanBox = modal.querySelector('[data-kandidat-jawaban]');
             if (jawabanBox) {

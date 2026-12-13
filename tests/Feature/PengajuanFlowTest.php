@@ -15,6 +15,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CompletesStudentProfile;
 use Tests\TestCase;
 
 /**
@@ -26,7 +27,7 @@ use Tests\TestCase;
  */
 class PengajuanFlowTest extends TestCase
 {
-    use RefreshDatabase;
+    use CompletesStudentProfile, RefreshDatabase;
 
     private User $companyUser;
 
@@ -73,6 +74,9 @@ class PengajuanFlowTest extends TestCase
             'pembimbing_sekolah' => 'Pak Guru',
             'pembimbing_sekolah_hp' => '081200000002',
         ]);
+
+        // Pengajuan hanya boleh dikirim bila profil lengkap.
+        $this->completeStudentProfile($this->student);
     }
 
     protected function tearDown(): void
@@ -171,6 +175,7 @@ class PengajuanFlowTest extends TestCase
             'sekolah' => 'SMK Uji',
             'divisi' => 'Rekayasa Perangkat Lunak',
         ]);
+        $this->completeStudentProfile($otherStudent);
 
         $this->applyTo($this->frontendVacancy, $this->student)->assertCreated();
         $this->applyTo($this->backendVacancy, $otherStudent)->assertCreated();
@@ -319,6 +324,7 @@ class PengajuanFlowTest extends TestCase
                 'sekolah' => 'SMK Uji',
                 'divisi' => 'Rekayasa Perangkat Lunak',
             ]);
+            $this->completeStudentProfile($student);
 
             $applicants->push((int) $this->applyTo($vacancy, $student)
                 ->assertCreated()

@@ -11,6 +11,7 @@ use App\Models\Pengajuan;
 use App\Models\Perusahaan;
 use App\Models\User;
 use App\Models\WorkUnit;
+use App\Support\StudentProfileCompleteness;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -270,6 +271,15 @@ class LowonganService
             if ($alreadyAccepted) {
                 throw ValidationException::withMessages([
                     'lowongan' => 'Anda sudah diterima di sebuah mitra PKL.',
+                ]);
+            }
+
+            // Syarat yang sama dengan popup di halaman detail: pengajuan hanya
+            // boleh dikirim bila profil sudah lengkap. Ditegakkan di sini agar
+            // tidak bisa dilewati dengan memanggil endpoint langsung.
+            if (! StudentProfileCompleteness::isComplete($student)) {
+                throw ValidationException::withMessages([
+                    'profil' => 'Lengkapi profil Anda terlebih dahulu sebelum mengajukan lowongan PKL.',
                 ]);
             }
 

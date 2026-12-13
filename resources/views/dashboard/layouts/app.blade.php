@@ -23,9 +23,11 @@
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @stack('styles')
 </head>
 
-<body class="bg-[#F8FAFC] font-['Plus_Jakarta_Sans'] text-slate-900 antialiased">
+<body class="bg-white font-['Plus_Jakarta_Sans'] text-slate-900 antialiased">
     <div class="min-h-screen flex">
 
         {{-- Sidebar --}}
@@ -46,6 +48,7 @@
 
     <script src="{{ asset('assets/js/dashboard.js') }}"></script>
     <script src="{{ asset('assets/js/shared.js') }}"></script>
+    <script src="{{ asset('assets/js/field-angka.js') }}"></script>
     <script src="{{ asset('assets/js/attachment-preview.js') }}"></script>
     <script src="{{ asset('assets/js/attendance/utils.js') }}"></script>
     <script src="{{ asset('assets/js/attendance/student-leave-modal.js') }}"></script>

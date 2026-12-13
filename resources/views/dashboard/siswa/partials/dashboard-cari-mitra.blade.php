@@ -41,7 +41,7 @@
         </span>
 
         @if (! $lengkap)
-            <a href="{{ route('profile.edit') }}"
+            <a href="{{ route('dashboard.siswa.profil') }}"
                 class="w-fit text-[13px] leading-[18px] text-[#2563eb] underline">Lengkapi Profil agar bisa mengajukan
                 Mitra PKL</a>
         @endif

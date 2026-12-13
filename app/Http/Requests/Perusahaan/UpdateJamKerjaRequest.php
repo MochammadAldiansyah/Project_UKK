@@ -26,6 +26,14 @@ class UpdateJamKerjaRequest extends FormRequest
     }
 
     /**
+     * Menormalkan nilai waktu dari input HTML (HH:MM atau HH:MM:SS) ke HH:MM.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeWorkHourInput();
+    }
+
+    /**
      * Aturan validasi pembaruan jadwal jam kerja perusahaan.
      *
      * @return array<string, ValidationRule|array<mixed>|string>

@@ -14,6 +14,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CompletesStudentProfile;
 use Tests\TestCase;
 
 /**
@@ -24,7 +25,7 @@ use Tests\TestCase;
  */
 class LowonganAndScheduleTest extends TestCase
 {
-    use RefreshDatabase;
+    use CompletesStudentProfile, RefreshDatabase;
 
     private User $companyAUser;
 
@@ -222,9 +223,11 @@ class LowonganAndScheduleTest extends TestCase
 
         $studentA = User::factory()->create(['name' => 'SISWA ALPHA']);
         $studentA->assignRole('siswa');
+        $this->completeStudentProfile($studentA);
 
         $studentB = User::factory()->create(['name' => 'SISWA BETA']);
         $studentB->assignRole('siswa');
+        $this->completeStudentProfile($studentB);
 
         // Halaman HTML siswa tetap utuh dan JSON list lowongan berjalan.
         $this->actingAs($studentA)->get(route('dashboard.siswa.lowongan'))->assertOk();
@@ -280,6 +283,7 @@ class LowonganAndScheduleTest extends TestCase
         // Siswa lain tidak bisa lagi melamar Lowongan B karena kuota (1) sudah penuh.
         $studentC = User::factory()->create(['name' => 'SISWA CADANGAN']);
         $studentC->assignRole('siswa');
+        $this->completeStudentProfile($studentC);
         $this->actingAs($studentC)
             ->postJson(route('dashboard.siswa.lowongan.ajukan', $lowonganB->id))
             ->assertStatus(422)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\VerificationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,10 +22,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $logo
  * @property string|null $industri
  * @property string|null $alamat
+ * @property string|null $kota
+ * @property string|null $provinsi
+ * @property string|null $kode_pos
+ * @property string|null $telepon
+ * @property string|null $email
+ * @property string|null $latitude
+ * @property string|null $longitude
  * @property string|null $deskripsi
  * @property string|null $didirikan
  * @property string|null $ukuran
  * @property string|null $situs
+ * @property string|null $pj_nama
+ * @property string|null $pj_jabatan
+ * @property string|null $pj_hp
+ * @property string|null $pj_email
+ * @property string|null $nib
+ * @property string|null $bentuk_usaha
+ * @property string|null $dokumen_nib
+ * @property VerificationStatus $status_verifikasi
+ * @property \Illuminate\Support\Carbon|null $verified_at
+ * @property string|null $catatan_verifikasi
  * @property string $jam_masuk_mulai
  * @property string $jam_masuk_selesai
  * @property string $jam_pulang
@@ -45,6 +63,20 @@ class Perusahaan extends Model
     protected $table = 'perusahaans';
 
     /**
+     * Nilai bawaan atribut.
+     *
+     * Status verifikasi ditetapkan di sini supaya model yang baru dibuat
+     * (sebelum dibaca ulang dari database) tetap memiliki enum yang sah,
+     * bukan null, saat ditampilkan. Nilainya ditulis sebagai string karena
+     * PHP tidak mengizinkan `Enum::Case->value` pada nilai bawaan properti.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status_verifikasi' => 'belum',
+    ];
+
+    /**
      * Atribut yang dapat diisi secara massal.
      *
      * @var list<string>
@@ -55,10 +87,27 @@ class Perusahaan extends Model
         'logo',
         'industri',
         'alamat',
+        'kota',
+        'provinsi',
+        'kode_pos',
+        'telepon',
+        'email',
+        'latitude',
+        'longitude',
         'deskripsi',
         'didirikan',
         'ukuran',
         'situs',
+        'pj_nama',
+        'pj_jabatan',
+        'pj_hp',
+        'pj_email',
+        'nib',
+        'bentuk_usaha',
+        'dokumen_nib',
+        'status_verifikasi',
+        'verified_at',
+        'catatan_verifikasi',
         'jam_masuk_mulai',
         'jam_masuk_selesai',
         'jam_pulang',
@@ -78,6 +127,10 @@ class Perusahaan extends Model
         return [
             'hari_kerja' => 'array',
             'is_default' => 'boolean',
+            'status_verifikasi' => VerificationStatus::class,
+            'verified_at' => 'datetime',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 
@@ -194,6 +247,53 @@ class Perusahaan extends Model
         return $this->logo !== null && trim($this->logo) !== ''
             ? asset('storage/' . ltrim($this->logo, '/'))
             : null;
+    }
+
+    /**
+     * Status verifikasi sebagai enum yang selalu terisi.
+     *
+     * Baris yang dibuat sebelum kolom verifikasi ada dapat bernilai null di
+     * database; tanpa penjagaan ini tampilan akan memanggil method enum pada
+     * null. Nilai null diperlakukan sebagai "Belum Diverifikasi".
+     */
+    public function statusVerifikasi(): VerificationStatus
+    {
+        return $this->status_verifikasi ?? VerificationStatus::Belum;
+    }
+
+    /**
+     * URL dokumen NIB yang diunggah perusahaan, atau null bila belum ada.
+     */
+    public function dokumenNibUrl(): ?string
+    {
+        return $this->dokumen_nib !== null && trim($this->dokumen_nib) !== ''
+            ? asset('storage/' . ltrim($this->dokumen_nib, '/'))
+            : null;
+    }
+
+    /**
+     * Alamat satu baris untuk peta & kartu perusahaan: jalan, kota, provinsi.
+     */
+    public function alamatLengkap(): string
+    {
+        return collect([$this->alamat, $this->kota, $this->provinsi])
+            ->map(fn (?string $bagian): string => trim((string) $bagian))
+            ->filter(fn (string $bagian): bool => $bagian !== '')
+            ->implode(', ');
+    }
+
+    /**
+     * Koordinat peta sebagai pasangan [lat, lng], atau null bila belum diatur.
+     *
+     * @return array{0: float, 1: float}|null
+     */
+    public function koordinat(): ?array
+    {
+        if ($this->latitude === null || $this->longitude === null) {
+            return null;
+        }
+
+        return [(float) $this->latitude, (float) $this->longitude];
     }
 
     /**

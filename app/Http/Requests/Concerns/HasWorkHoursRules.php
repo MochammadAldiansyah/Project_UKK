@@ -13,6 +13,43 @@ namespace App\Http\Requests\Concerns;
 trait HasWorkHoursRules
 {
     /**
+     * Field jadwal kerja yang dinormalisasi dari input HTML.
+     *
+     * @var list<string>
+     */
+    private const WORK_HOUR_FIELDS = [
+        'jam_masuk_mulai',
+        'jam_masuk_selesai',
+        'jam_pulang',
+        'istirahat_mulai',
+        'istirahat_selesai',
+    ];
+
+    /**
+     * Menormalkan nilai waktu dari input HTML (HH:MM atau HH:MM:SS) ke HH:MM.
+     *
+     * Beberapa browser mengirim detik pada input time; tanpa normalisasi,
+     * aturan date_format:H:i akan menolaknya. Dipakai bersama oleh FormRequest
+     * yang mengelola jadwal agar tidak ada logika duplikat.
+     */
+    protected function normalizeWorkHourInput(): void
+    {
+        $normalisasi = [];
+
+        foreach (self::WORK_HOUR_FIELDS as $field) {
+            $nilai = $this->input($field);
+
+            if (is_string($nilai) && $nilai !== '') {
+                $normalisasi[$field] = substr($nilai, 0, 5);
+            }
+        }
+
+        if ($normalisasi !== []) {
+            $this->merge($normalisasi);
+        }
+    }
+
+    /**
      * Aturan validasi jadwal kerja (`jam_masuk_mulai`, `jam_masuk_selesai`, `jam_pulang`).
      *
      * @return array<string, list<string>>

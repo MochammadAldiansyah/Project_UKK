@@ -11,6 +11,7 @@ use App\Models\Pengajuan;
 use App\Models\Perusahaan;
 use App\Services\AttendanceService;
 use App\Services\LowonganService;
+use App\Services\StudentProfileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -27,7 +28,8 @@ class PerusahaanPengajuanController extends Controller
 {
     public function __construct(
         private readonly LowonganService $lowonganService,
-        private readonly AttendanceService $attendanceService
+        private readonly AttendanceService $attendanceService,
+        private readonly StudentProfileService $profileService
     ) {}
 
     /**
@@ -180,29 +182,7 @@ class PerusahaanPengajuanController extends Controller
                 ],
             ],
             'kandidat' => $applications
-                ->map(fn (Pengajuan $pengajuan): array => [
-                    'id' => $pengajuan->id,
-                    'nama' => $pengajuan->user?->name ?? '-',
-                    'inisial' => $pengajuan->user?->initials() ?? 'S',
-                    'posisi' => $pengajuan->lowongan?->posisi ?? '-',
-                    'divisi' => $pengajuan->lowongan?->divisi ?? '-',
-                    'sekolah' => $pengajuan->user?->siswaProfile?->sekolah ?? '-',
-                    'kelas' => $pengajuan->user?->siswaProfile?->kelas ?? '-',
-                    'nisn' => $pengajuan->user?->siswaProfile?->nisn ?? '-',
-                    'kompetensi' => $pengajuan->user?->siswaProfile?->divisi ?? '-',
-                    'hp' => $pengajuan->user?->siswaProfile?->no_hp ?? '-',
-                    'email' => $pengajuan->user?->email ?? '-',
-                    'pembimbing_sekolah' => $pengajuan->user?->siswaProfile?->pembimbing_sekolah ?? '-',
-                    'pembimbing_sekolah_hp' => $pengajuan->user?->siswaProfile?->pembimbing_sekolah_hp,
-                    'dokumen' => $pengajuan->lowongan?->dokumen ?? [],
-                    'jawaban' => $pengajuan->jawaban ?? [],
-                    'pertanyaan' => $pengajuan->lowongan?->pertanyaan ?? [],
-                    'catatan_siswa' => $pengajuan->catatan_siswa,
-                    'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
-                    'diajukan_pada' => $pengajuan->created_at?->locale('id')->translatedFormat('d/m/Y [H:i]') ?? '-',
-                    'status' => $pengajuan->status->label(),
-                    'status_key' => $pengajuan->status->value,
-                ])
+                ->map(fn (Pengajuan $pengajuan): array => $this->formatCandidate($pengajuan))
                 ->values()
                 ->all(),
             'pagination' => [
@@ -212,6 +192,53 @@ class PerusahaanPengajuanController extends Controller
                 'from' => $applications->isEmpty() ? 0 : 1,
                 'to' => $applications->count(),
             ],
+        ];
+    }
+
+    /**
+     * Menyusun satu baris kandidat untuk tabel sekaligus payload modal
+     * Detail Kandidat.
+     *
+     * Profil lengkap siswa (foto, alamat, CV, portofolio, kelengkapan) diambil
+     * dari StudentProfileService agar modal perusahaan menampilkan data yang
+     * persis sama dengan halaman Profil Siswa — tanpa menduplikasi aturan.
+     *
+     * @return array<string, mixed>
+     */
+    private function formatCandidate(Pengajuan $pengajuan): array
+    {
+        $student = $pengajuan->user;
+        $profile = $this->profileService->candidateData($student);
+
+        return [
+            'id' => $pengajuan->id,
+            'nama' => $profile['nama'],
+            'inisial' => $profile['inisial'],
+            'foto' => $profile['foto'],
+            'posisi' => $pengajuan->lowongan?->posisi ?? '-',
+            'divisi' => $pengajuan->lowongan?->divisi ?? '-',
+            'sekolah' => $profile['sekolah'] ?? '-',
+            'kelas' => $profile['kelas'] ?? '-',
+            'nisn' => $profile['nisn'] ?? '-',
+            'kompetensi' => $profile['kompetensi'] ?? '-',
+            'hp' => $profile['no_hp'] ?? '-',
+            'alamat' => $profile['alamat'],
+            'email' => $profile['email'] ?? '-',
+            'pembimbing_sekolah' => $profile['pembimbing_sekolah'] ?? '-',
+            'pembimbing_sekolah_hp' => $profile['pembimbing_sekolah_hp'],
+            'cv_url' => $profile['cv_url'],
+            'cv_nama' => $profile['cv_nama'],
+            'portofolio' => $profile['portofolio'],
+            'kelengkapan_persen' => $profile['kelengkapan_persen'],
+            'kelengkapan' => $profile['kelengkapan'],
+            'dokumen' => $pengajuan->lowongan?->dokumen ?? [],
+            'jawaban' => $pengajuan->jawaban ?? [],
+            'pertanyaan' => $pengajuan->lowongan?->pertanyaan ?? [],
+            'catatan_siswa' => $pengajuan->catatan_siswa,
+            'catatan_perusahaan' => $pengajuan->catatan_perusahaan,
+            'diajukan_pada' => $pengajuan->created_at?->locale('id')->translatedFormat('d/m/Y [H:i]') ?? '-',
+            'status' => $pengajuan->status->label(),
+            'status_key' => $pengajuan->status->value,
         ];
     }
 }

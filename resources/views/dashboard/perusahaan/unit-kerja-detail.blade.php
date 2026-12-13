@@ -8,15 +8,13 @@
     $schedule = $unit->formattedSchedule();
     $hariKerjaAktif = $unit->hariKerja();
 
-    $hariKerja = collect(\App\Models\Perusahaan::HARI_KERJA_PILIHAN)
-        ->map(fn (string $nama): array => ['nama' => $nama, 'aktif' => in_array($nama, $hariKerjaAktif, true)])
-        ->all();
-
-    $jamKerjaUnit = [
-        ['label' => 'Jam Masuk', 'nilai' => $schedule['jam_masuk_mulai']],
-        ['label' => 'Jam Pulang', 'nilai' => $schedule['jam_pulang']],
-        ['label' => 'Istirahat Mulai', 'nilai' => $schedule['istirahat_mulai'] ?? '-'],
-        ['label' => 'Istirahat Selesai', 'nilai' => $schedule['istirahat_selesai'] ?? '-'],
+    // Nilai field jam dipakai partial read-only, memakai nama field yang sama
+    // dengan form agar satu daftar field melayani kedua mode.
+    $nilaiJam = [
+        'jam_masuk_mulai' => $schedule['jam_masuk_mulai'],
+        'jam_pulang' => $schedule['jam_pulang'],
+        'istirahat_mulai' => $schedule['istirahat_mulai'] ?? '-',
+        'istirahat_selesai' => $schedule['istirahat_selesai'] ?? '-',
     ];
 
     $totalSiswa = $students->count();
@@ -48,10 +46,7 @@
                     <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $unit->nama }}</h2>
                     <p class="text-[12px] leading-[17px] text-[#566984]">{{ $unit->deskripsi ?? '-' }}</p>
                 </div>
-                <button type="button" data-modal-open="unit-kerja-edit" data-unit-id="{{ $unit->id }}"
-                    data-unit-nama="{{ $unit->nama }}"
-                    data-unit-deskripsi="{{ $unit->deskripsi }}" data-unit-pembimbing="{{ $unit->pembimbing_nama }}"
-                    data-unit-hp="{{ $unit->pembimbing_hp }}"
+                <button type="button" @include('dashboard.perusahaan.partials.unit-kerja-edit-trigger', ['unit' => $unit])
                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
                     aria-label="Edit unit kerja {{ $unit->nama }}">
                     <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6" width="24"
@@ -101,9 +96,7 @@
                 {{-- Tombol ini membuka popup Edit Unit: popup tersebut memuat nama, deskripsi,
                  pembimbing, sekaligus jadwal unit, sehingga perubahan jadwal unit
                  tersimpan lewat endpoint unit yang sama (tanpa modal duplikat). --}}
-                <button type="button" data-modal-open="unit-kerja-edit" data-unit-id="{{ $unit->id }}"
-                    data-unit-nama="{{ $unit->nama }}" data-unit-deskripsi="{{ $unit->deskripsi }}"
-                    data-unit-pembimbing="{{ $unit->pembimbing_nama }}" data-unit-hp="{{ $unit->pembimbing_hp }}"
+                <button type="button" @include('dashboard.perusahaan.partials.unit-kerja-edit-trigger', ['unit' => $unit])
                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
                     aria-label="Ubah jam kerja unit {{ $unit->nama }}">
                     <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6" width="24"
@@ -127,8 +120,8 @@
             </div>
 
             @include('dashboard.perusahaan.partials.jam-kerja-fields', [
-                'jamKerja' => $jamKerjaUnit,
-                'hariKerja' => $hariKerja,
+                'nilai' => $nilaiJam,
+                'hariKerjaAktif' => $hariKerjaAktif,
             ])
         </section>
 

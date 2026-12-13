@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $kelas
  * @property string|null $sekolah
  * @property string|null $no_hp
+ * @property string|null $alamat
+ * @property string|null $cv_path
+ * @property string|null $portofolio
  * @property string|null $pembimbing_sekolah
  * @property string|null $pembimbing_sekolah_hp
  * @property string|null $pembimbing_industri
@@ -57,6 +60,9 @@ class SiswaProfile extends Model
         'kelas',
         'sekolah',
         'no_hp',
+        'alamat',
+        'cv_path',
+        'portofolio',
         'pembimbing_sekolah',
         'pembimbing_sekolah_hp',
         'pembimbing_industri',
@@ -111,27 +117,33 @@ class SiswaProfile extends Model
     }
 
     /**
-     * Persentase kelengkapan profil siswa, dihitung dari field yang wajib
-     * terisi sebelum siswa dapat mengajukan PKL.
-     *
-     * Dipakai dashboard untuk menampilkan progress "Kelengkapan Profil" tanpa
-     * memerlukan kolom tersimpan: nilainya selalu ikut data terkini.
+     * URL berkas CV yang diunggah siswa. Null bila belum ada, sehingga tampilan
+     * menampilkan area unggah, bukan tombol "Lihat".
      */
-    public function completenessPercent(): int
+    public function cvUrl(): ?string
     {
-        $fields = ['nisn', 'kelas', 'sekolah', 'no_hp', 'pembimbing_sekolah'];
-        $terisi = collect($fields)->filter(
-            fn (string $field): bool => trim((string) $this->{$field}) !== ''
-        )->count();
-
-        return (int) round(($terisi / count($fields)) * 100);
+        return $this->cv_path !== null && trim((string) $this->cv_path) !== ''
+            ? asset('storage/' . ltrim((string) $this->cv_path, '/'))
+            : null;
     }
 
     /**
-     * Menentukan apakah profil sudah lengkap untuk mengajukan PKL.
+     * Nama berkas CV tanpa folder penyimpanan, dipakai sebagai label tautan.
      */
-    public function isComplete(): bool
+    public function cvFilename(): ?string
     {
-        return $this->completenessPercent() === 100;
+        return $this->cv_path !== null && trim((string) $this->cv_path) !== ''
+            ? basename((string) $this->cv_path)
+            : null;
+    }
+
+    /**
+     * Tautan portofolio yang diisi siswa. Null bila masih kosong.
+     */
+    public function portofolioUrl(): ?string
+    {
+        return $this->portofolio !== null && trim((string) $this->portofolio) !== ''
+            ? $this->portofolio
+            : null;
     }
 }

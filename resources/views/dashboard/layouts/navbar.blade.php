@@ -19,13 +19,11 @@
             class="flex items-center gap-3 rounded-xl p-1.5 hover:bg-slate-50 transition-colors focus:outline-none">
             <div class="hidden sm:block text-right">
                 <p class="text-sm font-semibold text-slate-800 leading-tight">{{ $navUserName }}</p>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    {{ auth()->user()?->hasRole('perusahaan') ? 'HRD • ' . ($navUser?->perusahaan?->nama ?? '-') : $navUserSubtitle }}
-                </p>
+                <p class="text-xs text-slate-500 mt-0.5">{{ $navUserSubtitle }}</p>
             </div>
 
-            @if (!empty($navUser?->avatar))
-                <img src="{{ asset($navUser->avatar) }}" alt="{{ $navUserName }}"
+            @if (!empty($navUserAvatar))
+                <img src="{{ $navUserAvatar }}" alt="{{ $navUserName }}"
                     class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
             @else
                 <div
@@ -38,7 +36,7 @@
         {{-- Profile Dropdown --}}
         <div id="profile-menu-dropdown"
             class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200/80 py-1.5 z-50">
-            <a href="{{ route('profile.edit') }}"
+            <a href="{{ $navUserProfileUrl }}"
                 class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">
                 Profil Saya
             </a>

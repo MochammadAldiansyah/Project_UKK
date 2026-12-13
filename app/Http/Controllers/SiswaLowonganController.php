@@ -13,7 +13,9 @@ use App\Models\Perusahaan;
 use App\Models\User;
 use App\Services\AttendanceService;
 use App\Services\LowonganService;
+use App\Support\StudentProfileCompleteness;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -131,6 +133,8 @@ class SiswaLowonganController extends Controller
                 'lowongan' => $this->lowonganService->formatVacancy($lowongan),
                 'sudahMengajukan' => $this->hasApplied($request->user(), $lowongan),
                 'sudahPunyaMitra' => $this->attendanceService->hasActivePlacement($request->user()),
+                // Menentukan popup mana yang muncul saat tombol Ajukan ditekan.
+                'profilLengkap' => StudentProfileCompleteness::isComplete($request->user()),
             ]);
         }
 
@@ -142,13 +146,21 @@ class SiswaLowonganController extends Controller
     /**
      * Menampilkan halaman formulir pengajuan PKL untuk satu lowongan aktif.
      */
-    public function pengajuan(Request $request, Lowongan $lowongan): View
+    public function pengajuan(Request $request, Lowongan $lowongan): View|RedirectResponse
     {
         abort_if(! $lowongan->is_active, 404, 'Lowongan tidak ditemukan.');
 
         /** @var User $student */
         $student = $request->user();
         $student->load('siswaProfile');
+
+        // Form tidak dibuka bila profil belum lengkap: aturan yang sama
+        // ditegakkan di backend, bukan hanya lewat popup di sisi tampilan.
+        if (! StudentProfileCompleteness::isComplete($student)) {
+            return redirect()
+                ->route('dashboard.siswa.profil')
+                ->with('error', 'Lengkapi profil Anda terlebih dahulu sebelum mengajukan lowongan PKL.');
+        }
 
         return view('dashboard.siswa.lowongan-pengajuan', [
             'lowongan' => $this->lowonganService->formatVacancy($lowongan),
@@ -160,8 +172,10 @@ class SiswaLowonganController extends Controller
                 'kompetensi' => $student->siswaProfile?->divisi,
                 'no_hp' => $student->siswaProfile?->no_hp,
                 'email' => $student->email,
+                'alamat' => $student->siswaProfile?->alamat,
                 'pembimbing_sekolah' => $student->siswaProfile?->pembimbing_sekolah,
                 'pembimbing_sekolah_hp' => $student->siswaProfile?->pembimbing_sekolah_hp,
+                'cv_url' => $student->siswaProfile?->cvUrl(),
             ],
         ]);
     }

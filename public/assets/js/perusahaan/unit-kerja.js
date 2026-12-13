@@ -102,12 +102,12 @@
 
         Object.entries(jadwal).forEach(([nama, nilai]) => {
             const field = modal.querySelector(`[data-jam-field="${nama}"]`);
-            if (field && nilai !== undefined) field.value = nilai || '';
+            if (field) field.value = nilai || '';
         });
 
         const dipilih = (pemicu.dataset.unitHariKerja || '').split(',').filter(Boolean);
         modal.querySelectorAll('[data-hari-kerja]').forEach((checkbox) => {
-            if (dipilih.length) checkbox.checked = dipilih.includes(checkbox.value);
+            checkbox.checked = dipilih.includes(checkbox.value);
         });
     };
 

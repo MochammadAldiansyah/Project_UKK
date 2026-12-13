@@ -27,10 +27,11 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with([
                 'sidebarMenuView' => $user?->sidebarMenuView() ?? 'dashboard.layouts.menu.siswa',
-                'navUser' => $user,
                 'navUserName' => $user?->name ?? '-',
                 'navUserSubtitle' => $user?->profileSubtitle() ?? '-',
                 'navUserInitials' => $user?->initials() ?? 'S',
+                'navUserAvatar' => $user?->avatarUrl(),
+                'navUserProfileUrl' => $user?->profileRoute() ?? route('profile.edit'),
             ]);
         });
     }

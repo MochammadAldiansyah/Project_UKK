@@ -187,17 +187,7 @@
                             class="flex-1 rounded-lg bg-[#2563eb] px-4 py-3 text-center text-sm font-medium leading-4 tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                             Lihat Detail
                         </a>
-                        <button type="button" data-modal-open="unit-kerja-edit" data-unit-id="{{ $unit->id }}"
-                            data-unit-nama="{{ $unit->nama }}"
-                            data-unit-deskripsi="{{ $unit->deskripsi }}"
-                            data-unit-pembimbing="{{ $unit->pembimbing_nama }}"
-                            data-unit-hp="{{ $unit->pembimbing_hp }}"
-                            data-unit-jam-masuk="{{ $unit->jam_masuk_mulai }}"
-                            data-unit-jam-masuk-selesai="{{ $unit->jam_masuk_selesai }}"
-                            data-unit-jam-pulang="{{ $unit->jam_pulang }}"
-                            data-unit-istirahat-mulai="{{ $unit->istirahat_mulai }}"
-                            data-unit-istirahat-selesai="{{ $unit->istirahat_selesai }}"
-                            data-unit-hari-kerja="{{ implode(',', $unit->hariKerja()) }}"
+                        <button type="button" @include('dashboard.perusahaan.partials.unit-kerja-edit-trigger', ['unit' => $unit])
                             class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
                             aria-label="Edit unit kerja {{ $unit->nama }}">
                             <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6"

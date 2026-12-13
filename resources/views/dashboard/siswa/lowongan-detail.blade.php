@@ -7,6 +7,10 @@
         ? \Carbon\Carbon::parse($lowongan['tanggal_mulai'])->locale('id')->translatedFormat('d F Y')
             . ' – ' . \Carbon\Carbon::parse($lowongan['tanggal_selesai'])->locale('id')->translatedFormat('d F Y')
         : 'Fleksibel';
+
+    // Nilai bawaan menjaga halaman tetap aman bila variabel tidak dikirim controller.
+    $sudahPunyaMitra = $sudahPunyaMitra ?? false;
+    $profilLengkap = $profilLengkap ?? true;
 @endphp
 
 @section('content')
@@ -203,11 +207,20 @@
                                 Kuota Penuh
                             </button>
                         @else
-                            {{-- Sudah ditempatkan: detail tetap bisa dilihat, pengajuan ditahan.
-                                 Link tetap dirender (bukan <button>) supaya tanpa JS tetap
-                                 membuka form; JS mencegatnya untuk menampilkan popup. --}}
+                            {{-- Pengajuan ditahan bila siswa sudah punya mitra aktif atau
+                                 profilnya belum lengkap. Link tetap dirender (bukan
+                                 <button>) supaya tanpa JS tetap membuka form; JS
+                                 mencegatnya untuk menampilkan popup yang sesuai. --}}
+                            @php
+                                $blokirPengajuan = match (true) {
+                                    $sudahPunyaMitra => 'mitra-aktif-modal',
+                                    ! $profilLengkap => 'profil-belum-lengkap-modal',
+                                    default => null,
+                                };
+                            @endphp
+
                             <a href="{{ route('dashboard.siswa.lowongan.pengajuan', $lowongan['id']) }}"
-                                @if ($sudahPunyaMitra) data-ajukan-blocked @endif
+                                @if ($blokirPengajuan) data-ajukan-blocked="{{ $blokirPengajuan }}" @endif
                                 class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] text-[13px] font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc] lg:flex-none">
                                 Ajukan PKL
                                 <img src="{{ asset('assets/image/lowongan/icon-arrow-right-blue.svg') }}" alt=""
@@ -241,7 +254,20 @@
         </div>
     </div>
 
-    @include('dashboard.siswa.partials.mitra-aktif-modal')
+    @include('dashboard.siswa.partials.ajukan-blocked-modal', [
+        'id' => 'mitra-aktif-modal',
+        'judul' => 'Kamu sudah memiliki Mitra Aktif',
+        'deskripsi' => 'Kamu tidak dapat mengajukan lowongan PKL baru karena sudah memiliki mitra PKL aktif. Silakan tuntaskan kegiatan PKL bersama mitra yang sedang berlangsung.',
+    ])
+
+    {{-- Profil belum lengkap: tombolnya mengarah ke halaman Profil Siswa. --}}
+    @include('dashboard.siswa.partials.ajukan-blocked-modal', [
+        'id' => 'profil-belum-lengkap-modal',
+        'judul' => 'Lengkapi Profilmu Terlebih Dahulu',
+        'deskripsi' => 'Profil kamu belum lengkap. Lengkapi informasi pribadi, akademik, dan dokumen pendukung sebelum mengajukan lowongan PKL.',
+        'aksiLabel' => 'Lengkapi Profil',
+        'aksiUrl' => route('dashboard.siswa.profil'),
+    ])
 @endsection
 
 @push('scripts')

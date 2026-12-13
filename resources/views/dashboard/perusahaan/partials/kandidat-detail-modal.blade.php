@@ -43,10 +43,8 @@
         {{-- Identitas kandidat --}}
         <div class="flex flex-wrap items-start justify-between gap-4 px-6 pt-[25px] pb-[24px]">
             <div class="flex items-center gap-[15px]">
-                {{-- ponytail: repo belum punya foto kandidat; pakai inisial seperti fallback navbar --}}
-                <span data-kandidat-inisial
-                    class="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-[#e9effd] text-xl font-semibold text-[#2563eb]"
-                    aria-hidden="true">-</span>
+                {{-- Foto profil siswa; diisi JS, jatuh ke inisial bila belum diunggah. --}}
+                <div data-kandidat-foto class="shrink-0"></div>
                 <div class="flex min-w-0 flex-col gap-[10px]">
                     <p data-kandidat-nama class="text-[26px] font-bold leading-[19px] tracking-[-0.2px] text-[#172640]">-</p>
                     <p data-kandidat-sekolah class="text-[13px] font-medium leading-[13px] text-[#34445f]">-</p>
@@ -60,6 +58,20 @@
                 Diajukan : -
             </span>
         </div>
+
+        {{-- Kelengkapan Profil — bobot sama dengan halaman Profil Siswa siswa. --}}
+        <section class="mx-6 mb-[24px] rounded-xl border border-[#dadfe6] px-5 pt-[14px] pb-[16px]">
+            <div class="flex items-center justify-between gap-3 pb-[10px]">
+                <h4 class="text-sm font-bold leading-4 text-[#172640]">Kelengkapan Profil</h4>
+                <p data-kandidat-kelengkapan-persen class="text-sm font-bold leading-4 text-[#172640]">0%</p>
+            </div>
+
+            <span class="block h-[6px] w-full overflow-hidden rounded-full bg-[#e9effd]">
+                <span data-kandidat-kelengkapan-bar class="block h-[6px] rounded-full bg-[#2563eb]" style="width: 0%"></span>
+            </span>
+
+            <div data-kandidat-kelengkapan-list class="flex flex-wrap gap-x-5 gap-y-[8px] pt-[12px]"></div>
+        </section>
 
         {{-- Data Profil --}}
         <section class="mx-6 rounded-xl border border-[#dadfe6] px-5 pt-[6px] pb-[7px]">
