@@ -8,8 +8,8 @@
     - $perusahaan : array data perusahaan dari CompanyProfileService::formatProfile()
 --}}
 @php
-    $gayaLabel = 'text-[13px] font-medium leading-[17px] text-[#3d444e]';
-    $gayaInput = 'h-[36px] w-full rounded-[6px] border border-[#94a3b8] bg-white px-3 text-[14px] leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none';
+    $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
+    $gayaInput = \App\Support\CompanyProfileStyles::INPUT;
 @endphp
 
 <div class="grid grid-cols-1 gap-x-5 gap-y-[14px] sm:grid-cols-2">

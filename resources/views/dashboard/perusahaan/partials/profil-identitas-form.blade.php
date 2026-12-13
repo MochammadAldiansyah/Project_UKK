@@ -14,9 +14,11 @@
     Nilai akhirnya tetap disimpan di isian tersembunyi `industri`.
 --}}
 @php
-    $gayaLabel = 'text-[13px] font-medium leading-[17px] text-[#3d444e]';
-    $gayaInput = 'h-[36px] w-full rounded-[6px] border border-[#94a3b8] bg-white px-3 text-[14px] leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none';
-    $gayaSelect = $gayaInput . ' appearance-none bg-[url(' . asset('assets/image/perusahaan/chevron-down.svg') . ')] bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat pr-9';
+    // Gaya bersama diambil dari CompanyProfileStyles agar tidak ditulis ulang
+    // di setiap partial kartu.
+    $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
+    $gayaInput = \App\Support\CompanyProfileStyles::INPUT;
+    $gayaSelect = \App\Support\CompanyProfileStyles::select();
 
     $industriTerpilih = old('industri', $perusahaan['industri']);
     $nilaiDidirikan = old('didirikan', $perusahaan['didirikan']);
@@ -95,7 +97,7 @@
             <label for="deskripsi" class="{{ $gayaLabel }}">Deskripsi Perusahaan</label>
             <textarea id="deskripsi" name="deskripsi" rows="3" maxlength="1000"
                 placeholder="Tulis deskripsi perusahaan"
-                class="w-full resize-none rounded-[6px] border border-[#94a3b8] bg-white px-3 py-2 text-[14px] leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none">{{ old('deskripsi', $perusahaan['deskripsi']) }}</textarea>
+                class="{{ \App\Support\CompanyProfileStyles::TEXTAREA }}">{{ old('deskripsi', $perusahaan['deskripsi']) }}</textarea>
         </div>
 
         <div class="flex flex-col gap-[6px]">
@@ -110,7 +112,7 @@
         <div class="flex flex-col gap-[6px]">
             <label for="ukuran" class="{{ $gayaLabel }}">Ukuran Perusahaan</label>
             <select id="ukuran" name="ukuran"
-                class="{{ $gayaSelect }} {{ $nilaiUkuran ? 'text-[#3d444e]' : 'text-[#8897ad]' }}">
+                class="{{ $gayaSelect }} {{ \App\Support\CompanyProfileStyles::warnaNilai($nilaiUkuran) }}">
                 <option value="" disabled @selected(! $nilaiUkuran)>Pilih Jumlah Karyawan</option>
                 @foreach ($opsi['ukuran'] as $ukuran)
                     <option value="{{ $ukuran }}" @selected($nilaiUkuran === $ukuran)>{{ $ukuran }}</option>

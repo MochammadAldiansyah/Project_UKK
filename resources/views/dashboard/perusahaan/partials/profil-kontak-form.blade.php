@@ -14,9 +14,9 @@
     - $opsi       : daftar provinsi & saran kota (WilayahIndonesia)
 --}}
 @php
-    $gayaLabel = 'text-[13px] font-medium leading-[17px] text-[#3d444e]';
-    $gayaInput = 'h-[36px] w-full rounded-[6px] border border-[#94a3b8] bg-white px-3 text-[14px] leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none';
-    $gayaSelect = $gayaInput . ' appearance-none bg-[url(' . asset('assets/image/perusahaan/chevron-down.svg') . ')] bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat pr-9';
+    $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
+    $gayaInput = \App\Support\CompanyProfileStyles::INPUT;
+    $gayaSelect = \App\Support\CompanyProfileStyles::select();
 
     $nilaiAlamat = old('alamat', $perusahaan['alamat']);
     $nilaiKota = old('kota', $perusahaan['kota']);
@@ -31,8 +31,7 @@
     <div class="flex flex-col gap-[6px]">
         <label for="alamat" class="{{ $gayaLabel }}">Alamat Lengkap Perusahaan</label>
         <textarea id="alamat" name="alamat" rows="3" maxlength="500" placeholder="Tulis alamat lengkap perusahaan"
-            data-alamat-input
-            class="w-full resize-none rounded-[6px] border border-[#94a3b8] bg-white px-3 py-2 text-[14px] leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none">{{ $nilaiAlamat }}</textarea>
+            data-alamat-input class="{{ \App\Support\CompanyProfileStyles::TEXTAREA }}">{{ $nilaiAlamat }}</textarea>
     </div>
 
     {{-- Peta: penanda digeser bebas, atau ketik alamat untuk mencarinya. --}}
@@ -95,7 +94,7 @@
         <div class="flex flex-col gap-[6px]">
             <label for="provinsi" class="{{ $gayaLabel }}">Provinsi</label>
             <select id="provinsi" name="provinsi" data-provinsi-input
-                class="{{ $gayaSelect }} {{ $nilaiProvinsi ? 'text-[#3d444e]' : 'text-[#8897ad]' }}">
+                class="{{ $gayaSelect }} {{ \App\Support\CompanyProfileStyles::warnaNilai($nilaiProvinsi) }}">
                 <option value="" disabled @selected(! $nilaiProvinsi)>Pilih provinsi</option>
                 @foreach ($opsi['provinsi'] as $provinsi)
                     <option value="{{ $provinsi }}" @selected($nilaiProvinsi === $provinsi)>{{ $provinsi }}

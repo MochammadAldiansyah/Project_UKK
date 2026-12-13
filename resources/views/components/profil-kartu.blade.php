@@ -25,7 +25,7 @@
     {{ $attributes->class(['flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]']) }}>
     <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2">
-            <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $judul }}</h2>
+            <h2 class="text-[16px] font-bold leading-[22px] text-[#172640]">{{ $judul }}</h2>
 
             @if ($selesai)
                 <img src="{{ asset('assets/image/lowongan/icon-circle-check.svg') }}" alt="Bagian sudah lengkap"
