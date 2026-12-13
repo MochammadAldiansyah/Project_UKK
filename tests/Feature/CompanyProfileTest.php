@@ -59,7 +59,7 @@ class CompanyProfileTest extends TestCase
             'industri' => 'Teknologi Informasi',
             'deskripsi' => 'Perusahaan pengembang aplikasi web untuk UMKM.',
             'didirikan' => '2002',
-            'ukuran' => '11-50',
+            'ukuran' => '1-50',
             'alamat' => 'Jl. Raya Jemursari 76',
             'kota' => 'Surabaya',
             'provinsi' => 'Jawa Timur',
@@ -227,7 +227,7 @@ class CompanyProfileTest extends TestCase
                     'industri' => 'Teknologi Informasi',
                     'deskripsi' => 'Pengembang aplikasi web.',
                     'didirikan' => $tahun,
-                    'ukuran' => '11-50',
+                    'ukuran' => '1-50',
                 ])
                 ->assertSessionHasNoErrors();
 
@@ -241,7 +241,7 @@ class CompanyProfileTest extends TestCase
                 'industri' => 'Teknologi Informasi',
                 'deskripsi' => 'Pengembang aplikasi web.',
                 'didirikan' => '20',
-                'ukuran' => '11-50',
+                'ukuran' => '1-50',
             ])
             ->assertSessionHasErrors('didirikan');
     }
@@ -255,7 +255,7 @@ class CompanyProfileTest extends TestCase
                 'industri' => 'Teknologi Informasi',
                 'deskripsi' => 'Pengembang aplikasi web.',
                 'didirikan' => '2002',
-                'ukuran' => '11-50',
+                'ukuran' => '1-50',
             ]);
 
         $this->assertSame(20, CompanyProfileCompleteness::percent($this->company->refresh()));
@@ -267,7 +267,7 @@ class CompanyProfileTest extends TestCase
                 'industri' => 'Teknologi Informasi',
                 'deskripsi' => 'Pengembang aplikasi web.',
                 'didirikan' => '2002',
-                'ukuran' => '11-50',
+                'ukuran' => '1-50',
             ])
             ->assertRedirect(route('perusahaan.profil'));
 

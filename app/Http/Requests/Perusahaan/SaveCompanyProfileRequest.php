@@ -121,8 +121,8 @@ class SaveCompanyProfileRequest extends FormRequest
             'industri' => ['required', 'string', Rule::in(CompanyProfileOptions::industriDatar())],
             'deskripsi' => ['required', 'string', 'max:1000'],
             // Tahun apa pun diterima: yang mengisi adalah perusahaan sendiri, dan
-        // perusahaan lama bisa saja berdiri jauh sebelum 1900. Yang dijaga hanya
-        // bentuknya berupa 4 digit angka.
+            // perusahaan lama bisa saja berdiri jauh sebelum 1900. Yang dijaga
+            // hanya bentuknya berupa 4 digit angka.
             'didirikan' => ['required', 'digits:4'],
             'ukuran' => ['required', 'string', Rule::in(CompanyProfileOptions::UKURAN)],
 
