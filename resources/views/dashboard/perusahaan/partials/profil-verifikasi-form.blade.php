@@ -15,9 +15,9 @@
     multipart/form-data pada PUT.
 --}}
 @php
-    $gayaLabel = 'text-[13px] font-medium leading-[17px] text-[#3d444e]';
-    $gayaInput = 'h-[36px] w-full rounded-[6px] border border-[#94a3b8] bg-white px-3 text-[14px] leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:outline-none';
-    $gayaSelect = $gayaInput . ' appearance-none bg-[url(' . asset('assets/image/perusahaan/chevron-down.svg') . ')] bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat pr-9';
+    $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
+    $gayaInput = \App\Support\CompanyProfileStyles::INPUT;
+    $gayaSelect = \App\Support\CompanyProfileStyles::select();
 
     $dokumenUrl = $perusahaan['dokumen_nib_url'];
     $bentukTerpilih = old('bentuk_usaha', $perusahaan['bentuk_usaha']);
@@ -38,7 +38,7 @@
         <div class="flex flex-col gap-[6px]">
             <label for="bentuk-usaha-{{ $suffix }}" class="{{ $gayaLabel }}">Bentuk Usaha</label>
             <select id="bentuk-usaha-{{ $suffix }}" name="bentuk_usaha"
-                class="{{ $gayaSelect }} {{ $bentukTerpilih ? 'text-[#3d444e]' : 'text-[#8897ad]' }}">
+                class="{{ $gayaSelect }} {{ \App\Support\CompanyProfileStyles::warnaNilai($bentukTerpilih) }}">
                 <option value="" disabled @selected(! $bentukTerpilih)>Pilih bentuk usaha</option>
                 @foreach ($opsi['bentuk_usaha'] as $bentuk)
                     <option value="{{ $bentuk }}" @selected($bentukTerpilih === $bentuk)>{{ $bentuk }}</option>
