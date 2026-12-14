@@ -2,11 +2,17 @@
 nixPkgs = [
     "...",
     "php84",
+    "php84Extensions.openssl",
     "php84Extensions.mbstring",
     "php84Extensions.xml",
     "php84Extensions.bcmath",
     "php84Extensions.curl",
-    "php84Extensions.pdo_mysql"
+    "php84Extensions.pdo_mysql",
+    "php84Extensions.ctype",
+    "php84Extensions.fileinfo",
+    "php84Extensions.tokenizer",
+    "php84Extensions.zip",
+    "openssl"
 ]
 
 [phases.build]
