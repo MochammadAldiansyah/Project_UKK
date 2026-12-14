@@ -18,8 +18,10 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
-    <!-- External Custom CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <!-- External Custom CSS: dasar + gaya khusus role yang sedang login -->
+    @php($roleCss = str_replace('dashboard.layouts.menu.', '', $sidebarMenuView))
+    <link rel="stylesheet" href="{{ asset('assets/css/base.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/dashboard/' . $roleCss . '.css') }}">
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])

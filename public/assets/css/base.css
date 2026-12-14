@@ -1,0 +1,64 @@
+/*
+   Project UKK - Base Styles
+   Dipakai bersama oleh landing dan semua dashboard: tipografi kustom, tab pill,
+   dan kelas dasar ikon mask yang warnanya mengikuti `currentColor`.
+   Gaya khusus satu area tinggal di file masing-masing (landing.css,
+   dashboard/<role>.css).
+   */
+
+/* Typography */
+.font-urbanist {
+    font-family: 'Urbanist', sans-serif;
+}
+
+.font-inter {
+    font-family: 'Inter', sans-serif;
+}
+
+.font-plex-serif {
+    font-family: 'IBM Plex Serif', serif;
+}
+
+.font-roboto {
+    font-family: 'Roboto', sans-serif;
+}
+
+/*
+   Tab pill (status filter)
+   State diatur JS lewat aria-selected, warna lewat CSS.
+   */
+.tab-pill {
+    background-color: #e9effd;
+    color: #2563eb;
+}
+
+.tab-pill[aria-selected='true'] {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+/*
+   Kelas dasar ikon mask sidebar.
+   Hanya bentuk dasar (ukuran, posisi, warna via currentColor). Berkas ikonnya
+   diatur per role di dashboard/<role>.css supaya mengubah ikon satu role tidak
+   menyentuh role lain.
+   */
+.menu-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+/* Ikon Dashboard dipakai role sekolah maupun siswa, jadi tinggal di base. */
+.menu-icon-dashboard {
+    -webkit-mask-image: url('../image/icon/dashboard.svg');
+    mask-image: url('../image/icon/dashboard.svg');
+}

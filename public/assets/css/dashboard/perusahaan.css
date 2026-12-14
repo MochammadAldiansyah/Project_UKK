@@ -1,0 +1,89 @@
+/*
+   Project UKK - Gaya khusus role Perusahaan.
+   Ikon sidebar role ini, plus kontrol form jam kerja yang hanya dipakai
+   halaman Unit & Jam Kerja.
+   */
+
+.menu-icon-perusahaan-dashboard {
+    width: 22px;
+    height: 22px;
+    -webkit-mask-image: url('../../image/perusahaan/menu-dashboard.svg');
+    mask-image: url('../../image/perusahaan/menu-dashboard.svg');
+}
+
+.menu-icon-perusahaan-siswa {
+    -webkit-mask-image: url('../../image/perusahaan/menu-siswa.svg');
+    mask-image: url('../../image/perusahaan/menu-siswa.svg');
+}
+
+.menu-icon-perusahaan-absensi {
+    -webkit-mask-image: url('../../image/perusahaan/menu-absensi.svg');
+    mask-image: url('../../image/perusahaan/menu-absensi.svg');
+}
+
+.menu-icon-perusahaan-jurnal {
+    -webkit-mask-image: url('../../image/perusahaan/menu-jurnal.svg');
+    mask-image: url('../../image/perusahaan/menu-jurnal.svg');
+}
+
+.menu-icon-perusahaan-divisi {
+    -webkit-mask-image: url('../../image/perusahaan/menu-divisi.svg');
+    mask-image: url('../../image/perusahaan/menu-divisi.svg');
+}
+
+.menu-icon-perusahaan-lowongan {
+    -webkit-mask-image: url('../../image/perusahaan/menu-lowongan.svg');
+    mask-image: url('../../image/perusahaan/menu-lowongan.svg');
+}
+
+/* Hari Kerja checkbox: native input styled to the design's 27px blue tick. */
+.jam-kerja-hari {
+    -webkit-appearance: none;
+    appearance: none;
+    flex-shrink: 0;
+    width: 27px;
+    height: 27px;
+    border: 1px solid #ccd0e5;
+    border-radius: 3.2px;
+    background-color: #fff;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 18px 18px;
+    cursor: pointer;
+}
+
+.jam-kerja-hari:checked {
+    border-color: #306bff;
+    background-color: #306bff;
+    background-image: url('../../image/perusahaan/icon-check-putih.svg');
+}
+
+.jam-kerja-hari:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* Radio "mode jam kerja": native input styled to the design's 19px dot. */
+.jam-kerja-mode {
+    -webkit-appearance: none;
+    appearance: none;
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    border: 0;
+    background-color: transparent;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 19px 19px;
+    background-image: url('../../image/perusahaan/icon-radio-none.svg');
+    cursor: pointer;
+}
+
+.jam-kerja-mode:checked {
+    background-image: url('../../image/perusahaan/icon-radio-check.svg');
+}
+
+.jam-kerja-mode:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}

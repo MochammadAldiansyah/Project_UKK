@@ -25,7 +25,7 @@
         <thead>
             <tr class="bg-[#2563eb] text-white">
                 @foreach ($kolom as $judul)
-                    <th scope="col" class="border border-[#2563eb] px-4 py-[9px] text-center text-[14px] font-semibold">
+                    <th scope="col" class="border border-[#2563EB] px-4 py-[9px] text-center text-[14px] font-semibold">
                         {{ $judul }}
                     </th>
                 @endforeach

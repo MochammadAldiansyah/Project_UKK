@@ -1,6 +1,6 @@
 {{-- Sidebar role Sekolah.
      Hanya tiga menu sesuai desain: Dashboard, Kelola Kelas, Surat Pengantar.
-     Ikon memakai kelas mask `.menu-icon-*` di style.css — pola yang sama dengan
+     Ikon memakai kelas mask `.menu-icon-*` di base.css + dashboard/sekolah.css — pola yang sama dengan
      sidebar role perusahaan — supaya warnanya mengikuti keadaan aktif. --}}
 
 {{-- Dashboard --}}

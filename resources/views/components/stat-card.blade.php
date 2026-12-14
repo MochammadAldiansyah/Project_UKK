@@ -4,14 +4,15 @@
     Dipakai role Sekolah maupun role lain supaya ukuran, jarak, dan tipografinya
     seragam; sebelumnya markup ini ditulis ulang di tiap halaman dashboard.
 
-    Ikon memakai kelas mask `.stat-icon-*` dari style.css sehingga warnanya
-    mengikuti `text-*` dan tidak perlu berkas SVG terpisah per warna.
+    Ikon memakai berkas SVG yang sudah putih, jadi cukup `asset()` biasa — tidak
+    perlu aturan warna di CSS. Berkasnya dioper per halaman lewat prop `$ikon`
+    supaya mengganti ikon satu halaman tidak menyentuh halaman lain.
 
     Props:
     - $label : judul kartu
     - $nilai : angka utama
     - $unit  : keterangan kecil di samping angka (opsional)
-    - $ikon  : kelas ikon mask, mis. "stat-icon-siswa"
+    - $ikon  : path relatif di bawah assets/image/, mis. "sekolah/total-siswa.svg"
     - $bg    : kelas Tailwind latar kartu
     - $tile  : kelas Tailwind latar pembungkus ikon
 --}}
@@ -28,7 +29,7 @@
 <div
     {{ $attributes->class(['relative h-[125px] w-full overflow-clip rounded-xl shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]', $bg]) }}>
     <span class="absolute top-4 left-6 flex size-[38px] items-center justify-center rounded-lg {{ $tile }} {{ $warnaTile }}">
-        <span class="stat-icon {{ $ikon }} size-[24px]" aria-hidden="true"></span>
+        <img src="{{ asset('assets/image/' . $ikon) }}" alt="" class="size-[24px]">
     </span>
 
     <p class="absolute top-[25px] left-[78px] text-base text-[#233b56]">{{ $label }}</p>

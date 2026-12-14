@@ -34,7 +34,7 @@
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
         @foreach (Perusahaan::HARI_KERJA_PILIHAN as $namaHari)
             <label class="flex items-center gap-2">
-                {{-- Styled by the .jam-kerja-hari rule in public/assets/css/style.css:
+                {{-- Styled by the .jam-kerja-hari rule in public/assets/css/dashboard/perusahaan.css:
                      a native checkbox with the design's 27px blue tick. --}}
                 <input type="checkbox" class="jam-kerja-hari" data-hari-kerja value="{{ $namaHari }}"
                     @checked(in_array($namaHari, $hariKerjaAktif, true))>

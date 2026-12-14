@@ -135,7 +135,7 @@
      * container `[role="tablist"]` berisi tombol `[data-tab]`, tiap panel
      * `[data-panel][role="tabpanel"]` dengan `data-panel` yang sama.
      *
-     * Gaya aktif/idle diatur CSS lewat `aria-selected` (lihat `.tab-pill` di style.css),
+     * Gaya aktif/idle diatur CSS lewat `aria-selected` (lihat `.tab-pill` di base.css),
      * jadi JS hanya mengurus state, bukan warna.
      */
     shared.initTabs = function initTabs() {
