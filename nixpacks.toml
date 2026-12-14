@@ -1,5 +1,7 @@
 [phases.setup]
 nixPkgs = [
+    "...",
+    "composer",
     "php84",
     "php84Extensions.mbstring",
     "php84Extensions.xml",
