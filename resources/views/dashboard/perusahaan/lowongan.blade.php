@@ -54,8 +54,8 @@
         <!-- Panel per status -->
         @foreach ($tabs as $tab)
             <section id="panel-{{ $tab['key'] }}" data-panel="{{ $tab['key'] }}" role="tabpanel"
-                @if (($activeTab ?? 'dibuka') !== $tab['key']) hidden @endif class="mt-8 flex flex-col gap-4">
-                @foreach ($lowongan[$tab['key']] as $item)
+                @if (($activeTab ?? 'dibuka') !== $tab['key']) hidden @endif class="mt-[25px] flex flex-col gap-4">
+                @forelse ($lowongan[$tab['key']] as $item)
                     <article class="relative rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                         <span
                             class="absolute right-5 top-5 rounded-full bg-[#e9effd] px-3 py-[3px] text-[13px] font-medium leading-[19px] text-[#1e4fbc]">{{ $item['mode'] }}</span>
@@ -104,7 +104,20 @@
                             </button>
                         </div>
                     </article>
-                @endforeach
+                @empty
+                    <div class="flex flex-col items-center gap-[9px] rounded-xl border border-[#e0e7f0] bg-white px-6 py-[39px] text-center">
+                        <span class="flex size-[52px] items-center justify-center rounded-[15px] bg-[#e9effd]">
+                            <img src="{{ asset('assets/image/perusahaan/icon-circle-alert.svg') }}" alt="" class="size-6"
+                                width="24" height="24">
+                        </span>
+                        <div class="flex flex-col gap-2">
+                            <h3 class="text-xl leading-[26px] font-bold text-[#172640]">Belum ada Lowongan PKL</h3>
+                            <p class="text-sm leading-5 text-[#566984]">Perusahaan Anda belum memiliki lowongan PKL yang
+                                tersedia. Mulai buka kesempatan bagi siswa untuk bergabung dan belajar di perusahaan Anda.
+                            </p>
+                        </div>
+                    </div>
+                @endforelse
             </section>
         @endforeach
     </div>

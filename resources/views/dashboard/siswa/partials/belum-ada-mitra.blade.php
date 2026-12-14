@@ -1,15 +1,4 @@
-{{--
-    Kartu status "belum punya mitra PKL". Dipakai di tiga halaman siswa:
-    Absensi, Jurnal, dan Mitra PKL Saya, supaya tampilannya seragam.
-
-    Props:
-    - $judul      : judul kartu (mis. "Kamu belum memiliki Mitra Aktif")
-    - $deskripsi  : penjelasan singkat di bawah judul
-    - $tombol     : label tombol (default "Cari Mitra PKL")
-    - $href       : tujuan tombol (default halaman Cari Lowongan)
-
-    Bukan data backend: backend cukup mengirim flag $belumPunyaMitra ke view.
---}}
+{{-- Empty-state card for a student without a partner. Props: $judul, $deskripsi, $tombol, $href. --}}
 @php
     $tombol = $tombol ?? 'Cari Mitra PKL';
     $href = $href ?? route('dashboard.siswa.lowongan');

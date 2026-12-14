@@ -3,14 +3,11 @@
 @section('page_title', 'Absensi')
 
 @php
-    // Varian "belum punya mitra". Default mati supaya perilaku halaman dengan
-    // backend tetap sama; backend cukup mengirim $belumPunyaMitra = true
-    // (lihat AGENTS.md » Aturan tampilan cadangan).
+    // Opt-in empty state; the controller sets $belumPunyaMitra when the student has no partner.
     $belumPunyaMitra = $belumPunyaMitra ?? false;
 
     if ($belumPunyaMitra) {
-        // Statistik tetap tampil dengan angka 0 (sesuai design), data-* di root
-        // div diberi nilai default supaya JS absensi tidak error.
+        // Defaults so the page still renders and its JS has values to read.
         $summary = $summary ?? [
             'total_absensi' => 0,
             'total_kehadiran' => 0,

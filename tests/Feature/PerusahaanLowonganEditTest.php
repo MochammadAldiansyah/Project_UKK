@@ -8,8 +8,10 @@ use App\Models\Lowongan;
 use App\Models\Pengajuan;
 use App\Models\Perusahaan;
 use App\Models\SiswaProfile;
+use App\Models\WorkUnit;
 use App\Models\User;
 use App\Enums\PengajuanStatus;
+use App\Enums\VerificationStatus;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -321,16 +323,38 @@ class PerusahaanLowonganEditTest extends TestCase
             ->assertSee('unit-kerja.js', false)
             ->getContent();
 
-        // Two create/edit triggers and two jam-kerja triggers (card + modal edit).
+        // Each modal has exactly one trigger on this page; the unit card's edit
+        // button only renders once a unit exists.
         $this->assertSame(1, substr_count($html, 'data-modal-open="unit-kerja-create"'));
-        $this->assertSame(2, substr_count($html, 'data-modal-open="unit-kerja-edit"'));
         $this->assertSame(1, substr_count($html, 'data-modal-open="jam-kerja-edit"'));
+    }
+
+    public function test_unit_kerja_page_shows_a_unit_card_with_its_edit_trigger(): void
+    {
+        $unit = $this->makeWorkUnit();
+
+        $html = $this->actingAs($this->manager)
+            ->get(route('perusahaan.unit-kerja'))
+            ->assertOk()
+            ->assertSee('Engineering')
+            ->assertSee('Lihat Detail')
+            ->getContent();
+
+        $this->assertStringContainsString('data-modal-open="unit-kerja-edit"', $html);
+        $this->assertStringContainsString('data-unit-id="' . $unit->id . '"', $html);
+        $this->assertStringContainsString(
+            'href="' . route('perusahaan.unit-kerja.detail', $unit) . '"',
+            $html,
+            'tombol Lihat Detail mengarah ke halaman detail unit'
+        );
     }
 
     public function test_unit_kerja_detail_page_renders_the_sliced_layout(): void
     {
+        $unit = $this->makeWorkUnit();
+
         $html = $this->actingAs($this->manager)
-            ->get(route('perusahaan.unit-kerja.detail'))
+            ->get(route('perusahaan.unit-kerja.detail', $unit))
             ->assertOk()
             ->assertSee('Detail Unit Kerja')
             ->assertSee('Kembali ke Unit Kerja')
@@ -340,27 +364,72 @@ class PerusahaanLowonganEditTest extends TestCase
             ->assertSee('Atur jam kerja khusus')
             ->assertSee('Ikuti jam kerja perusahaan')
             ->assertSee('Daftar Siswa')
-            ->assertSee('Nathan Grisella')
-            ->assertSee('Belum Mulai')
             ->assertSee('Ekspor Rekap')
-            ->assertSee('1-3 dari 3 Data')
-            ->assertSee('icon-eye.svg', false)
+            ->assertSee('icon-page-next.svg', false)
             ->assertSee('jam-kerja-mode', false)
             ->getContent();
 
-        // The detail page reuses the two edit popups, not the create one.
+        // The detail page reuses the unit-edit popup; the shared work-hours
+        // fields are inline here, so this page has no jam-kerja modal.
         $this->assertStringContainsString('id="unit-kerja-edit"', $html);
-        $this->assertStringContainsString('id="jam-kerja-edit"', $html);
         $this->assertStringNotContainsString('id="unit-kerja-create"', $html);
         $this->assertStringContainsString('data-modal-open="unit-kerja-edit"', $html);
-        $this->assertStringContainsString('data-modal-open="jam-kerja-edit"', $html);
     }
 
-    public function test_unit_card_links_to_the_detail_page(): void
+    /**
+     * Unit kerja milik perusahaan penguji, dipakai halaman unit kerja.
+     */
+    private function makeWorkUnit(array $attributes = []): WorkUnit
+    {
+        return WorkUnit::query()->create(array_merge([
+            'perusahaan_id' => $this->company->id,
+            'nama' => 'Engineering',
+            'deskripsi' => 'Pengembangan & Pengujian Aplikasi',
+            'pembimbing_nama' => 'Pak Ilham',
+            'pembimbing_hp' => '08222222222',
+            'jam_masuk_mulai' => '07:00:00',
+            'jam_masuk_selesai' => '08:00:00',
+            'jam_pulang' => '16:00:00',
+            'istirahat_mulai' => '12:00:00',
+            'istirahat_selesai' => '13:00:00',
+            'hari_kerja' => ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
+            'is_active' => true,
+        ], $attributes));
+    }
+
+    public function test_dashboard_shows_the_unverified_state_for_a_new_company(): void
     {
         $this->actingAs($this->manager)
-            ->get(route('perusahaan.unit-kerja'))
+            ->get(route('perusahaan.dashboard'))
             ->assertOk()
-            ->assertSee('href="' . route('perusahaan.unit-kerja.detail') . '"', false);
+            ->assertSee('Perusahaan Belum Terverifikasi')
+            ->assertSee('Perusahaan Belum Dapat Menerbitkan Lowongan')
+            ->assertSee('Kelengkapan Profil')
+            ->assertSee('Lengkapi Profil Perusahaan')
+            ->assertSee('Total Siswa PKL')
+            ->assertSee('Pengajuan Menunggu Keputusan')
+            ->assertSee('icon-circle-alert.svg', false);
+    }
+
+    public function test_dashboard_switches_to_the_verified_state(): void
+    {
+        $this->company->update([
+            'status_verifikasi' => VerificationStatus::Terverifikasi,
+            'verified_at' => now(),
+        ]);
+
+        $html = $this->actingAs($this->manager)
+            ->get(route('perusahaan.dashboard'))
+            ->assertOk()
+            ->assertSee('Perusahaan Terverifikasi')
+            ->assertSee('Pengisian Jurnal Hari Ini')
+            ->assertSee('Absensi Hari Ini')
+            ->assertSee('Lowongan Dibuka')
+            ->assertSee('Izin Ketidakhadiran Masuk')
+            ->assertSee('Kelola Lowongan')
+            ->getContent();
+
+        $this->assertStringNotContainsString('Perusahaan Belum Terverifikasi', $html);
+        $this->assertStringNotContainsString('Perusahaan Belum Dapat Menerbitkan Lowongan', $html);
     }
 }

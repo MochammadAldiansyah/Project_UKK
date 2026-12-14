@@ -1,10 +1,4 @@
-{{--
-    "Edit Jam Kerja Standar Perusahaan" popup (Figma node 1459:1928: 1198x422).
-
-    Slicing only: nothing submits. Every yellow edit button on the Unit & Jam
-    Kerja page and on the unit detail page opens it through
-    data-modal-open="jam-kerja-edit" (see unit-kerja.js).
---}}
+{{-- "Edit Jam Kerja Standar Perusahaan" modal (Figma 1459:1928). Opened by data-modal-open="jam-kerja-edit". --}}
 <div id="jam-kerja-edit" role="dialog" aria-modal="true" aria-labelledby="jam-kerja-edit-judul"
     data-jam-kerja-form data-update-url="{{ route('perusahaan.unit-kerja.jam-kerja') }}"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">

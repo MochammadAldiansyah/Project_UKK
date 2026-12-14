@@ -1,10 +1,4 @@
-{{--
-    "Buat Unit Kerja Baru" popup (Figma node 1459:1851: 461x598).
-
-    Slicing only: the form is not wired to a request. Opened by any element
-    carrying data-modal-open="unit-kerja-create" (see unit-kerja.js), which
-    also handles the scroll lock, Escape and focus return.
---}}
+{{-- "Buat Unit Kerja Baru" modal (Figma 1459:1851). Opened by data-modal-open="unit-kerja-create". --}}
 <div id="unit-kerja-create" role="dialog" aria-modal="true" aria-labelledby="unit-kerja-create-judul"
     data-unit-form="create" data-store-url="{{ route('perusahaan.unit-kerja.store') }}"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">

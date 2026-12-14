@@ -3,14 +3,11 @@
 @section('page_title', 'Jurnal')
 
 @php
-    // Varian "belum punya mitra". Default mati supaya perilaku halaman dengan
-    // backend tetap sama; backend cukup mengirim $belumPunyaMitra = true
-    // (lihat AGENTS.md » Aturan tampilan cadangan).
+    // Opt-in empty state; the controller sets $belumPunyaMitra when the student has no partner.
     $belumPunyaMitra = $belumPunyaMitra ?? false;
 
     if ($belumPunyaMitra) {
-        // Statistik tetap tampil dengan angka 0 (sesuai design), data-* di root
-        // div diberi nilai default supaya JS jurnal tidak error.
+        // Defaults so the page still renders and its JS has values to read.
         $summary = $summary ?? ['day_number' => 0, 'total_filled' => 0, 'total_missed' => 0];
         $pagination = $pagination ?? ['current_page' => 1, 'last_page' => 1, 'from' => 0];
         $week_info = $week_info ?? [
