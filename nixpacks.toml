@@ -6,8 +6,7 @@ nixPkgs = [
     "php84Extensions.xml",
     "php84Extensions.bcmath",
     "php84Extensions.curl",
-    "php84Extensions.pdo_mysql",
-    "nodejs_20"
+    "php84Extensions.pdo_mysql"
 ]
 
 [phases.build]
