@@ -22,21 +22,7 @@ class DatabaseSeeder extends Seeder
             HariLiburSeeder::class,
         ]);
 
-        $perusahaanUser = User::firstOrCreate(
-            ['email' => 'perusahaan@example.com'],
-            [
-                'name' => 'HRD Humma Teknologi',
-                'password' => 'password123',
-            ]
-        );
-
-        if (! $perusahaanUser->hasVerifiedEmail()) {
-            $perusahaanUser->markEmailAsVerified();
-        }
-
-        if (! $perusahaanUser->hasRole('perusahaan')) {
-            $perusahaanUser->assignRole('perusahaan');
-        }
+        $perusahaanUser = $this->buatAkun('HRD Humma Teknologi', 'perusahaan@example.com', 'perusahaan');
 
         $company = Perusahaan::firstOrCreate(
             ['is_default' => true],
@@ -53,21 +39,25 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $student = User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => 'password123',
-            ]
-        );
+        // Akun untuk setiap role dashboard, supaya semua halaman bisa dicoba
+        // tanpa membuat akun manual lewat tinker.
+        $this->buatAkun('Admin Sekolah', 'admin@example.com', 'admin');
+        $this->buatAkun('Hendra Wijaya', 'pembimbing@example.com', 'pembimbing');
 
-        if (! $student->hasVerifiedEmail()) {
-            $student->markEmailAsVerified();
+        // Akun sekolah dinamai institusinya, bukan nama orang: dari nama inilah
+        // domain email akun guru disusun (`SekolahIdentitas`). "SMK Antartika 1"
+        // menjadi smkantartika1pkl.com.
+        //
+        // Berbeda dari akun lain, namanya ikut diperbarui bila akunnya sudah ada
+        // — `buatAkun` memakai firstOrCreate yang membiarkan nama lama, padahal
+        // nilai lama itu ikut menentukan seluruh alamat email guru.
+        $sekolah = $this->buatAkun('SMK Antartika 1', 'sekolah@example.com', 'sekolah');
+
+        if ($sekolah->name !== 'SMK Antartika 1') {
+            $sekolah->update(['name' => 'SMK Antartika 1']);
         }
 
-        if (! $student->hasRole('siswa')) {
-            $student->assignRole('siswa');
-        }
+        $student = $this->buatAkun('Test User', 'test@example.com', 'siswa');
 
         SiswaProfile::firstOrCreate(
             ['user_id' => $student->id],
@@ -77,7 +67,35 @@ class DatabaseSeeder extends Seeder
                 'kelas' => 'XII RPL 1',
                 'sekolah' => 'SMK Antariksa 1 Sidoarjo',
                 'divisi' => 'Rekayasa Perangkat Lunak',
+                'pembimbing_sekolah' => 'Tirta Mandira',
             ]
         );
+    }
+
+    /**
+     * Membuat akun contoh beserta role-nya.
+     *
+     * Memakai firstOrCreate supaya `db:seed` berulang tidak menggandakan akun,
+     * dan markEmailAsVerified supaya langsung bisa login tanpa verifikasi.
+     */
+    private function buatAkun(string $nama, string $email, string $role): User
+    {
+        $user = User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => $nama,
+                'password' => 'password123',
+            ]
+        );
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        if (! $user->hasRole($role)) {
+            $user->assignRole($role);
+        }
+
+        return $user;
     }
 }

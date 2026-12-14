@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Kelas;
 use App\Models\Perusahaan;
 use App\Models\PklPlacement;
 use App\Models\SiswaProfile;
@@ -14,8 +15,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Menguji Dashboard role Sekolah: kartu ringkasan, Ringkasan Kelas, paginasi,
- * detail kelas, Surat Pengantar, serta pembatasan akses role.
+ * Menguji Dashboard role Sekolah: kartu ringkasan, tabel Ringkasan Kelas,
+ * paginasi, detail kelas, dan Surat Pengantar.
+ *
+ * Daftar kelas berasal dari tabel `kelas` (data induk yang dikelola sekolah),
+ * sedangkan angka siswanya dihitung dari `siswa_profiles` — keduanya dibuat di
+ * sini supaya yang diuji benar-benar gabungan datanya.
  */
 class SekolahDashboardTest extends TestCase
 {
@@ -32,6 +37,26 @@ class SekolahDashboardTest extends TestCase
 
         $this->sekolah = User::factory()->create(['name' => 'Admin Sekolah']);
         $this->sekolah->assignRole('sekolah');
+    }
+
+    /**
+     * Membuat satu kelas pada data induk.
+     *
+     * Email wali dibuat dari namanya supaya tiap kelas punya alamat unik, sama
+     * seperti yang dilakukan `SekolahKelasService`.
+     */
+    private function buatKelas(string $nama, string $tingkat = 'Tingkat XII', string $wali = 'Hendra Wijaya'): Kelas
+    {
+        static $urutan = 0;
+        $urutan++;
+
+        return Kelas::query()->create([
+            'nama' => $nama,
+            'tingkat' => $tingkat,
+            'kata_sandi' => 'rahasia123',
+            'wali_nama' => $wali,
+            'wali_email' => 'guru.uji' . $urutan . '@smkantartika1pkl.com',
+        ]);
     }
 
     /**
@@ -102,6 +127,24 @@ class SekolahDashboardTest extends TestCase
         $this->assertSame(2, $ringkasan['jumlah_kelas']);
         $this->assertSame(2, $ringkasan['sudah_mitra']);
         $this->assertSame(2, $ringkasan['belum_mitra']);
+    }
+
+    /**
+     * Tabel Ringkasan Kelas menampilkan kelas dari data induk beserta hitungan
+     * siswanya, dan tidak menampilkan kelas yang belum dibuat.
+     */
+    public function test_tabel_ringkasan_menampilkan_kelas_dari_data_induk(): void
+    {
+        $perusahaan = Perusahaan::query()->create(['nama' => 'PT Mitra Uji', 'is_default' => false]);
+
+        $this->buatKelas('XII RPL 1', 'Tingkat XII', 'Muhammad Rizal');
+        $this->buatKelas('XII TPM 1', 'Tingkat XII', 'Hendra');
+
+        $this->buatSiswa('SISWA A', 'XII RPL 1', $perusahaan->id);
+        $this->buatSiswa('SISWA B', 'XII RPL 1');
+
+        // Kelas siswa yang belum terdaftar pada data induk tidak muncul.
+        $this->buatSiswa('SISWA C', 'XII AKL 3');
 
         $this->actingAs($this->sekolah)
             ->get(route('sekolah.dashboard'))
@@ -109,23 +152,10 @@ class SekolahDashboardTest extends TestCase
             ->assertSee('XII RPL 1')
             ->assertSee('XII TPM 1')
             ->assertSee('Muhammad Rizal')
-            ->assertSee('Hendra');
+            ->assertDontSee('XII AKL 3');
     }
 
-    /**
-     * Siswa yang belum punya kelas dikelompokkan pada satu baris tersendiri.
-     */
-    public function test_siswa_tanpa_kelas_muncul_sebagai_kelompok_tersendiri(): void
-    {
-        $this->buatSiswa('SISWA TANPA KELAS', null);
-
-        $this->actingAs($this->sekolah)
-            ->get(route('sekolah.dashboard'))
-            ->assertOk()
-            ->assertSee(SekolahDashboardService::KELAS_KOSONG);
-    }
-
-    public function test_dashboard_menampilkan_empty_state_bila_belum_ada_siswa(): void
+    public function test_dashboard_menampilkan_empty_state_bila_belum_ada_kelas(): void
     {
         $this->actingAs($this->sekolah)
             ->get(route('sekolah.dashboard'))
@@ -139,7 +169,7 @@ class SekolahDashboardTest extends TestCase
     public function test_paginasi_kelas_membagi_data_per_halaman(): void
     {
         for ($i = 1; $i <= 12; $i++) {
-            $this->buatSiswa("SISWA KELAS {$i}", 'KELAS ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT));
+            $this->buatKelas('KELAS ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT));
         }
 
         // Halaman 1 memuat 10 kelas, halaman 2 memuat sisanya.
@@ -160,24 +190,59 @@ class SekolahDashboardTest extends TestCase
 
     public function test_halaman_kelola_kelas_dapat_dibuka(): void
     {
-        $this->buatSiswa('SISWA A', 'XII RPL 1', null, 'Muhammad Rizal');
+        $this->buatKelas('XII RPL 1');
 
         $this->actingAs($this->sekolah)
             ->get(route('sekolah.kelas'))
             ->assertOk()
             ->assertSee('Kelola Kelas')
-            ->assertSee('XII RPL 1');
+            ->assertSee('XII RPL 1')
+            ->assertSee('Tambah Kelas');
+    }
+
+    /**
+     * Pencarian dan penyaringan tingkat memakai query string, sehingga hasilnya
+     * tetap benar walaupun JavaScript dimatikan.
+     */
+    public function test_kelola_kelas_dapat_dicari_dan_disaring(): void
+    {
+        $this->buatKelas('XII RPL 1', 'Tingkat XII', 'Rizal Himawan');
+        $this->buatKelas('XI RPL 2', 'Tingkat XI', 'Budi Santoso');
+        $this->buatKelas('X TPM 1', 'Tingkat X', 'Siti Aminah');
+
+        $this->actingAs($this->sekolah)
+            ->get(route('sekolah.kelas', ['cari' => 'RPL']))
+            ->assertOk()
+            ->assertSee('XII RPL 1')
+            ->assertSee('XI RPL 2')
+            ->assertDontSee('X TPM 1');
+
+        // Nama pembimbing juga bisa dipakai sebagai kata kunci.
+        $this->actingAs($this->sekolah)
+            ->get(route('sekolah.kelas', ['cari' => 'Siti']))
+            ->assertOk()
+            ->assertSee('X TPM 1')
+            ->assertDontSee('XII RPL 1');
+
+        $this->actingAs($this->sekolah)
+            ->get(route('sekolah.kelas', ['tingkat' => 'Tingkat XI']))
+            ->assertOk()
+            ->assertSee('XI RPL 2')
+            ->assertDontSee('XII RPL 1')
+            ->assertDontSee('X TPM 1');
     }
 
     public function test_detail_kelas_menampilkan_daftar_siswa(): void
     {
+        $kelas = $this->buatKelas('XII RPL 1', 'Tingkat XII', 'Rizal Himawan');
         $this->buatSiswa('SISWA DETAIL', 'XII RPL 1');
 
         $this->actingAs($this->sekolah)
-            ->get(route('sekolah.kelas.detail', 'XII RPL 1'))
+            ->get(route('sekolah.kelas.detail', $kelas))
             ->assertOk()
             ->assertSee('SISWA DETAIL')
-            ->assertSee('Daftar Siswa');
+            ->assertSee('Daftar Siswa')
+            ->assertSee('Rizal Himawan');
     }
 
     /**

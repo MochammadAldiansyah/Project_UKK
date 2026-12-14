@@ -15,6 +15,8 @@
     - $ikon  : path relatif di bawah assets/image/, mis. "sekolah/total-siswa.svg"
     - $bg    : kelas Tailwind latar kartu
     - $tile  : kelas Tailwind latar pembungkus ikon
+    - $bobot : bobot huruf angka; "semibold" (bawaan) atau "medium"
+    - $bobotLabel : bobot huruf judul; kosong (bawaan) atau "medium"
 --}}
 @props([
     'label',
@@ -24,6 +26,8 @@
     'bg' => 'bg-[#e9effd]',
     'tile' => 'bg-[#2563eb]',
     'warnaTile' => 'text-white',
+    'bobot' => 'font-semibold',
+    'bobotLabel' => '',
 ])
 
 <div
@@ -32,12 +36,12 @@
         <img src="{{ asset('assets/image/' . $ikon) }}" alt="" class="size-[24px]">
     </span>
 
-    <p class="absolute top-[25px] left-[78px] text-base text-[#233b56]">{{ $label }}</p>
+    <p class="absolute top-[25px] left-[78px] text-base {{ $bobotLabel }} text-[#233b56]">{{ $label }}</p>
 
     <p class="absolute top-[72px] left-6 flex items-baseline gap-2 text-[#233b56]">
-        <span class="text-[32px] font-semibold leading-none">{{ $nilai }}</span>
+        <span class="{{ $bobot }} text-[32px] leading-none">{{ $nilai }}</span>
         @if ($unit)
-            <span class="text-[13px] text-[#667182]">{{ $unit }}</span>
+            <span class="font-normal text-[13px] text-[#667182]">{{ $unit }}</span>
         @endif
     </p>
 </div>

@@ -3,81 +3,165 @@
 @section('page_title', 'Detail Kelas')
 
 {{--
-    Detail satu kelas: daftar siswa beserta NISN, wali kelas, dan status mitra.
+    Detail satu kelas.
+
+    Susunan mengikuti desain: header halaman, tautan kembali, kartu informasi
+    kelas (berisi kartu pembimbing dan tiga kartu statistik), lalu toolbar
+    pencarian dan tabel siswa.
+
+    Seluruh angka berasal dari data nyata lewat
+    SekolahDashboardService::detailKelas(); tidak ada angka contoh di markup.
+    Kelas yang belum punya siswa wajar menampilkan 0.
 
     Props dari SekolahDashboardController:
-    - $kelas : nama kelas
-    - $siswa : LengthAwarePaginator siswa pada kelas tersebut
---}}@section('content')
+    - $kelas     : App\Models\Kelas
+    - $statistik : total_siswa, sudah_mitra, belum_mitra
+    - $siswa     : LengthAwarePaginator siswa kelas ini
+--}}
+@php
+    $statistikKartu = [
+        [
+            'label' => 'Total Siswa',
+            'nilai' => $statistik['total_siswa'],
+            'ikon' => 'sekolah/total-siswa.svg',
+            'bg' => 'bg-[#e9effd]',
+            'tile' => 'bg-[#2563eb]',
+            'bobot' => 'font-medium',
+        ],
+        [
+            'label' => 'Sudah Punya Mitra',
+            'nilai' => $statistik['sudah_mitra'],
+            'ikon' => 'perusahaan/stat-hadir.svg',
+            'bg' => 'bg-[#e6fcee]',
+            'tile' => 'bg-[#00df52]',
+            'bobot' => 'font-medium',
+        ],
+        [
+            'label' => 'Belum Punya Mitra',
+            'nilai' => $statistik['belum_mitra'],
+            'ikon' => 'perusahaan/stat-alpha.svg',
+            'bg' => 'bg-[#fde6e6]',
+            'tile' => 'bg-[#ee0202]',
+            'bobot' => 'font-medium',
+        ],
+    ];
+
+    // Data pembimbing disiapkan di sini supaya modal "Detail Pembimbing" cukup
+    // menerima satu array, bukan lima variabel terpisah.
+    $pembimbing = [
+        'nama' => $kelas->wali_nama,
+        'hp' => $kelas->wali_hp,
+        'email' => $kelas->wali_email,
+        'sandi' => $kelas->sandiAwal(),
+    ];
+@endphp
+
+@section('content')
     <div class="flex flex-col gap-8 font-inter">
 
         @include('dashboard.partials.page-header', [
-            'judul' => 'Kelas ' . $kelas,
-            'breadcrumb' => ['Kelola Kelas', $kelas],
+            'judul' => 'Detail Kelas',
+            'breadcrumb' => ['Kelola Kelas', $kelas->nama],
         ])
 
         <a href="{{ route('sekolah.kelas') }}"
-            class="inline-flex w-fit items-center gap-2 text-sm font-medium text-[#3d444e]">
+            class="inline-flex w-fit items-center gap-2 text-sm font-normal text-[#3d444e]">
             <img src="{{ asset('assets/image/lowongan/icon-arrow-left.svg') }}" alt="" class="size-[18px] shrink-0">
             Kembali ke Kelola Kelas
         </a>
 
-        <section
-            class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
-            <h2 class="text-2xl font-medium text-[#233b56]">Daftar Siswa</h2>
+        {{-- Kartu informasi kelas --}}
+        <section class="rounded-[1px] border border-[#edf0f5] bg-white p-5 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)]">
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-2">
+                    <h2 class="text-2xl font-semibold text-[#233b56]">{{ $kelas->nama }}</h2>
+                    <p class="text-sm font-normal text-[#6d798a]">
+                        {{ $kelas->deskripsi ?: 'Belum ada deskripsi untuk kelas ini.' }}</p>
+                </div>
 
-            <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[760px] border-collapse text-left text-sm">
-                    <thead>
-                        <tr class="bg-[#2563eb] text-white">
-                            @foreach (['No', 'Nama Siswa', 'NISN', 'Pembimbing (Wali Kelas)', 'Status Mitra'] as $judul)
-                                <th scope="col"
-                                    class="border border-[#2563eb] px-4 py-[9px] text-center text-[14px] font-semibold">
-                                    {{ $judul }}</th>
-                            @endforeach
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse ($siswa as $baris)
-                            <tr class="text-[#3d444e] transition-colors hover:bg-[#f8fafd]">
-                                <td class="border border-[#dadfe6] px-4 py-[9px] text-center">{{ $baris['no'] }}</td>
-                                <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['nama'] }}</td>
-                                <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['nisn'] ?: '-' }}</td>
-                                <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['pembimbing'] ?: '-' }}</td>
-                                <td class="border border-[#dadfe6] px-4 py-[9px] text-center">
-                                    <span
-                                        class="inline-flex items-center rounded-lg px-3 py-1 text-xs font-medium leading-4 {{ $baris['punya_mitra'] ? 'bg-[#e6fcee] text-[#00b242]' : 'bg-[#fde6e6] text-[#ee0202]' }}">{{ $baris['punya_mitra'] ? 'Sudah' : 'Belum' }}</span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5"
-                                    class="border border-[#dadfe6] px-4 py-10 text-center text-[#6d798a]">
-                                    Belum ada siswa pada kelas ini.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                <button type="button" data-modal-open="detail-kelas-modal"
+                    class="shrink-0 cursor-pointer text-sm font-medium text-[#2563eb] underline underline-offset-4">
+                    Lihat Detail &amp; Sandi Awal
+                </button>
             </div>
 
-            <div class="mt-5">
-                @include('dashboard.partials.pagination', [
-                    'rootId' => 'siswa-pagination',
-                    'textId' => 'siswa-pagination-text',
-                    'prevId' => 'siswa-prev-page',
-                    'nextId' => 'siswa-next-page',
-                    'pagination' => [
-                        'current_page' => $siswa->currentPage(),
-                        'last_page' => $siswa->lastPage(),
-                        'total' => $siswa->total(),
-                        'from' => $siswa->firstItem() ?? 0,
-                        'to' => $siswa->lastItem() ?? 0,
-                    ],
-                    'urlForPage' => fn (int $halaman): string => $siswa->url($halaman),
-                ])
+            {{-- Kartu pembimbing (wali kelas). Tautan detailnya diletakkan di
+                 bawah nama, bukan di sisi kanan kartu, sesuai desain. --}}
+            <div class="mt-5 flex flex-col gap-2 rounded-lg border border-[#3d444e] bg-white px-5 py-[18px]">
+                <p class="text-base font-semibold text-[#233b56]">Pembimbing (Wali Kelas)</p>
+                <p class="text-sm font-normal text-[#6d798a]">
+                    {{ $pembimbing['nama'] }}
+                    @if ($pembimbing['hp'])
+                        &bull; {{ $pembimbing['hp'] }}
+                    @endif
+                    @if ($pembimbing['email'])
+                        &bull; {{ $pembimbing['email'] }}
+                    @endif
+                </p>
+
+                <button type="button" data-modal-open="detail-pembimbing-modal"
+                    class="w-fit cursor-pointer text-sm font-medium text-[#2563eb]">
+                    Lihat Detail
+                </button>
+            </div>
+
+            {{-- Tiga kartu statistik --}}
+            <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3">
+                @foreach ($statistikKartu as $item)
+                    <x-stat-card :label="$item['label']" :nilai="$item['nilai']" unit="Siswa"
+                        :ikon="$item['ikon']" :bg="$item['bg']" :tile="$item['tile']" :bobot="$item['bobot']"
+                        bobotLabel="font-medium" />
+                @endforeach
             </div>
         </section>
+
+        {{-- Pencarian, filter status, dan aksi --}}
+        <form method="GET" action="{{ route('sekolah.kelas.detail', $kelas) }}" data-kelas-filter
+            class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <label
+                    class="flex h-8 items-center gap-2 rounded-lg border border-[#8897ad] bg-white px-4 focus-within:border-[#2563eb] sm:w-[345px] sm:shrink-0">
+                    <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-4" width="16"
+                        height="16">
+                    <input type="search" name="cari" value="{{ $filter['cari'] }}" placeholder="Cari Nama Siswa..."
+                        class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
+                </label>
+
+                <div class="w-fit shrink-0 sm:w-[149px]">
+                    <x-dropdown-pilih name="status" id="siswa-filter-status" tampil="mengambang" ukuran="h-8"
+                        :value="$filter['status']" placeholder="Semua Status"
+                        :options="['' => 'Semua Status', 'aktif' => 'Aktif', 'belum' => 'Belum Punya Mitra']" />
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <button type="button"
+                    class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#fff7e6] px-4 text-sm font-medium text-[#e69d00] transition-colors hover:bg-[#ffecc7]">
+                    <img src="{{ asset('assets/image/perusahaan/export.svg') }}" alt="" class="size-6" width="24"
+                        height="24">
+                    Ekspor Rekap
+                </button>
+
+                <button type="button"
+                    class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                    <img src="{{ asset('assets/image/perusahaan/icon-plus.svg') }}" alt="" class="size-5" width="22"
+                        height="22">
+                    Tambah Siswa
+                </button>
+            </div>
+        </form>
+
+        {{-- Tabel siswa --}}
+        <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
+            <h2 class="text-2xl font-semibold text-[#233b56]">Siswa Kelas</h2>
+
+            @include('dashboard.sekolah.partials.detail-kelas-tabel', ['siswa' => $siswa])
+        </section>
     </div>
+
+    @include('dashboard.sekolah.partials.detail-kelas-modal', ['kelas' => $kelas, 'pembimbing' => $pembimbing])
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/sekolah/detail-kelas.js') }}"></script>
+@endpush
