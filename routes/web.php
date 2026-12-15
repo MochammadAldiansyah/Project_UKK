@@ -108,6 +108,8 @@ Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(
     Route::get('/email-pembimbing', [SekolahDashboardController::class, 'emailPembimbing'])->name('sekolah.email-pembimbing');
     Route::get('/kelas/{kelas}', [SekolahDashboardController::class, 'kelas'])->name('sekolah.kelas.detail');
     Route::get('/surat-pengantar', [SekolahDashboardController::class, 'suratPengantar'])->name('sekolah.surat-pengantar');
+    Route::view('/surat-pengantar/preview', 'dashboard.sekolah.surat-preview')
+        ->name('sekolah.surat-pengantar.preview');
 });
 
 Route::middleware('auth')->group(function () {

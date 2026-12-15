@@ -65,7 +65,7 @@
 
         <div class="flex items-center gap-[15px]">
             <button type="button" data-modal-close class="{{ $tombolSekunder }}">Batal</button>
-            <button type="button" class="{{ $tombolUtama }}">Edit</button>
+            <button type="button" data-modal-ganti="edit-kelas-modal" class="{{ $tombolUtama }}">Edit</button>
         </div>
     </div>
 </div>
@@ -108,8 +108,9 @@
         </div>
 
         <div class="flex items-center gap-[15px]">
-            <button type="button" class="{{ $tombolLembut }}">Ganti Pembimbing</button>
-            <button type="button" class="{{ $tombolUtama }}">Edit</button>
+            <button type="button" data-modal-ganti="ganti-pembimbing-modal" class="{{ $tombolLembut }}">Ganti
+                Pembimbing</button>
+            <button type="button" data-modal-ganti="edit-pembimbing-modal" class="{{ $tombolUtama }}">Edit</button>
         </div>
     </div>
 </div>

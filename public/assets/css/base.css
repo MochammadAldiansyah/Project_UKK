@@ -84,6 +84,26 @@ tr:has([data-pilih-terbuka]) {
 }
 
 /*
+   Pembungkus tabel yang bisa digulir ke samping memotong panel menu aksi,
+   karena `overflow-x: auto` ikut membuat `overflow-y` menjadi auto — panel yang
+   keluar dari kotak tabel jadi terpotong. Selama ada menu terbuka, pembungkusnya
+   dilepas sementara agar panel bisa menimpa tabel. Atributnya dipasang pada
+   pembungkus tabel, bukan dipilih lewat kelas Tailwind, supaya aturannya tidak
+   bergantung pada nama utilitas.
+
+   `data-tabel-buka` menahan keadaan itu sebentar setelah menu ditutup: atribut
+   `data-pilih-terbuka` hilang seketika padahal panelnya masih mengerut 200ms,
+   dan kalau overflow langsung dipulihkan panel yang belum selesai menutup itu
+   sempat memunculkan scrollbar sekilas. Penandanya dipasang dan dilepas oleh
+   `initPilih` (shared.js), bukan lewat transisi CSS — `allow-discrete` tidak
+   memulihkan `overflow` seperti yang diharapkan.
+   */
+[data-tabel-gulir]:has([data-pilih-terbuka]),
+[data-tabel-gulir][data-tabel-buka] {
+    overflow: visible;
+}
+
+/*
    Dropdown yang menempel pada pemicunya: sudut bawah pemicu diratakan dan garis
    bawahnya dihilangkan selama terbuka, sehingga pemicu dan daftarnya menyatu
    sebagai satu kotak berlanjut — termasuk saat pemicunya sedang difokus

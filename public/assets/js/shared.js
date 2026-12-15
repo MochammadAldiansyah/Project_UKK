@@ -233,7 +233,24 @@
             }
 
             const penutup = event.target.closest('[data-modal-close]');
-            if (penutup) close(penutup.closest('[role="dialog"]'));
+            if (penutup) {
+                close(penutup.closest('[role="dialog"]'));
+                return;
+            }
+
+            // Pindah modal: yang terbuka ditutup lebih dulu, lalu yang baru
+            // dibuka. Modal tidak boleh bertumpuk, jadi tumpukan tetap satu.
+            // Pemicunya tidak diingat karena ia ikut tersembunyi bersama modal
+            // lama; fokus dikembalikan ke elemen pemicu modal pertama saja.
+            const ganti = event.target.closest('[data-modal-ganti]');
+            if (ganti) {
+                const asal = ganti.closest('[role="dialog"]');
+                const tujuan = document.getElementById(ganti.dataset.modalGanti);
+                const pemicuAwal = asal?._pemicu ?? null;
+
+                close(asal);
+                open(tujuan, pemicuAwal);
+            }
         });
 
         // Klik tepat pada area gelap — bukan pada panelnya — ikut menutup modal.
@@ -278,17 +295,32 @@
         if (!dropdown.length) return;
 
         /**
-         * Menutup satu panel.
-         *
-         * Buka/tutupnya ditandai lewat `data-pilih-terbuka`, bukan kelas
-         * Tailwind: animasinya diatur CSS (lihat base.css), dan atribut ini yang
-         * memicunya. `aria-expanded` menyertai supaya pembaca layar ikut tahu.
+         * Menahan pembungkus tabel tetap `overflow: visible` selama panelnya
+         * masih mengerut. Tanpa penundaan ini scrollbar sempat muncul sekilas
+         * saat menu ditutup (lihat base.css).
          *
          * @param {HTMLElement} item
          */
+        const tahanGulir = (item) => {
+            const gulir = item.closest('[data-tabel-gulir]');
+            if (!gulir) return;
+
+            window.clearTimeout(gulir._tabelBuka);
+            gulir.dataset.tabelBuka = '';
+            gulir._tabelBuka = window.setTimeout(() => {
+                delete gulir.dataset.tabelBuka;
+            }, 220);
+        };
+
         const tutup = (item) => {
+            const sudahTertutup = item.dataset.pilihTerbuka === undefined;
+
             delete item.dataset.pilihTerbuka;
             item.querySelector('[data-pilih-trigger]')?.setAttribute('aria-expanded', 'false');
+
+            if (sudahTertutup) return;
+
+            tahanGulir(item);
         };
 
         /** Menutup seluruh panel; dipakai sebelum membuka yang lain. */
@@ -306,15 +338,15 @@
             const contoh = item.dataset.pilihPlaceholder ?? '';
 
             const buka = (terbuka) => {
-                if (terbuka) tutupSemua();
-
                 if (terbuka) {
+                    tutupSemua();
                     item.dataset.pilihTerbuka = '';
                 } else {
-                    delete item.dataset.pilihTerbuka;
+                    tutup(item);
+                    return;
                 }
 
-                trigger.setAttribute('aria-expanded', String(terbuka));
+                trigger.setAttribute('aria-expanded', true);
             };
 
             const pilih = (baris) => {

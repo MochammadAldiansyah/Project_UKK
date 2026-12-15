@@ -2,19 +2,6 @@
 
 @section('page_title', 'Verifikasi Perusahaan')
 
-{{--
-    Halaman admin: antrean pengecekan verifikasi perusahaan.
-
-    Tab memisahkan antrean per status. Setiap baris menampilkan data yang
-    dikirim perusahaan (termasuk tautan dokumen NIB) dan dua tombol keputusan;
-    penolakan meminta alasan yang akan ditampilkan kembali ke perusahaan.
-
-    Props dari AdminVerifikasiPerusahaanController:
-    - $daftar : paginator berisi data perusahaan (CompanyProfileService::formatProfile)
-    - $status : status yang sedang ditampilkan
-    - $tab    : daftar tab (nilai & label) dari enum VerificationStatus
-    - $jumlah : jumlah antrean yang masih menunggu
---}}
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
@@ -39,7 +26,6 @@
             </div>
         @endif
 
-        {{-- Ringkasan antrean --}}
         <section
             class="flex flex-col gap-[6px] rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
             <p class="text-[14px] font-medium leading-[18px] text-[#3d444e]">Menunggu Pengecekan</p>
@@ -48,7 +34,6 @@
                 keputusan.</p>
         </section>
 
-        {{-- Tab status --}}
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Status verifikasi">
             @foreach ($tab as $item)
                 <a href="{{ route('admin.verifikasi-perusahaan', ['status' => $item['nilai']]) }}" role="tab"
@@ -57,7 +42,6 @@
             @endforeach
         </div>
 
-        {{-- Daftar perusahaan --}}
         <section class="flex flex-col gap-4">
             @forelse ($daftar as $company)
                 <article
