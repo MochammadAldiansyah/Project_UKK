@@ -59,10 +59,17 @@
                          hanya menggambar chevron pada pemicunya. Opsi bernilai
                          kosong disertakan agar pilihan bisa dikembalikan ke
                          seluruh tingkat. --}}
-                    <div class="w-fit shrink-0 sm:w-[190px]">
-                        <x-dropdown-pilih name="tingkat" id="kelas-filter-tingkat" tampil="mengambang"
-                            :value="$filter['tingkat']" placeholder="Semua Tingkat"
-                            :options="['' => 'Semua Tingkat'] + collect(\App\Models\Kelas::TINGKAT)->mapWithKeys(fn ($t) => [$t => $t])->all()" />
+                    <div class="relative w-fit shrink-0 sm:w-[190px]">
+                        <select name="tingkat" id="kelas-filter-tingkat"
+                            class="h-10 w-full bg-none cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
+                            <option value="">Semua Tingkat</option>
+                            @foreach (\App\Models\Kelas::TINGKAT as $t)
+                                <option value="{{ $t }}" {{ $filter['tingkat'] === $t ? 'selected' : '' }}>{{ $t }}</option>
+                            @endforeach
+                        </select>
+                        <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
+                            class="pointer-events-none absolute right-3 size-4 inset-y-0 my-auto " width="16"
+                            height="16">
                     </div>
                 </div>
 
