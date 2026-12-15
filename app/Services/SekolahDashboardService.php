@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Kelas;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,25 +12,22 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Class SekolahDashboardService
  *
- * Menyusun data halaman role Sekolah dari tabel yang sudah ada — tidak ada tabel
- * maupun endpoint baru. Dua sumber datanya:
+ * Menyusun angka untuk halaman role Sekolah dari tabel yang sudah ada. Dua
+ * sumber datanya:
  *
  * - `users` ber-role siswa : sumber jumlah siswa, sehingga siswa yang belum
  *                            punya baris profil tetap terhitung.
  * - `siswa_profiles`       : sumber kelas, wali kelas, dan status mitra.
  *
- * "Ringkasan Kelas" dikelompokkan dari kolom `siswa_profiles.kelas` yang sudah
- * dipakai aplikasi. Sekolah belum punya tabel kelas tersendiri, sehingga wali
- * kelas diambil dari `pembimbing_sekolah` milik siswa di kelas tersebut.
+ * Daftar kelas yang tampil pada tabel Ringkasan Kelas berasal dari data induk
+ * tabel `kelas` (`SekolahKelasService`); service ini yang menghitung isi tiap
+ * barisnya, yaitu jumlah siswa dan status mitra per kelas.
+ *
+ * "Belum punya mitra" berarti siswa belum punya perusahaan PKL
+ * (`siswa_profiles.perusahaan_id` masih kosong) — bukan status pengajuan.
  */
 class SekolahDashboardService
 {
-    /** Jumlah baris kelas per halaman pada tabel Ringkasan Kelas. */
-    public const PER_PAGE = 10;
-
-    /** Label untuk siswa yang belum memiliki kelas pada profilnya. */
-    public const KELAS_KOSONG = 'Belum Ada Kelas';
-
     /**
      * Ringkasan empat kartu dashboard.
      *
@@ -58,66 +56,60 @@ class SekolahDashboardService
     }
 
     /**
-     * Ringkasan per kelas beserta jumlah siswa dan status mitranya.
+     * Seluruh data halaman Detail Kelas: angka tiga kartu statistik dan daftar
+     * siswanya.
      *
-     * @return LengthAwarePaginator<int, array<string, mixed>>
+     * Statistik dihitung dari **seluruh** siswa kelas, bukan dari hasil
+     * pencarian: angkanya menggambarkan keadaan kelas, sehingga menyaring tabel
+     * tidak boleh mengubahnya. `$status` dan `$cari` hanya menyaring tabelnya.
+     *
+     * Statistik memakai satu query agregat, bukan tiga kali `count()`, karena
+     * ketiganya berasal dari himpunan siswa yang sama.
+     *
+     * @return array{
+     *     statistik: array{total_siswa: int, sudah_mitra: int, belum_mitra: int},
+     *     siswa: LengthAwarePaginator<int, array<string, mixed>>
+     * }
      */
-    public function ringkasanKelas(int $perPage = self::PER_PAGE): LengthAwarePaginator
+    public function detailKelas(Kelas $kelas, ?string $status = null, ?string $cari = null, int $perPage = 10): array
     {
-        $paginator = $this->siswa()
-            ->selectRaw('COALESCE(NULLIF(TRIM(sp.kelas), \'\'), ?) as kelas', [self::KELAS_KOSONG])
-            ->selectRaw('MAX(sp.pembimbing_sekolah) as pembimbing')
-            ->selectRaw('COUNT(*) as jumlah_siswa')
+        $agregat = $this->siswa()
+            ->where('sp.kelas', $kelas->nama)
+            ->selectRaw('COUNT(*) as total')
             ->selectRaw('SUM(CASE WHEN sp.perusahaan_id IS NULL THEN 0 ELSE 1 END) as sudah_mitra')
-            ->groupBy('kelas')
-            ->orderBy('kelas')
-            ->paginate($perPage, pageName: 'kelas_page')
-            ->withQueryString();
+            ->first();
 
+        $total = (int) ($agregat->total ?? 0);
+        $sudahMitra = (int) ($agregat->sudah_mitra ?? 0);
+
+        $query = $this->siswa()
+            ->select(['users.id', 'users.name', 'users.email', 'sp.nisn', 'sp.perusahaan_id'])
+            ->where('sp.kelas', $kelas->nama)
+            ->when(filled($cari), fn (Builder $q) => $q->where(fn (Builder $dalam) => $dalam
+                ->where('users.name', 'like', '%' . $cari . '%')
+                ->orWhere('sp.nisn', 'like', '%' . $cari . '%')
+                ->orWhere('users.email', 'like', '%' . $cari . '%')))
+            ->when($status === 'aktif', fn (Builder $q) => $q->whereNotNull('sp.perusahaan_id'))
+            ->when($status === 'belum', fn (Builder $q) => $q->whereNull('sp.perusahaan_id'))
+            ->orderBy('users.name');
+
+        $paginator = $query->paginate($perPage)->withQueryString();
         $mulai = ($paginator->currentPage() - 1) * $paginator->perPage();
 
-        return $paginator->through(fn (object $baris, int $index): array => [
-            'no' => $mulai + $index + 1,
-            'kelas' => $baris->kelas,
-            'pembimbing' => $baris->pembimbing,
-            'jumlah_siswa' => (int) $baris->jumlah_siswa,
-            'sudah_mitra' => (int) $baris->sudah_mitra,
-            'belum_mitra' => (int) $baris->jumlah_siswa - (int) $baris->sudah_mitra,
-        ]);
-    }
-
-    /**
-     * Daftar siswa pada satu kelas.
-     *
-     * @return LengthAwarePaginator<int, array<string, mixed>>
-     */
-    public function siswaKelas(string $kelas, int $perPage = 15): LengthAwarePaginator
-    {
-        $query = $this->siswa()->select([
-            'users.id',
-            'users.name',
-            'sp.nisn',
-            'sp.pembimbing_sekolah',
-            'sp.perusahaan_id',
-        ])->orderBy('users.name');
-
-        // "Belum Ada Kelas" adalah label tampilan, bukan nilai tersimpan.
-        if ($kelas === self::KELAS_KOSONG) {
-            $query->where(fn (Builder $q) => $q->whereNull('sp.kelas')->orWhere('sp.kelas', ''));
-        } else {
-            $query->where('sp.kelas', $kelas);
-        }
-
-        $paginator = $query->paginate($perPage);
-        $mulai = ($paginator->currentPage() - 1) * $paginator->perPage();
-
-        return $paginator->through(fn (User $siswa, int $index): array => [
-            'no' => $mulai + $index + 1,
-            'nama' => $siswa->name,
-            'nisn' => $siswa->nisn,
-            'pembimbing' => $siswa->pembimbing_sekolah,
-            'punya_mitra' => $siswa->perusahaan_id !== null,
-        ]);
+        return [
+            'statistik' => [
+                'total_siswa' => $total,
+                'sudah_mitra' => $sudahMitra,
+                'belum_mitra' => max(0, $total - $sudahMitra),
+            ],
+            'siswa' => $paginator->through(fn (User $siswa, int $index): array => [
+                'no' => $mulai + $index + 1,
+                'nama' => $siswa->name,
+                'nisn' => $siswa->nisn,
+                'email' => $siswa->email,
+                'punya_mitra' => $siswa->perusahaan_id !== null,
+            ]),
+        ];
     }
 
     /**

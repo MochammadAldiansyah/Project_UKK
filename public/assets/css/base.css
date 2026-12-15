@@ -38,6 +38,82 @@
 }
 
 /*
+   Dropdown pilihan (components/dropdown-pilih.blade.php).
+   State diatur JS lewat atribut data-pilih-terbuka, tampilan lewat CSS — pola
+   yang sama dengan .tab-pill di atas.
+
+   Panelnya muncul dengan animasi (tidak langsung tampil): tingginya tumbuh dari
+   0 sambil memudar masuk. `visibility` ikut dianimasikan supaya isinya tidak
+   bisa difokus keyboard maupun terlihat sebagai garis border saat tertutup.
+   */
+[data-pilih-panel] {
+    max-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition:
+        max-height 200ms ease,
+        opacity 150ms ease,
+        transform 200ms ease,
+        visibility 200ms;
+}
+
+[data-pilih][data-pilih-terbuka] [data-pilih-panel] {
+    max-height: 420px;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+[data-pilih-chevron] {
+    transition: transform 200ms ease;
+}
+
+[data-pilih-terbuka] [data-pilih-chevron] {
+    transform: rotate(180deg);
+}
+
+/*
+   Baris tabel yang menunya sedang terbuka dinaikkan di atas baris lain, supaya
+   panel menu aksi tidak tertimpa tombol baris berikutnya. Ditulis sekali di sini
+   agar halaman tabel mana pun tidak perlu menambahkan kelas z bertingkat.
+   */
+tr:has([data-pilih-terbuka]) {
+    position: relative;
+    z-index: 40;
+}
+
+/*
+   Dropdown yang menempel pada pemicunya: sudut bawah pemicu diratakan dan garis
+   bawahnya dihilangkan selama terbuka, sehingga pemicu dan daftarnya menyatu
+   sebagai satu kotak berlanjut — termasuk saat pemicunya sedang difokus
+   (garis biru pun tidak putus di tengah).
+   */
+[data-pilih-tempel][data-pilih-terbuka] [data-pilih-trigger] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+}
+
+[data-pilih-tempel][data-pilih-terbuka] [data-pilih-trigger]:focus {
+    border-bottom-color: transparent;
+}
+
+/*
+   Sembunyikan batang gulir tanpa mematikan kemampuannya menggulir.
+   Dipakai modal Tambah Kelas yang isinya bisa lebih tinggi dari layar: isinya
+   tetap bisa dijangkau, tetapi batang gulirnya tidak tampak.
+   */
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/*
    Kelas dasar ikon mask sidebar.
    Hanya bentuk dasar (ukuran, posisi, warna via currentColor). Berkas ikonnya
    diatur per role di dashboard/<role>.css supaya mengubah ikon satu role tidak

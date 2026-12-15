@@ -44,8 +44,10 @@
                     <td class="border border-[#dadfe6] px-4 py-[9px]">
                         <div class="flex justify-center">
                             {{-- Ikon mata memakai aset yang sudah dipakai halaman
-                                 perusahaan, bukan aset baru. --}}
-                            <a href="{{ route('sekolah.kelas.detail', $baris['kelas']) }}"
+                                 perusahaan, bukan aset baru. Detail dibuka lewat
+                                 id kelas supaya nama kelas yang berisi spasi atau
+                                 garis miring tidak perlu di-encode di URL. --}}
+                            <a href="{{ route('sekolah.kelas.detail', $baris['id']) }}"
                                 class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                 aria-label="Lihat detail kelas {{ $baris['kelas'] }}">
                                 <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt="" class="h-5 w-[22px]"
@@ -58,7 +60,8 @@
                 <tr>
                     <td colspan="{{ count($kolom) }}"
                         class="border border-[#dadfe6] px-4 py-10 text-center text-[#6d798a]">
-                        Belum ada data kelas. Kelas akan muncul setelah siswa memiliki data kelas pada profilnya.
+                        Belum ada data kelas. Tambahkan kelas lewat tombol "Tambah Kelas" agar siswanya dapat
+                        dikelompokkan.
                     </td>
                 </tr>
             @endforelse

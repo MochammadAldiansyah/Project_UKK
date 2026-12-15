@@ -169,6 +169,229 @@
     };
 
     /**
+     * Menyalakan perilaku modal pada halaman: buka/tutup, Escape, klik area
+     * gelap, kunci scroll, dan mengembalikan fokus ke tombol pemicu.
+     *
+     * Dipanggil halaman yang memakai kontrak markup ini (lihat
+     * `assets/js/sekolah/detail-kelas.js`). Aman dipanggil berulang: pendengar
+     * klik hanya dipasang sekali, sehingga halaman yang sudah punya penangan
+     * modalnya sendiri tidak memproses satu klik dua kali.
+     *
+     * Kontrak markup:
+     * - pemicu  : `[data-modal-open="<id modal>"]`
+     * - penutup : `[data-modal-close]` di dalam modal
+     * - modal   : `[role="dialog"]` dengan satu elemen `[tabindex="-1"]` sebagai
+     *             titik fokus pertama
+     *
+     * Modal bertumpuk ditangani lewat tumpukan: Escape menutup yang paling atas.
+     *
+     * @param {{onOpen?: (modal: HTMLElement, pemicu: HTMLElement|null) => void}} [options]
+     * @returns {{open: (modal: HTMLElement|null, pemicu?: HTMLElement|null) => void, close: (modal: HTMLElement|null) => void}}
+     */
+    shared.initModals = function initModals({ onOpen } = {}) {
+        // Halaman boleh memanggil initModals() berulang (mis. untuk mengambil
+        // `open`); pendengar klik hanya dipasang sekali supaya satu klik tidak
+        // diproses dua kali.
+        if (shared.modal) return shared.modal;
+
+        const tumpukan = [];
+
+        const open = (modal, pemicu = null) => {
+            if (!modal || tumpukan.includes(modal)) return;
+
+            onOpen?.(modal, pemicu);
+
+            modal._pemicu = pemicu;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            shared.lockScroll();
+            tumpukan.push(modal);
+
+            modal.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
+        };
+
+        const close = (modal) => {
+            if (!modal) return;
+
+            const posisi = tumpukan.lastIndexOf(modal);
+            if (posisi !== -1) tumpukan.splice(posisi, 1);
+
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            shared.unlockScroll();
+
+            const pemicu = modal._pemicu;
+            modal._pemicu = null;
+            pemicu?.focus({ preventScroll: true });
+        };
+
+        document.addEventListener('click', (event) => {
+            const pemicu = event.target.closest('[data-modal-open]');
+            if (pemicu) {
+                open(document.getElementById(pemicu.dataset.modalOpen), pemicu);
+                return;
+            }
+
+            const penutup = event.target.closest('[data-modal-close]');
+            if (penutup) close(penutup.closest('[role="dialog"]'));
+        });
+
+        // Klik tepat pada area gelap — bukan pada panelnya — ikut menutup modal.
+        document.querySelectorAll('[role="dialog"]').forEach((modal) => {
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) close(modal);
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            const teratas = tumpukan.at(-1);
+            if (event.key === 'Escape' && teratas) close(teratas);
+        });
+
+        shared.modal = { open, close };
+
+        return shared.modal;
+    };
+
+    /**
+     * Menyalakan seluruh dropdown pilihan bergaya desain pada halaman.
+     *
+     * Kontrak markup (lihat `components/dropdown-pilih.blade.php`):
+     * - `[data-pilih]`         : pembungkus
+     * - `[data-pilih-trigger]` : tombol yang membuka panel
+     * - `[data-pilih-panel]`   : daftar pilihan
+     * - `[data-pilih-opsi]`    : tiap baris, nilai pada `data-nilai`
+     * - `[data-pilih-value]`   : input tersembunyi pengirim nilai (tidak ada
+     *                            pada menu aksi)
+     * - `[data-pilih-label]`   : teks nilai terpilih pada pemicu
+     *
+     * Dua pemakaian:
+     * - Dropdown isian: baris yang diambil mengubah input tersembunyi lalu
+     *   memancarkan `change` dari input itu, sehingga pemanggil cukup
+     *   mendengarkan `change` seperti pada `<select>` biasa. Itulah yang dipakai
+     *   filter untuk mengirim form.
+     * - Menu aksi (tanpa input tersembunyi): tiap baris memancarkan `pilih` dari
+     *   pemicunya, karena nilainya ditangani pemanggil sendiri.
+     */
+    shared.initPilih = function initPilih() {
+        const dropdown = [...document.querySelectorAll('[data-pilih]')];
+        if (!dropdown.length) return;
+
+        /**
+         * Menutup satu panel.
+         *
+         * Buka/tutupnya ditandai lewat `data-pilih-terbuka`, bukan kelas
+         * Tailwind: animasinya diatur CSS (lihat base.css), dan atribut ini yang
+         * memicunya. `aria-expanded` menyertai supaya pembaca layar ikut tahu.
+         *
+         * @param {HTMLElement} item
+         */
+        const tutup = (item) => {
+            delete item.dataset.pilihTerbuka;
+            item.querySelector('[data-pilih-trigger]')?.setAttribute('aria-expanded', 'false');
+        };
+
+        /** Menutup seluruh panel; dipakai sebelum membuka yang lain. */
+        const tutupSemua = () => dropdown.forEach(tutup);
+
+        dropdown.forEach((item) => {
+            const trigger = item.querySelector('[data-pilih-trigger]');
+            const panel = item.querySelector('[data-pilih-panel]');
+            const input = item.querySelector('[data-pilih-value]');
+            const label = item.querySelector('[data-pilih-label]');
+            const opsi = [...item.querySelectorAll('[data-pilih-opsi]')];
+
+            if (!trigger || !panel) return;
+
+            const contoh = item.dataset.pilihPlaceholder ?? '';
+
+            const buka = (terbuka) => {
+                if (terbuka) tutupSemua();
+
+                if (terbuka) {
+                    item.dataset.pilihTerbuka = '';
+                } else {
+                    delete item.dataset.pilihTerbuka;
+                }
+
+                trigger.setAttribute('aria-expanded', String(terbuka));
+            };
+
+            const pilih = (baris) => {
+                const nilai = baris.dataset.nilai ?? '';
+
+                if (input) input.value = nilai;
+
+                if (label) {
+                    label.textContent = baris.textContent.trim() || contoh;
+
+                    // Kembali kelabu bila pilihannya dikosongkan lagi (mis.
+                    // "Semua Tingkat" pada filter).
+                    label.classList.toggle('text-[#8897ad]', nilai === '');
+                    label.classList.toggle('text-[#3d444e]', nilai !== '');
+                }
+
+                opsi.forEach((lain) => lain.setAttribute('aria-selected', String(lain === baris)));
+
+                buka(false);
+                trigger.focus({ preventScroll: true });
+
+                // Dropdown isian: pemanggil mendengarkannya seperti <select>.
+                // Menu aksi: pemanggil mendengarkan `pilih` dari pemicunya.
+                if (input) {
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                } else {
+                    trigger.dispatchEvent(new CustomEvent('pilih', { detail: { nilai, baris }, bubbles: true }));
+                }
+            };
+
+            // Klik pemicu membuka bila sedang tertutup, dan menutup bila terbuka.
+            trigger.addEventListener('click', () => buka(item.dataset.pilihTerbuka === undefined));
+
+            opsi.forEach((baris) => baris.addEventListener('click', () => pilih(baris)));
+
+            trigger.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') buka(false);
+
+                // Panah bawah dari pemicu langsung masuk ke baris pertama.
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    buka(true);
+                    opsi[0]?.focus({ preventScroll: true });
+                }
+            });
+
+            // Panah atas/bawah memindahkan sorotan antar baris.
+            panel.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+
+                event.preventDefault();
+
+                const posisi = opsi.indexOf(document.activeElement);
+                const tujuan = event.key === 'ArrowDown' ? posisi + 1 : posisi - 1;
+
+                (opsi[tujuan] ?? opsi[posisi >= 0 ? posisi : 0])?.focus({ preventScroll: true });
+            });
+        });
+
+        // Satu pendengar untuk seluruh halaman: klik di luar panel menutupnya.
+        // Panel yang memuat elemen yang diklik dibiarkan — penanganan pada
+        // tombolnya sendiri yang menutup.
+        document.addEventListener('click', (event) => {
+            dropdown.forEach((item) => {
+                if (!item.contains(event.target)) tutup(item);
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') tutupSemua();
+        });
+    };
+
+    let jumlahKunciScroll = 0;
+    let posisiScrollTerkunci = 0;
+
+    /**
      * Kunci scroll halaman selama modal terbuka.
      *
      * Wajib dipanggil setiap modal dibuka dan `unlockScroll` saat ditutup, supaya
@@ -176,9 +399,6 @@
      * padding-right selebar scrollbar agar konten tidak melompat ke kanan.
      * Memakai penghitung supaya modal bertumpuk tidak saling membuka kunci.
      */
-    let jumlahKunciScroll = 0;
-    let posisiScrollTerkunci = 0;
-
     shared.lockScroll = function lockScroll() {
         if (jumlahKunciScroll === 0) {
             posisiScrollTerkunci = window.scrollY;
@@ -208,5 +428,8 @@
         window.scrollTo(0, posisiScrollTerkunci);
     };
 
-    document.addEventListener('DOMContentLoaded', () => shared.initTabs());
+    document.addEventListener('DOMContentLoaded', () => {
+        shared.initTabs();
+        shared.initPilih();
+    });
 })();

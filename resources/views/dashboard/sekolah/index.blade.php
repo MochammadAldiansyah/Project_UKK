@@ -13,45 +13,8 @@
 
     Props dari SekolahDashboardController:
     - $ringkasan : total_siswa, jumlah_kelas, sudah_mitra, belum_mitra
-    - $kelas     : LengthAwarePaginator ringkasan per kelas
+    - $kelas     : LengthAwarePaginator daftar kelas
 --}}
-@php
-    // Warna kartu mengikuti spesifikasi desain.
-    $kartu = [
-        [
-            'label' => 'Total Siswa',
-            'nilai' => $ringkasan['total_siswa'],
-            'unit' => 'Siswa',
-            'ikon' => 'sekolah/total-siswa.svg',
-            'bg' => 'bg-[#e9effd]',
-            'tile' => 'bg-[#2563eb]',
-        ],
-        [
-            'label' => 'Jumlah Kelas',
-            'nilai' => $ringkasan['jumlah_kelas'],
-            'unit' => 'Kelas',
-            'ikon' => 'sekolah/jumlah-kelas.svg',
-            'bg' => 'bg-[#ffe3fc]',
-            'tile' => 'bg-[#eb25d7]',
-        ],
-        [
-            'label' => 'Sudah Punya Mitra',
-            'nilai' => $ringkasan['sudah_mitra'],
-            'unit' => 'Siswa',
-            'ikon' => 'perusahaan/stat-hadir.svg',
-            'bg' => 'bg-[#e6fcee]',
-            'tile' => 'bg-[#00df52]',
-        ],
-        [
-            'label' => 'Belum Punya Mitra',
-            'nilai' => $ringkasan['belum_mitra'],
-            'unit' => 'Siswa',
-            'ikon' => 'perusahaan/stat-alpha.svg',
-            'bg' => 'bg-[#fde6e6]',
-            'tile' => 'bg-[#ee0202]',
-        ],
-    ];
-@endphp
 
 @section('content')
     <div class="flex flex-col gap-8 font-inter">
@@ -62,12 +25,7 @@
         ])
 
         {{-- Empat kartu ringkasan --}}
-        <section class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ($kartu as $item)
-                <x-stat-card :label="$item['label']" :nilai="$item['nilai']" :unit="$item['unit']"
-                    :ikon="$item['ikon']" :bg="$item['bg']" :tile="$item['tile']" />
-            @endforeach
-        </section>
+        @include('dashboard.sekolah.partials.kartu-ringkasan', ['ringkasan' => $ringkasan])
 
         {{-- Ringkasan Kelas --}}
         <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
