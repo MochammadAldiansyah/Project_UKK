@@ -20,14 +20,6 @@
     const JEDA_EMAIL = 350;
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Filter tingkat langsung menyaring begitu pilihan diambil. Dropdown
-        // pilih memancarkan `change` dari input tersembunyinya, jadi yang
-        // didengarkan adalah formnya — penanda itu memang dipasang di form.
-        // Kolom pencarian tetap dikirim saat Enter ditekan.
-        document.querySelector('[data-kelas-filter]')?.addEventListener('change', (event) => {
-            if (event.target.name === 'tingkat') event.currentTarget.submit();
-        });
-
         const modal = document.querySelector('[data-kelas-modal]');
         if (!modal) return;
 

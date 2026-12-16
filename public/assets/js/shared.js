@@ -271,6 +271,35 @@
     };
 
     /**
+     * Menyalakan form pencarian dan penyaringan (`[data-kelas-filter]`).
+     *
+     * Dipakai halaman Kelola Kelas dan Detail Kelas, yang keduanya memakai form
+     * GET dengan pola markup yang sama:
+     * - memilih nilai pada dropdown penyaring langsung mengirim form;
+     * - menekan Enter di kolom pencarian juga mengirim form.
+     *
+     * Nilai pencarian dan penyaring ikut terkirim bersamaan karena keduanya
+     * berada pada form yang sama, jadi hasilnya selalu gabungan keduanya.
+     */
+    shared.initFilter = function initFilter() {
+        const form = document.querySelector('[data-kelas-filter]');
+        if (!form) return;
+
+        // Dropdown memancarkan event `change` dari inputnya. Kolom pencarian
+        // tidak, jadi ia tidak memicu pengiriman saat diketik.
+        form.addEventListener('change', (event) => {
+            if (event.target.matches('select, [data-pilih-value]')) form.submit();
+        });
+
+        form.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.matches('input[type="search"]')) {
+                event.preventDefault();
+                form.submit();
+            }
+        });
+    };
+
+    /**
      * Menyalakan seluruh dropdown pilihan bergaya desain pada halaman.
      *
      * Kontrak markup (lihat `components/dropdown-pilih.blade.php`):
@@ -462,6 +491,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         shared.initTabs();
+        shared.initFilter();
         shared.initPilih();
     });
 })();

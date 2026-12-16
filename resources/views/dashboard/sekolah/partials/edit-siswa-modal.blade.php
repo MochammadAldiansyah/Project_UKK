@@ -2,7 +2,12 @@
     Modal "Edit Siswa" (desain 461x348).
 
     Dibuka dari menu aksi per baris tabel. Nama dan NISN diisi lebih dulu oleh
-    detail-kelas.js dari data baris yang bersangkutan, lalu modalnya dibuka.
+    detail-kelas.js dari data baris yang bersangkutan, lalu modalnya dibuka;
+    alamat tujuannya juga diatur JS ke siswa yang dipilih.
+
+    Email akun sengaja tidak dapat diubah di sini: alamat itu dipakai siswa
+    untuk login, dan mengubahnya setiap kali nama dikoreksi akan membuat siswa
+    kehilangan akses.
 --}}
 @php
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
@@ -15,8 +20,17 @@
 @endphp
 
 <div id="edit-siswa-modal" role="dialog" aria-modal="true" aria-labelledby="edit-siswa-judul"
-    data-siswa-edit class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-    <div tabindex="-1" class="{{ $kartu }} gap-6 focus:outline-none">
+    data-siswa-edit @if (old('_form') === 'edit-siswa') data-galat-isian @endif
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <form method="POST" data-siswa-form tabindex="-1" class="{{ $kartu }} gap-6 focus:outline-none"
+        action="{{ old('siswa_id') ? route('sekolah.siswa.update', [$kelas, old('siswa_id')]) : '' }}">
+        @csrf
+        @method('PUT')
+
+        {{-- Siswa yang sedang diedit. Dikirim balik saat validasi gagal supaya
+             modal yang dibuka kembali tetap mengarah ke siswa yang sama. --}}
+        <input type="hidden" name="siswa_id" value="{{ old('siswa_id') }}" data-siswa-id>
+
         <div class="relative flex flex-col gap-4">
             <p id="edit-siswa-judul" class="{{ $judul }}">Edit Siswa</p>
             <button type="button" data-modal-close
@@ -31,20 +45,27 @@
         <div class="flex flex-col gap-6">
             <div class="flex flex-col gap-4">
                 <label for="edit-siswa-nama" class="{{ $label }}">Nama Lengkap Siswa</label>
-                <input id="edit-siswa-nama" name="nama" data-siswa-edit-nama type="text"
+                <input id="edit-siswa-nama" name="nama" data-siswa-edit-nama type="text" value="{{ old('nama') }}"
                     placeholder="Tulis nama lengkap siswa" autocomplete="off" class="{{ $isian }}">
+                @error('nama')
+                    <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="edit-siswa-nisn" class="{{ $label }}">NISN</label>
                 <input id="edit-siswa-nisn" name="nisn" data-siswa-edit-nisn type="text" inputmode="numeric"
-                    maxlength="20" placeholder="Tulis nisn siswa" autocomplete="off" class="{{ $isian }}">
+                    maxlength="20" value="{{ old('nisn') }}" placeholder="Tulis nisn siswa" autocomplete="off"
+                    class="{{ $isian }}">
+                @error('nisn')
+                    <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
         <div class="flex items-center gap-[15px]">
             <button type="button" data-modal-close class="{{ $tombolSekunder }}">Batal</button>
-            <button type="button" class="{{ $tombolUtama }}">Simpan Perubahan</button>
+            <button type="submit" class="{{ $tombolUtama }}">Simpan Perubahan</button>
         </div>
-    </div>
+    </form>
 </div>

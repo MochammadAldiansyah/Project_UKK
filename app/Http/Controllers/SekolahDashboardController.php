@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Sekolah\SaveKelasRequest;
+use App\Http\Requests\Sekolah\StoreSiswaRequest;
+use App\Http\Requests\Sekolah\UpdateKelasRequest;
+use App\Http\Requests\Sekolah\UpdatePembimbingRequest;
+use App\Http\Requests\Sekolah\UpdateSiswaRequest;
 use App\Models\Kelas;
+use App\Models\User;
 use App\Services\SekolahDashboardService;
 use App\Services\SekolahKelasService;
+use App\Services\SekolahSiswaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,14 +26,16 @@ use Illuminate\View\View;
  * Ringkasan Kelas), Kelola Kelas beserta penambahan kelas, detail satu kelas,
  * serta Surat Pengantar.
  *
- * Dua service dipakai sesuai tugasnya: `SekolahDashboardService` menyusun angka
- * ringkasan siswa, `SekolahKelasService` mengurus data induk kelas.
+ * Tiga service dipakai sesuai tugasnya: `SekolahDashboardService` menyusun angka
+ * ringkasan siswa, `SekolahKelasService` mengurus data induk kelas beserta
+ * pembimbingnya, dan `SekolahSiswaService` mengurus siswa di dalam satu kelas.
  */
 class SekolahDashboardController extends Controller
 {
     public function __construct(
         private readonly SekolahDashboardService $dashboardService,
-        private readonly SekolahKelasService $kelasService
+        private readonly SekolahKelasService $kelasService,
+        private readonly SekolahSiswaService $siswaService
     ) {}
 
     /**
@@ -73,6 +81,135 @@ class SekolahDashboardController extends Controller
         return redirect()
             ->route('sekolah.kelas')
             ->with('berhasil', 'Kelas baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Menyimpan perubahan popup "Edit Detail Kelas".
+     */
+    public function kelasUpdate(UpdateKelasRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $this->kelasService->ubah($kelas, $request->validated());
+
+        return $this->kembaliKeDetail($kelas, 'Data kelas berhasil diperbarui.');
+    }
+
+    /**
+     * Menyimpan perubahan popup "Ganti Pembimbing" dan "Edit Detail Pembimbing".
+     */
+    public function pembimbingUpdate(UpdatePembimbingRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $this->kelasService->ubahPembimbing($kelas, $request->validated());
+
+        return $this->kembaliKeDetail($kelas, 'Data pembimbing berhasil diperbarui.');
+    }
+
+    /**
+     * Popup "Tambah Siswa": membuat akun siswa dan menempatkannya di kelas ini.
+     */
+    public function siswaStore(StoreSiswaRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $siswa = $this->siswaService->tambah($kelas, $request->validated());
+
+        return $this->kembaliKeDetail($kelas, "Siswa {$siswa->name} berhasil ditambahkan dengan akun {$siswa->email}.");
+    }
+
+    /**
+     * Menyimpan perubahan popup "Edit Siswa".
+     */
+    public function siswaUpdate(UpdateSiswaRequest $request, Kelas $kelas, User $siswa): RedirectResponse
+    {
+        $this->pastikanSiswaKelas($kelas, $siswa);
+
+        $this->siswaService->ubah($siswa, $kelas, $request->validated());
+
+        return $this->kembaliKeDetail($kelas, 'Data siswa berhasil diperbarui.');
+    }
+
+    /**
+     * Menghapus siswa setelah dikonfirmasi pada popup hapus.
+     */
+    public function siswaDestroy(Kelas $kelas, User $siswa): RedirectResponse
+    {
+        $this->pastikanSiswaKelas($kelas, $siswa);
+
+        $this->siswaService->hapus($siswa);
+
+        return $this->kembaliKeDetail($kelas, "Siswa {$siswa->name} berhasil dihapus.");
+    }
+
+    /**
+     * Mengatur ulang kata sandi akun siswa menjadi kata sandi awal kelasnya.
+     *
+     * Aksi ini mengubah kredensial login, jadi isian `konfirmasi` dari form
+     * reset sandi wajib dicentang — bukan sekadar tombol yang bisa tertekan
+     * tidak sengaja.
+     */
+    public function siswaResetSandi(Request $request, Kelas $kelas, User $siswa): RedirectResponse
+    {
+        $this->pastikanSiswaKelas($kelas, $siswa);
+
+        $request->validate(
+            ['konfirmasi' => ['accepted']],
+            ['konfirmasi.accepted' => 'Centang konfirmasi sebelum mengatur ulang kata sandi.']
+        );
+
+        $this->siswaService->resetSandi($siswa, $kelas);
+
+        return $this->kembaliKeDetail(
+            $kelas,
+            "Kata sandi {$siswa->name} diatur ulang. Sandi awalnya sama dengan kata sandi kelas ini."
+        );
+    }
+
+    /**
+     * Data popup "Detail Siswa" dalam bentuk JSON.
+     *
+     * Datanya diambil dari sumber yang sama dengan halaman Profil Siswa, sehingga
+     * yang dilihat sekolah selalu sama dengan yang diisi siswanya.
+     */
+    public function siswaDetail(Kelas $kelas, User $siswa): JsonResponse
+    {
+        $this->pastikanSiswaKelas($kelas, $siswa);
+
+        return response()->json($this->siswaService->detail($siswa));
+    }
+
+    /**
+     * Kembali ke halaman Detail Kelas dengan pesan berhasil.
+     */
+    private function kembaliKeDetail(Kelas $kelas, string $pesan): RedirectResponse
+    {
+        return redirect()
+            ->route('sekolah.kelas.detail', $kelas)
+            ->with('berhasil', $pesan);
+    }
+
+    /**
+     * Menolak siswa yang bukan anggota kelas pada URL.
+     *
+     * Tanpa pemeriksaan ini, id siswa mana pun bisa ditempelkan ke alamat kelas
+     * lain sehingga satu kelas dapat mengubah atau menghapus siswa kelas lain.
+     * Siswa yang tidak punya baris profil dianggap bukan anggota kelas mana pun.
+     */
+    private function pastikanSiswaKelas(Kelas $kelas, User $siswa): void
+    {
+        abort_unless($siswa->siswaProfile?->kelas === $kelas->nama, 404);
+    }
+
+    /**
+     * Pratinjau email akun siswa dari nama yang sedang diketik.
+     *
+     * Sama seperti email pembimbing, aturannya hanya ada di server
+     * (`EmailSiswa`) supaya alamat pada form tidak mungkin berbeda dengan yang
+     * benar-benar tersimpan — termasuk tambahan angka bila sudah terpakai.
+     */
+    public function emailSiswa(Request $request): JsonResponse
+    {
+        $nama = $request->string('nama')->toString();
+
+        return response()->json([
+            'email' => trim($nama) === '' ? '' : $this->siswaService->emailTersedia($nama),
+        ]);
     }
 
     /**

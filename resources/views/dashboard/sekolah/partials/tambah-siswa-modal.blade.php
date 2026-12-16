@@ -1,8 +1,14 @@
 {{--
     Modal "Tambah Siswa" (desain 461x480).
 
-    Email akun siswa dibuat sistem dari nama, jadi isiannya hanya pratinjau —
-    tidak bisa diketik dan belum berisi apa pun sampai data disimpan.
+    Dikirim sebagai POST biasa (bukan JSON) karena halaman ini memakai alur
+    redirect: setelah tersimpan, daftar siswa dan kartu statistiknya ikut
+    terbarui. Bila validasi gagal, modal dibuka kembali oleh detail-kelas.js
+    sehingga isian yang sudah diketik tidak hilang.
+
+    Email akun dibuat sistem dari nama siswa (`EmailSiswa`), jadi isiannya hanya
+    pratinjau: nilainya diambil dari server saat nama diketik dan tidak bisa
+    diubah, karena alamat itulah yang benar-benar dipakai saat menyimpan.
 --}}
 @php
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
@@ -22,8 +28,13 @@
 @endphp
 
 <div id="tambah-siswa-modal" role="dialog" aria-modal="true" aria-labelledby="tambah-siswa-judul"
+    data-siswa-tambah data-email-url="{{ route('sekolah.email-siswa') }}"
+    @if (old('_form') === 'tambah-siswa') data-galat-isian @endif
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-    <div tabindex="-1" class="{{ $kartu }} gap-6 focus:outline-none">
+    <form method="POST" action="{{ route('sekolah.siswa.store', $kelas) }}" tabindex="-1"
+        class="{{ $kartu }} gap-6 focus:outline-none">
+        @csrf
+
         <div class="relative flex flex-col gap-4">
             <p id="tambah-siswa-judul" class="{{ $judul }}">Tambah Siswa</p>
             <button type="button" data-modal-close
@@ -38,19 +49,26 @@
         <div class="flex flex-col gap-6">
             <div class="flex flex-col gap-4">
                 <label for="siswa-nama" class="{{ $label }}">Nama Lengkap Siswa</label>
-                <input id="siswa-nama" name="nama" type="text" placeholder="Tulis nama lengkap siswa"
-                    autocomplete="off" class="{{ $isian }}">
+                <input id="siswa-nama" name="nama" data-siswa-nama type="text" value="{{ old('nama') }}"
+                    placeholder="Tulis nama lengkap siswa" autocomplete="off" class="{{ $isian }}">
+                @error('nama')
+                    <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="siswa-nisn" class="{{ $label }}">NISN</label>
                 <input id="siswa-nisn" name="nisn" type="text" inputmode="numeric" maxlength="20"
-                    placeholder="Tulis nisn siswa" autocomplete="off" class="{{ $isian }}">
+                    value="{{ old('nisn') }}" placeholder="Tulis nisn siswa" autocomplete="off"
+                    class="{{ $isian }}">
+                @error('nisn')
+                    <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="siswa-email" class="{{ $label }}">Email akun (Dibuat otomatis)</label>
-                <input id="siswa-email" type="email" readonly tabindex="-1"
+                <input id="siswa-email" data-siswa-email type="email" readonly tabindex="-1"
                     placeholder="{{ $contohEmail }}" class="{{ $emailOtomatis }}">
                 <p class="text-xs text-[#6d798a]">Email dan kata sandi sementara dibuat sistem setelah disimpan.</p>
             </div>
@@ -58,7 +76,7 @@
 
         <div class="flex items-center gap-[15px]">
             <button type="button" data-modal-close class="{{ $tombolSekunder }}">Batal</button>
-            <button type="button" class="{{ $tombolUtama }}">Tambah Siswa</button>
+            <button type="submit" class="{{ $tombolUtama }}">Tambah Siswa</button>
         </div>
-    </div>
+    </form>
 </div>

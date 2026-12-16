@@ -48,6 +48,13 @@
             'breadcrumb' => ['Kelola Kelas', $kelas->nama],
         ])
 
+        @if (session('berhasil'))
+            <p role="status"
+                class="rounded-lg border border-[#c7ecd4] bg-[#e6fcee] px-4 py-3 text-sm font-medium text-[#15803d]">
+                {{ session('berhasil') }}
+            </p>
+        @endif
+
         <a href="{{ route('sekolah.kelas') }}"
             class="inline-flex w-fit items-center gap-2 text-sm font-normal text-[#3d444e]">
             <img src="{{ asset('assets/image/lowongan/icon-arrow-left.svg') }}" alt="" class="size-[18px] shrink-0">
@@ -149,11 +156,13 @@
     </div>
 
     @include('dashboard.sekolah.partials.detail-kelas-modal', ['kelas' => $kelas, 'pembimbing' => $pembimbing])
-    @include('dashboard.sekolah.partials.pembimbing-form-modal')
-    @include('dashboard.sekolah.partials.tambah-siswa-modal')
+    @include('dashboard.sekolah.partials.pembimbing-form-modal', ['kelas' => $kelas])
+    @include('dashboard.sekolah.partials.tambah-siswa-modal', ['kelas' => $kelas])
     @include('dashboard.sekolah.partials.edit-kelas-modal', ['kelas' => $kelas])
-    @include('dashboard.sekolah.partials.edit-siswa-modal')
+    @include('dashboard.sekolah.partials.edit-siswa-modal', ['kelas' => $kelas])
     @include('dashboard.sekolah.partials.hapus-siswa-modal')
+    @include('dashboard.sekolah.partials.reset-sandi-modal')
+    @include('dashboard.sekolah.partials.detail-siswa-modal')
 @endsection
 
 @push('scripts')

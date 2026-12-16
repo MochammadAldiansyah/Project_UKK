@@ -106,7 +106,15 @@ Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(
     Route::get('/kelas', [SekolahDashboardController::class, 'kelasIndex'])->name('sekolah.kelas');
     Route::post('/kelas', [SekolahDashboardController::class, 'kelasStore'])->name('sekolah.kelas.store');
     Route::get('/email-pembimbing', [SekolahDashboardController::class, 'emailPembimbing'])->name('sekolah.email-pembimbing');
-    Route::get('/kelas/{kelas}', [SekolahDashboardController::class, 'kelas'])->name('sekolah.kelas.detail');
+    Route::get('/email-siswa', [SekolahDashboardController::class, 'emailSiswa'])->name('sekolah.email-siswa');
+    Route::get('/kelas/{kelas}', [SekolahDashboardController::class, 'kelas'])->whereNumber('kelas')->name('sekolah.kelas.detail');
+    Route::put('/kelas/{kelas}', [SekolahDashboardController::class, 'kelasUpdate'])->whereNumber('kelas')->name('sekolah.kelas.update');
+    Route::put('/kelas/{kelas}/pembimbing', [SekolahDashboardController::class, 'pembimbingUpdate'])->whereNumber('kelas')->name('sekolah.pembimbing.update');
+    Route::post('/kelas/{kelas}/siswa', [SekolahDashboardController::class, 'siswaStore'])->whereNumber('kelas')->name('sekolah.siswa.store');
+    Route::put('/kelas/{kelas}/siswa/{siswa}', [SekolahDashboardController::class, 'siswaUpdate'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.update');
+    Route::delete('/kelas/{kelas}/siswa/{siswa}', [SekolahDashboardController::class, 'siswaDestroy'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.destroy');
+    Route::post('/kelas/{kelas}/siswa/{siswa}/reset-sandi', [SekolahDashboardController::class, 'siswaResetSandi'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.reset-sandi');
+    Route::get('/kelas/{kelas}/siswa/{siswa}', [SekolahDashboardController::class, 'siswaDetail'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.detail');
     Route::get('/surat-pengantar', [SekolahDashboardController::class, 'suratPengantar'])->name('sekolah.surat-pengantar');
     Route::view('/surat-pengantar/preview', 'dashboard.sekolah.surat-preview')
         ->name('sekolah.surat-pengantar.preview');
