@@ -2,28 +2,20 @@
 
 @section('page_title', 'Surat Pengantar')
 
-{{--
-    Surat Pengantar: siswa yang sudah punya mitra PKL beserta perusahaannya.
-
-    Surat pengantar ditujukan untuk siswa yang sudah ditempatkan, jadi tabelnya
-    hanya memuat siswa dengan `perusahaan_id` terisi — bukan seluruh siswa.
-
-    Props dari SekolahDashboardController:
-    - $siswa : LengthAwarePaginator siswa siap surat
---}}
 @php
-    // ponytail: isi kartu Pengaturan Surat dan kop masih teks tetap (slicing).
-    // Angkat ke kolom/konfigurasi sekolah begitu backend pengaturan surat ada.
+    // ponytail: isi kartu Pengaturan Surat masih teks tetap (slicing). Angkat ke
+    // kolom/konfigurasi sekolah begitu backend pengaturan surat ada.
     $penandatanganan = 'Tirta Mandira S.Si, Mpd';
     $formatNomor = 'Teknologi Informasi';
-    $kop = [
-        'yayasan' => 'YAYASAN PENDIDIKAN NUSANTARA',
-        'sekolah' => 'SMK ANTARTIKA 1 SIDOARJO',
-        'jenjang' => 'Sekolah Menengah Kejuruan',
-        'alamat' => 'Jl. Raya Juanda No. 123, Sidoarjo 61253',
-        'telepon' => '(031) 8967 530',
-        'email' => 'info@smkantartika.sch.id',
+    $nomorSurat = [
+        'Nomor Urut' => '01',
+        'Kode Surat' => 'SP-PKL',
+        'Kode Sekolah' => 'SMK-ANT1',
+        'Bulan (Romawi)' => 'XII',
+        'Tahun' => '2026',
     ];
+    // Isian formulir memakai kotak 42px dengan sudut 8px, sesuai desain.
+    $isianSurat = 'h-[42px] rounded-lg border border-[#8897ad] px-4 text-sm text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none';
 @endphp
 
 @section('content')
@@ -34,130 +26,166 @@
             'breadcrumb' => ['Surat Pengantar'],
         ])
 
-        {{-- Pengaturan surat & pratinjau kop --}}
+        {{-- Pengaturan Surat: dua keadaan pada kartu yang sama — ringkasan
+             (bawaan) dan formulirnya. Tombol kuning menukar keduanya di tempat,
+             bukan membuka modal, sesuai desain. --}}
         <section
-            class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
-            <div class="flex items-start justify-between gap-4">
-                <h2 class="flex items-center gap-2 text-xl font-bold text-[#233b56]">
-                    Pengaturan Surat
-                    <img src="{{ asset('assets/image/lowongan/icon-circle-check-fill.svg') }}" alt=""
-                        class="size-[19px]" width="19" height="19">
-                </h2>
+            class="rounded-[15px] border border-[#e0e7f0] bg-white shadow-[0px_3px_12px_0px_#0f26520d]"
+            data-surat-pengaturan>
+            <div class="flex flex-col gap-[14px] p-[18px]" data-surat-tampilan>
+                <div class="flex items-start gap-[14px]">
+                    <div class="flex flex-1 items-center gap-2 overflow-hidden">
+                        <h2 class="text-[18px] leading-[23px] font-bold text-[#172640]">Pengaturan Surat</h2>
+                        <img src="{{ asset('assets/image/lowongan/icon-circle-check-fill.svg') }}" alt=""
+                            class="size-5 shrink-0" width="20" height="20">
+                    </div>
 
-                <button type="button"
-                    class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]">
-                    <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="Ubah pengaturan surat"
-                        class="size-6" width="24" height="24">
-                </button>
-            </div>
-
-            <hr class="mt-4 border-[#e6ebf2]">
-
-            <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <dt class="text-[15px] font-semibold text-[#3d444e]">Penandatanganan</dt>
-                    <dd class="mt-1 text-[15px] text-[#667182]">{{ $penandatanganan }}</dd>
+                    <button type="button" data-surat-ubah
+                        class="flex shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] p-2 transition-colors hover:bg-[#e69d00]"
+                        aria-label="Ubah pengaturan surat">
+                        <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-6"
+                            width="24" height="24">
+                    </button>
                 </div>
-                <div>
-                    <dt class="text-[15px] font-semibold text-[#3d444e]">Format Nomor</dt>
-                    <dd class="mt-1 text-[15px] text-[#667182]">{{ $formatNomor }}</dd>
-                </div>
-            </dl>
 
-            <p class="mt-5 text-[15px] font-semibold text-[#3d444e]">Preview Kop Surat</p>
+                <div class="h-px w-full bg-[#e9eef5]"></div>
 
-            {{-- Kop surat --}}
-            <div class="mt-3 flex flex-col gap-5 lg:flex-row lg:items-center">
-                <img src="{{ asset('assets/image/sekolah/logo-antartika.png') }}" alt="Logo {{ $kop['sekolah'] }}"
-                    class="h-[110px] w-[122px] shrink-0 object-contain" width="122" height="110">
-
-                <div class="border-b-0 border-[#b5c3d3] lg:min-h-[110px] lg:border-l lg:pl-6">
-                    <p class="text-[15px] font-bold tracking-[0.16em] text-[#2f4e72]">{{ $kop['yayasan'] }}</p>
-                    <p class="mt-1 text-[26px] leading-tight font-extrabold text-[#082444] sm:text-[34px]">
-                        {{ $kop['sekolah'] }}</p>
-                    <p class="mt-1 text-[17px] font-semibold text-[#3d4e65]">{{ $kop['jenjang'] }}</p>
-
-                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] font-semibold text-[#0b2545]">
-                        <span class="flex items-center gap-2">
-                            <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt="" class="size-[18px]"
-                                width="18" height="18">
-                            {{ $kop['alamat'] }}
-                        </span>
-                        <span class="hidden h-5 w-px bg-[#9fb2c8] lg:block"></span>
-                        <span class="flex items-center gap-2">
-                            <img src="{{ asset('assets/image/sekolah/icon-phone.svg') }}" alt="" class="size-[18px]"
-                                width="18" height="18">
-                            {{ $kop['telepon'] }}
-                        </span>
-                        <span class="hidden h-5 w-px bg-[#9fb2c8] lg:block"></span>
-                        <span class="flex items-center gap-2">
-                            <img src="{{ asset('assets/image/sekolah/icon-mail.svg') }}" alt="" class="size-[18px]"
-                                width="18" height="18">
-                            {{ $kop['email'] }}
-                        </span>
+                {{-- Ringkasan hanya menampilkan dua kolom; rincian nomor surat
+                     ada di formulirnya. Kolom kanan mulai di tengah kartu. --}}
+                <div class="flex flex-wrap gap-[14px]">
+                    <div class="flex min-w-[140px] flex-col gap-1.5 text-[16px] leading-[19px] sm:w-[calc(50%-7px)]">
+                        <p class="font-medium text-[#3d444e]">Penandatanganan</p>
+                        <p class="tracking-[0.16px] text-[#667182]">{{ $penandatanganan }}</p>
+                    </div>
+                    <div class="flex min-w-[140px] flex-col gap-1.5 text-[16px] leading-[19px] sm:w-[calc(50%-7px)]">
+                        <p class="font-medium text-[#3d444e]">Format Nomor</p>
+                        <p class="tracking-[0.16px] text-[#667182]">{{ $formatNomor }}</p>
                     </div>
                 </div>
 
-                <p
-                    class="shrink-0 self-start rounded-xl bg-[#e0e9f3] px-4 py-2 text-[15px] leading-6 font-bold text-[#1d4ed8] italic lg:self-center">
-                    Berkompeten<br>Berkarakter, Berprestasi
-                </p>
+                <p class="text-[16px] leading-[19px] font-medium text-[#3d444e]">Preview Kop Surat</p>
+
+                {{-- Kop diberi jeda 20px kiri-kanan supaya lebarnya 1113px,
+                     sama dengan desain. --}}
+                <a href="{{ route('sekolah.surat-pengantar.preview') }}"
+                    class="mt-5 block w-full px-5 pb-6"
+                    aria-label="Pratinjau kop surat sekolah">
+                    <img src="{{ asset('assets/image/sekolah/kop-surat.png') }}"
+                        alt="Kop surat sekolah" class="w-full" width="891" height="135">
+                </a>
             </div>
 
-            {{-- Garis ganda pemisah kop --}}
-            <div class="mt-5 space-y-[3px]">
-                <div class="h-[3px] bg-[#10406e]"></div>
-                <div class="h-[2px] bg-[#10406e]"></div>
+            {{-- Formulir pengaturan surat (desain 1198x576). Isian 42px, jarak
+                 antar-baris 14px, padding 18px, kolom nomor berjarak 22px.
+                 Belum ada endpoint penyimpanannya, jadi "Simpan" belum
+                 mengirim apa pun. --}}
+            <div class="hidden flex-col gap-[14px] p-[18px]" data-surat-form>
+                <div class="flex items-start gap-[14px]">
+                    <div class="flex flex-1 items-center gap-2 overflow-hidden">
+                        <h2 data-surat-judul tabindex="-1"
+                            class="text-[18px] leading-[23px] font-bold text-[#172640] focus:outline-none">Atur Pengaturan Surat Pengantar
+                        </h2>
+                        <img src="{{ asset('assets/image/lowongan/icon-circle-outline.svg') }}" alt=""
+                            class="size-5 shrink-0" width="20" height="20">
+                    </div>
+
+                    <button type="button" data-surat-batal
+                        class="flex size-6 shrink-0 cursor-pointer items-center justify-center"
+                        aria-label="Tutup pengaturan surat">
+                        <img src="{{ asset('assets/image/perusahaan/icon-close.svg') }}" alt="" class="size-6"
+                            width="24" height="24">
+                    </button>
+                </div>
+
+                <div class="-mx-[18px] h-px bg-[#e9eef5]"></div>
+
+                <div class="flex flex-col gap-[14px] text-base leading-[19px]">
+                    <label for="surat-penandatanganan" class="font-medium text-[#3d444e]">Penandatanganan</label>
+                    <input id="surat-penandatanganan" name="penandatanganan" type="text"
+                        value="{{ $penandatanganan }}" placeholder="Tulis Nama" class="{{ $isianSurat }}">
+                </div>
+
+                <div class="flex flex-wrap gap-[22px]">
+                    @foreach ($nomorSurat as $label => $nilai)
+                        @php($slug = Str::slug($label))
+                        <div class="flex min-w-[140px] flex-1 flex-col gap-[14px] text-base leading-[19px]">
+                            <label for="surat-{{ $slug }}" class="font-medium text-[#3d444e]">{{ $label }}</label>
+                            <input id="surat-{{ $slug }}" name="{{ $slug }}" type="text"
+                                value="{{ $nilai }}" placeholder="Contoh : {{ $nilai }}"
+                                class="{{ $isianSurat }}">
+                        </div>
+                    @endforeach
+                </div>
+
+                <p class="text-[13px] leading-[17px] text-[#566984]">Nomor urut surat akan bertambah secara otomatis
+                    pada setiap surat baru yang diterbitkan.</p>
+
+                <p class="text-base leading-[19px] font-medium text-[#3d444e]">Kop Surat Sekolah</p>
+
+                <label for="surat-kop"
+                    class="flex min-h-[130px] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#2563eb] px-4 py-6 text-center">
+                    <img src="{{ asset('assets/image/icon/upload_image.svg') }}" alt="" class="h-6 w-9" width="36"
+                        height="24">
+                    <span class="text-sm text-[#3d444e]">Seret file Anda atau <span
+                            class="font-medium text-[#2563eb] underline">browse</span></span>
+                    <span class="text-sm text-[#6d798a]">Ukuran maksimal file 10 MB</span>
+                    <input id="surat-kop" name="kop" type="file" accept="image/jpeg,image/png" class="sr-only">
+                </label>
+
+                <div class="flex flex-col gap-[14px] text-[13px] leading-[17px] text-[#566984]">
+                    <p>Unggah kop surat sekolah dalam format persegi panjang (horizontal/landscape). Pastikan seluruh
+                        tulisan dan logo terlihat jelas serta tidak terpotong.</p>
+                    <p>Format: JPG, JPEG, PNG. Disarankan rasio 3:1.</p>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button"
+                        class="h-10 shrink-0 cursor-pointer rounded-lg bg-[#2563eb] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]">Simpan</button>
+                </div>
             </div>
         </section>
 
         {{-- Filter & unduh --}}
-        <section
-            class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
-            <div class="flex flex-col gap-4 xl:flex-row xl:items-end">
-                <div class="flex-1">
-                    <label for="surat-cari-siswa" class="text-[15px] font-semibold text-[#3d444e]">Cari Siswa</label>
-                    <div
-                        class="mt-2 flex h-11 items-center gap-2 rounded-lg border border-[#8897ad] px-4 focus-within:border-[#2563eb]">
-                        <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-4"
-                            width="16" height="16">
-                        <input id="surat-cari-siswa" type="search" placeholder="Cari Nama Siswa atau Perusahaan..."
-                            class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
-                    </div>
+        <section class="flex flex-col gap-3 rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_4px_14px_0px_#0f26520d]">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p class="w-full text-[16px] font-medium text-[#3d444e] sm:w-[calc(100%-388px)]">Cari Siswa</p>
+                <p class="hidden text-[16px] font-medium text-[#3d444e] sm:block sm:w-[181px]">Tingkat Kelas</p>
+                <p class="hidden text-[16px] font-medium text-[#3d444e] sm:block sm:w-[172px]">Kelas</p>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <label
+                    class="flex h-[46px] flex-1 items-center gap-2 rounded-lg border border-[#dde6f1] bg-[#f8fafd] px-4 focus-within:border-[#2563eb]">
+                    <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-4" width="16"
+                        height="16">
+                    <input id="surat-cari-siswa" type="search" placeholder="Cari Nama Siswa atau Perusahaan..."
+                        class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
+                </label>
+
+                <div class="relative shrink-0 sm:w-[181px]">
+                    <select id="surat-tingkat" aria-label="Tingkat Kelas"
+                        class="h-[46px] w-full cursor-pointer appearance-none rounded-lg border border-[#dde6f1] bg-[#f8fafd] pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
+                        <option>Tingkat XII</option>
+                        <option>Tingkat XI</option>
+                        <option>Tingkat X</option>
+                    </select>
+                    <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
+                        class="pointer-events-none absolute inset-y-0 right-3 my-auto size-4" width="16" height="16">
                 </div>
 
-                <div class="shrink-0">
-                    <label for="surat-tingkat" class="text-[15px] font-semibold text-[#3d444e]">Tingkat Kelas</label>
-                    <div class="relative mt-2">
-                        <select id="surat-tingkat"
-                            class="h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none xl:w-[196px]">
-                            <option>Tingkat XII</option>
-                            <option>Tingkat XI</option>
-                            <option>Tingkat X</option>
-                        </select>
-                        <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
-                            class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" width="16"
-                            height="16">
-                    </div>
-                </div>
-
-                <div class="shrink-0">
-                    <label for="surat-kelas" class="text-[15px] font-semibold text-[#3d444e]">Kelas</label>
-                    <div class="relative mt-2">
-                        <select id="surat-kelas"
-                            class="h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none xl:w-[196px]">
-                            <option>Semua Kelas</option>
-                        </select>
-                        <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
-                            class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" width="16"
-                            height="16">
-                    </div>
+                <div class="relative shrink-0 sm:w-[172px]">
+                    <select id="surat-kelas" aria-label="Kelas"
+                        class="h-[46px] w-full cursor-pointer appearance-none rounded-lg border border-[#dde6f1] bg-[#f8fafd] pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
+                        <option>Semua Kelas</option>
+                    </select>
+                    <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
+                        class="pointer-events-none absolute inset-y-0 right-3 my-auto size-4" width="16" height="16">
                 </div>
 
                 <button type="button"
-                    class="inline-flex h-11 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]">
-                    <img src="{{ asset('assets/image/sekolah/icon-download.svg') }}" alt="" class="size-6"
-                        width="24" height="24">
+                    class="inline-flex h-[46px] w-fit shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]">
+                    <img src="{{ asset('assets/image/sekolah/icon-download.svg') }}" alt="" class="size-6" width="24"
+                        height="24">
                     Unduh (Pdf)
                 </button>
             </div>
@@ -165,7 +193,11 @@
 
         {{-- Tabel siswa: di desain tabel tidak dibungkus kartu, langsung di bawah filter --}}
         <div>
-            <div class="overflow-x-auto">
+            {{-- `data-tabel-gulir` melepas overflow tabel selama menu aksi
+                 terbuka supaya panelnya tidak terpotong (lihat base.css).
+                 Alamat pratinjau dibaca surat-pengantar.js dari sini. --}}
+            <div class="overflow-x-auto" data-tabel-gulir
+                data-surat-pratinjau="{{ route('sekolah.surat-pengantar.preview') }}">
                 {{-- Lebar kolom mengikuti design (rasio 68/244/186/291/213/195 dari 1197px) --}}
                 <table class="w-full min-w-[900px] table-fixed border-collapse text-left text-sm">
                     <thead>
@@ -193,12 +225,24 @@
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['kelas'] ?: '-' }}</td>
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['perusahaan'] }}</td>
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['periode'] }}</td>
-                                <td class="border border-[#dadfe6] px-4 py-[8.5px] text-center">
-                                    <button type="button" aria-label="Aksi untuk {{ $baris['nama'] }}"
-                                        class="inline-flex h-[35px] w-[38px] cursor-pointer items-center justify-center rounded-lg bg-[#2563eb] transition-colors hover:bg-[#1d4ed8]">
-                                        <img src="{{ asset('assets/image/sekolah/icon-dots.svg') }}" alt=""
-                                            class="size-6" width="24" height="24">
-                                    </button>
+                                <td class="border border-[#dadfe6] px-4 py-[8.5px]">
+                                    <div class="flex justify-center">
+                                        {{-- Menu Lihat Detail / Unduh. Isinya ditangani
+                                             surat-pengantar.js lewat event `pilih`
+                                             yang dipancarkan pemicunya. --}}
+                                        <div data-surat-aksi data-nama="{{ $baris['nama'] }}">
+                                            <x-dropdown-pilih id="aksi-surat-{{ $baris['no'] }}" aksi
+                                                tampil="mengambang" lebarPanel="w-[158px]"
+                                                aria-label="Aksi untuk {{ $baris['nama'] }}"
+                                                :options="[
+                                                    'detail' => 'Lihat Detail',
+                                                    'unduh' => 'Unduh',
+                                                ]">
+                                                <img src="{{ asset('assets/image/sekolah/icon-dots.svg') }}" alt=""
+                                                    class="size-4" width="16" height="16">
+                                            </x-dropdown-pilih>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -232,3 +276,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/sekolah/surat-pengantar.js') }}"></script>
+@endpush

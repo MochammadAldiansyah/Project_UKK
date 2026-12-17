@@ -2,22 +2,6 @@
 
 @section('page_title', 'Detail Kelas')
 
-{{--
-    Detail satu kelas.
-
-    Susunan mengikuti desain: header halaman, tautan kembali, kartu informasi
-    kelas (berisi kartu pembimbing dan tiga kartu statistik), lalu toolbar
-    pencarian dan tabel siswa.
-
-    Seluruh angka berasal dari data nyata lewat
-    SekolahDashboardService::detailKelas(); tidak ada angka contoh di markup.
-    Kelas yang belum punya siswa wajar menampilkan 0.
-
-    Props dari SekolahDashboardController:
-    - $kelas     : App\Models\Kelas
-    - $statistik : total_siswa, sudah_mitra, belum_mitra
-    - $siswa     : LengthAwarePaginator siswa kelas ini
---}}
 @php
     $statistikKartu = [
         [
@@ -64,6 +48,13 @@
             'breadcrumb' => ['Kelola Kelas', $kelas->nama],
         ])
 
+        @if (session('berhasil'))
+            <p role="status"
+                class="rounded-lg border border-[#c7ecd4] bg-[#e6fcee] px-4 py-3 text-sm font-medium text-[#15803d]">
+                {{ session('berhasil') }}
+            </p>
+        @endif
+
         <a href="{{ route('sekolah.kelas') }}"
             class="inline-flex w-fit items-center gap-2 text-sm font-normal text-[#3d444e]">
             <img src="{{ asset('assets/image/lowongan/icon-arrow-left.svg') }}" alt="" class="size-[18px] shrink-0">
@@ -105,7 +96,6 @@
                 </button>
             </div>
 
-            {{-- Tiga kartu statistik --}}
             <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3">
                 @foreach ($statistikKartu as $item)
                     <x-stat-card :label="$item['label']" :nilai="$item['nilai']" unit="Siswa"
@@ -148,7 +138,7 @@
                     Ekspor Rekap
                 </button>
 
-                <button type="button"
+                <button type="button" data-modal-open="tambah-siswa-modal"
                     class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                     <img src="{{ asset('assets/image/perusahaan/icon-plus.svg') }}" alt="" class="size-5" width="22"
                         height="22">
@@ -166,6 +156,13 @@
     </div>
 
     @include('dashboard.sekolah.partials.detail-kelas-modal', ['kelas' => $kelas, 'pembimbing' => $pembimbing])
+    @include('dashboard.sekolah.partials.pembimbing-form-modal', ['kelas' => $kelas])
+    @include('dashboard.sekolah.partials.tambah-siswa-modal', ['kelas' => $kelas])
+    @include('dashboard.sekolah.partials.edit-kelas-modal', ['kelas' => $kelas])
+    @include('dashboard.sekolah.partials.edit-siswa-modal', ['kelas' => $kelas])
+    @include('dashboard.sekolah.partials.hapus-siswa-modal')
+    @include('dashboard.sekolah.partials.reset-sandi-modal')
+    @include('dashboard.sekolah.partials.detail-siswa-modal')
 @endsection
 
 @push('scripts')

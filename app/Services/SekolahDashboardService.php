@@ -104,6 +104,9 @@ class SekolahDashboardService
             ],
             'siswa' => $paginator->through(fn (User $siswa, int $index): array => [
                 'no' => $mulai + $index + 1,
+                // Dipakai aksi per baris (edit, reset sandi, hapus, detail) untuk
+                // menunjuk siswa yang bersangkutan.
+                'id' => $siswa->id,
                 'nama' => $siswa->name,
                 'nisn' => $siswa->nisn,
                 'email' => $siswa->email,

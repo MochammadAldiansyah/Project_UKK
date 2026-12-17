@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Kelas;
+use App\Models\SiswaProfile;
 use App\Models\User;
 use App\Support\EmailPembimbing;
 use App\Support\SekolahIdentitas;
@@ -96,6 +97,67 @@ class SekolahKelasService
                 'wali_email' => $guru->email,
                 'wali_user_id' => $guru->id,
             ]);
+        });
+    }
+
+    /**
+     * Mengubah nama dan deskripsi kelas.
+     *
+     * Nama kelas adalah kunci yang menghubungkan siswa ke kelasnya
+     * (`siswa_profiles.kelas`), jadi saat namanya berubah, seluruh siswa kelas
+     * ini ikut dipindahkan dalam transaksi yang sama. Tanpa itu, siswanya akan
+     * tertinggal pada nama lama dan jumlah siswa pada tabel jadi nol.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function ubah(Kelas $kelas, array $data): Kelas
+    {
+        return DB::transaction(function () use ($kelas, $data): Kelas {
+            $namaLama = $kelas->nama;
+            $namaBaru = (string) $data['nama'];
+
+            $kelas->update([
+                'nama' => $namaBaru,
+                'deskripsi' => $data['deskripsi'] ?? null,
+            ]);
+
+            if ($namaLama !== $namaBaru) {
+                SiswaProfile::query()
+                    ->where('kelas', $namaLama)
+                    ->update(['kelas' => $namaBaru]);
+            }
+
+            return $kelas;
+        });
+    }
+
+    /**
+     * Memperbarui data wali kelas pada kelas ini.
+     *
+     * Dua hal yang sengaja tidak dilakukan:
+     *
+     * - Email akun pembimbing tidak diubah, karena alamat itu dipakai gurunya
+     *   untuk login. Guru tetap memakai akun yang sama meski namanya dikoreksi.
+     * - Akun guru tidak dibuatkan bila kelas ini belum punya (`wali_user_id`
+     *   null, biasanya kelas hasil pemindahan data lama). Akun seperti itu hanya
+     *   lahir lewat "Tambah Kelas", sehingga kata sandinya diketahui sekolah.
+     *
+     * Nama pada akun guru ikut diperbarui supaya tidak berbeda dengan yang
+     * tampil di kartu pembimbing.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function ubahPembimbing(Kelas $kelas, array $data): Kelas
+    {
+        return DB::transaction(function () use ($kelas, $data): Kelas {
+            $kelas->update([
+                'wali_nama' => $data['wali_nama'],
+                'wali_hp' => $data['wali_hp'] ?? null,
+            ]);
+
+            $kelas->wali?->update(['name' => $data['wali_nama']]);
+
+            return $kelas;
         });
     }
 

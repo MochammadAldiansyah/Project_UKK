@@ -20,7 +20,7 @@
     ];
 @endphp
 
-<div class="mt-5 overflow-x-auto">
+<div class="mt-5 overflow-x-auto" data-tabel-gulir>
     <table class="w-full min-w-[900px] border-collapse text-left text-sm">
         <thead>
             <tr class="bg-[#2563eb] text-white">

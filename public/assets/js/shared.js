@@ -233,7 +233,24 @@
             }
 
             const penutup = event.target.closest('[data-modal-close]');
-            if (penutup) close(penutup.closest('[role="dialog"]'));
+            if (penutup) {
+                close(penutup.closest('[role="dialog"]'));
+                return;
+            }
+
+            // Pindah modal: yang terbuka ditutup lebih dulu, lalu yang baru
+            // dibuka. Modal tidak boleh bertumpuk, jadi tumpukan tetap satu.
+            // Pemicunya tidak diingat karena ia ikut tersembunyi bersama modal
+            // lama; fokus dikembalikan ke elemen pemicu modal pertama saja.
+            const ganti = event.target.closest('[data-modal-ganti]');
+            if (ganti) {
+                const asal = ganti.closest('[role="dialog"]');
+                const tujuan = document.getElementById(ganti.dataset.modalGanti);
+                const pemicuAwal = asal?._pemicu ?? null;
+
+                close(asal);
+                open(tujuan, pemicuAwal);
+            }
         });
 
         // Klik tepat pada area gelap — bukan pada panelnya — ikut menutup modal.
@@ -251,6 +268,35 @@
         shared.modal = { open, close };
 
         return shared.modal;
+    };
+
+    /**
+     * Menyalakan form pencarian dan penyaringan (`[data-kelas-filter]`).
+     *
+     * Dipakai halaman Kelola Kelas dan Detail Kelas, yang keduanya memakai form
+     * GET dengan pola markup yang sama:
+     * - memilih nilai pada dropdown penyaring langsung mengirim form;
+     * - menekan Enter di kolom pencarian juga mengirim form.
+     *
+     * Nilai pencarian dan penyaring ikut terkirim bersamaan karena keduanya
+     * berada pada form yang sama, jadi hasilnya selalu gabungan keduanya.
+     */
+    shared.initFilter = function initFilter() {
+        const form = document.querySelector('[data-kelas-filter]');
+        if (!form) return;
+
+        // Dropdown memancarkan event `change` dari inputnya. Kolom pencarian
+        // tidak, jadi ia tidak memicu pengiriman saat diketik.
+        form.addEventListener('change', (event) => {
+            if (event.target.matches('select, [data-pilih-value]')) form.submit();
+        });
+
+        form.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.matches('input[type="search"]')) {
+                event.preventDefault();
+                form.submit();
+            }
+        });
     };
 
     /**
@@ -278,17 +324,62 @@
         if (!dropdown.length) return;
 
         /**
-         * Menutup satu panel.
-         *
-         * Buka/tutupnya ditandai lewat `data-pilih-terbuka`, bukan kelas
-         * Tailwind: animasinya diatur CSS (lihat base.css), dan atribut ini yang
-         * memicunya. `aria-expanded` menyertai supaya pembaca layar ikut tahu.
+         * Menu aksi diposisikan `fixed` dari kotak pemicunya, sehingga tidak
+         * dipotong pembungkus tabel yang bisa digulir. Panel dibuka ke bawah
+         * bila muat, ke atas bila lebih baik.
          *
          * @param {HTMLElement} item
          */
+        const aturPanel = (item) => {
+            const trigger = item.querySelector('[data-pilih-trigger]');
+            const panel = item.querySelector('[data-pilih-panel]');
+            if (!trigger || !panel) return;
+
+            // Tinggi panel tumbuh dari 0 saat dibuka, jadi diukur tanpa
+            // `max-height: 0` — pakai tinggi isinya.
+            const isi = panel.firstElementChild;
+            const tinggi = Math.min(isi?.scrollHeight || panel.scrollHeight, 400);
+            const kotak = trigger.getBoundingClientRect();
+            const lebar = panel.offsetWidth || kotak.width;
+            const jarak = 4;
+
+            const muatBawah = kotak.bottom + jarak + tinggi <= window.innerHeight - 8;
+            const bukaAtas = !muatBawah && kotak.top - jarak - tinggi >= 8;
+
+            const atas = bukaAtas
+                ? kotak.top - jarak - tinggi
+                : Math.min(kotak.bottom + jarak, window.innerHeight - tinggi - 8);
+
+            // Rata kanan dengan pemicu, tapi jangan sampai keluar layar.
+            const kiri = Math.max(8, Math.min(kotak.right - lebar, window.innerWidth - lebar - 8));
+
+            item.toggleAttribute('data-pilih-atas', bukaAtas);
+            panel.style.top = `${Math.round(atas)}px`;
+            panel.style.left = `${Math.round(kiri)}px`;
+            panel.style.width = `${Math.round(lebar)}px`;
+        };
+
+        /**
+         * Saat tabel digulir ke samping, `fixed` tidak ikut bergeser. Panel
+         * ditutup supaya tidak melayang di tempat yang salah.
+         */
+        const pantauGulir = (item) => {
+            const gulir = item.closest('[data-tabel-gulir]');
+            if (!gulir) return null;
+
+            const tutupSaatGulir = () => tutup(item);
+            gulir.addEventListener('scroll', tutupSaatGulir, { passive: true });
+
+            return () => gulir.removeEventListener('scroll', tutupSaatGulir);
+        };
+
         const tutup = (item) => {
+            const sudahTertutup = item.dataset.pilihTerbuka === undefined;
+
             delete item.dataset.pilihTerbuka;
             item.querySelector('[data-pilih-trigger]')?.setAttribute('aria-expanded', 'false');
+
+            if (sudahTertutup) return;
         };
 
         /** Menutup seluruh panel; dipakai sebelum membuka yang lain. */
@@ -300,21 +391,31 @@
             const input = item.querySelector('[data-pilih-value]');
             const label = item.querySelector('[data-pilih-label]');
             const opsi = [...item.querySelectorAll('[data-pilih-opsi]')];
+            const menuAksi = item.hasAttribute('data-pilih-aksi');
 
             if (!trigger || !panel) return;
+
+            if (menuAksi) pantauGulir(item);
 
             const contoh = item.dataset.pilihPlaceholder ?? '';
 
             const buka = (terbuka) => {
-                if (terbuka) tutupSemua();
-
                 if (terbuka) {
+                    tutupSemua();
+
+                    // Posisi dipasang lebih dulu, baru state terbuka dipasang.
+                    // Bila urutannya terbalik, transisi mulai dari posisi lama
+                    // dan Chromium tidak pernah melukis ulang teks panelnya
+                    // (panel tampak kosong sampai ada yang memicu repaint).
+                    if (menuAksi) aturPanel(item);
+
                     item.dataset.pilihTerbuka = '';
                 } else {
-                    delete item.dataset.pilihTerbuka;
+                    tutup(item);
+                    return;
                 }
 
-                trigger.setAttribute('aria-expanded', String(terbuka));
+                trigger.setAttribute('aria-expanded', true);
             };
 
             const pilih = (baris) => {
@@ -430,6 +531,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         shared.initTabs();
+        shared.initFilter();
         shared.initPilih();
     });
 })();

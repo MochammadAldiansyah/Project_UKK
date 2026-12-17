@@ -11,7 +11,7 @@
     $kolom = ['No', 'Nama Siswa', 'NISN', 'Email Akun', 'Status PKL', 'Aksi'];
 @endphp
 
-<div class="mt-5 overflow-x-auto">
+<div class="mt-5 overflow-x-auto" data-tabel-gulir>
     <table class="w-full min-w-[900px] border-collapse text-left text-sm">
         <thead>
             <tr class="bg-[#2563eb] text-white">
@@ -41,8 +41,10 @@
                         <div class="flex justify-center">
                             {{-- Menu Edit / Reset Sandi / Hapus Siswa / Detail.
                                  Isinya ditangani detail-kelas.js lewat event
-                                 `pilih` yang dipancarkan pemicunya. --}}
-                            <div data-siswa-aksi data-nama="{{ $baris['nama'] }}" data-nisn="{{ $baris['nisn'] }}"
+                                 `pilih` yang dipancarkan pemicunya. `data-user-id`
+                                 menandai siswa mana yang dituju aksinya. --}}
+                            <div data-siswa-aksi data-user-id="{{ $baris['id'] }}"
+                                data-nama="{{ $baris['nama'] }}" data-nisn="{{ $baris['nisn'] }}"
                                 data-email="{{ $baris['email'] }}"
                                 data-status="{{ $baris['punya_mitra'] ? 'Aktif' : 'Belum Punya Mitra' }}">
                                 <x-dropdown-pilih id="aksi-siswa-{{ $baris['no'] }}" aksi tampil="mengambang"

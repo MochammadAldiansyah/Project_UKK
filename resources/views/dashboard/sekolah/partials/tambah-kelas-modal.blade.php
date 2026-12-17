@@ -119,13 +119,13 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-[15px]">
+        <div class="flex w-full items-center justify-center gap-[15px]">
             <button type="button" data-modal-close
-                class="h-8 w-[199px] shrink-0 cursor-pointer rounded-lg border border-[#8897ad] text-xs font-medium tracking-[0.12px] text-[#667182] transition-colors hover:bg-[#f4f7fb]">
+                class="h-8 w-full max-w-[199px] cursor-pointer rounded-lg border border-[#8897ad] text-xs font-medium tracking-[0.12px] text-[#667182] transition-colors hover:bg-[#f4f7fb]">
                 Batal
             </button>
             <button type="submit"
-                class="h-8 w-[199px] shrink-0 cursor-pointer rounded-lg bg-[#2563eb] text-xs font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
+                class="h-8 w-full max-w-[199px] cursor-pointer rounded-lg bg-[#2563eb] text-xs font-medium tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                 Simpan Perubahan
             </button>
         </div>
