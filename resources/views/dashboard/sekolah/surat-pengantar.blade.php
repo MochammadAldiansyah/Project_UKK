@@ -193,7 +193,11 @@
 
         {{-- Tabel siswa: di desain tabel tidak dibungkus kartu, langsung di bawah filter --}}
         <div>
-            <div class="overflow-x-auto">
+            {{-- `data-tabel-gulir` melepas overflow tabel selama menu aksi
+                 terbuka supaya panelnya tidak terpotong (lihat base.css).
+                 Alamat pratinjau dibaca surat-pengantar.js dari sini. --}}
+            <div class="overflow-x-auto" data-tabel-gulir
+                data-surat-pratinjau="{{ route('sekolah.surat-pengantar.preview') }}">
                 {{-- Lebar kolom mengikuti design (rasio 68/244/186/291/213/195 dari 1197px) --}}
                 <table class="w-full min-w-[900px] table-fixed border-collapse text-left text-sm">
                     <thead>
@@ -221,12 +225,24 @@
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['kelas'] ?: '-' }}</td>
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['perusahaan'] }}</td>
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['periode'] }}</td>
-                                <td class="border border-[#dadfe6] px-4 py-[8.5px] text-center">
-                                    <button type="button" aria-label="Aksi untuk {{ $baris['nama'] }}"
-                                        class="inline-flex h-[35px] w-[38px] cursor-pointer items-center justify-center rounded-lg bg-[#2563eb] transition-colors hover:bg-[#1d4ed8]">
-                                        <img src="{{ asset('assets/image/sekolah/icon-dots.svg') }}" alt=""
-                                            class="size-6" width="24" height="24">
-                                    </button>
+                                <td class="border border-[#dadfe6] px-4 py-[8.5px]">
+                                    <div class="flex justify-center">
+                                        {{-- Menu Lihat Detail / Unduh. Isinya ditangani
+                                             surat-pengantar.js lewat event `pilih`
+                                             yang dipancarkan pemicunya. --}}
+                                        <div data-surat-aksi data-nama="{{ $baris['nama'] }}">
+                                            <x-dropdown-pilih id="aksi-surat-{{ $baris['no'] }}" aksi
+                                                tampil="mengambang" lebarPanel="w-[158px]"
+                                                aria-label="Aksi untuk {{ $baris['nama'] }}"
+                                                :options="[
+                                                    'detail' => 'Lihat Detail',
+                                                    'unduh' => 'Unduh',
+                                                ]">
+                                                <img src="{{ asset('assets/image/sekolah/icon-dots.svg') }}" alt=""
+                                                    class="size-4" width="16" height="16">
+                                            </x-dropdown-pilih>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

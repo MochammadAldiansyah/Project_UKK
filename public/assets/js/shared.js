@@ -324,21 +324,53 @@
         if (!dropdown.length) return;
 
         /**
-         * Menahan pembungkus tabel tetap `overflow: visible` selama panelnya
-         * masih mengerut. Tanpa penundaan ini scrollbar sempat muncul sekilas
-         * saat menu ditutup (lihat base.css).
+         * Menu aksi diposisikan `fixed` dari kotak pemicunya, sehingga tidak
+         * dipotong pembungkus tabel yang bisa digulir. Panel dibuka ke bawah
+         * bila muat, ke atas bila lebih baik.
          *
          * @param {HTMLElement} item
          */
-        const tahanGulir = (item) => {
-            const gulir = item.closest('[data-tabel-gulir]');
-            if (!gulir) return;
+        const aturPanel = (item) => {
+            const trigger = item.querySelector('[data-pilih-trigger]');
+            const panel = item.querySelector('[data-pilih-panel]');
+            if (!trigger || !panel) return;
 
-            window.clearTimeout(gulir._tabelBuka);
-            gulir.dataset.tabelBuka = '';
-            gulir._tabelBuka = window.setTimeout(() => {
-                delete gulir.dataset.tabelBuka;
-            }, 220);
+            // Tinggi panel tumbuh dari 0 saat dibuka, jadi diukur tanpa
+            // `max-height: 0` — pakai tinggi isinya.
+            const isi = panel.firstElementChild;
+            const tinggi = Math.min(isi?.scrollHeight || panel.scrollHeight, 400);
+            const kotak = trigger.getBoundingClientRect();
+            const lebar = panel.offsetWidth || kotak.width;
+            const jarak = 4;
+
+            const muatBawah = kotak.bottom + jarak + tinggi <= window.innerHeight - 8;
+            const bukaAtas = !muatBawah && kotak.top - jarak - tinggi >= 8;
+
+            const atas = bukaAtas
+                ? kotak.top - jarak - tinggi
+                : Math.min(kotak.bottom + jarak, window.innerHeight - tinggi - 8);
+
+            // Rata kanan dengan pemicu, tapi jangan sampai keluar layar.
+            const kiri = Math.max(8, Math.min(kotak.right - lebar, window.innerWidth - lebar - 8));
+
+            item.toggleAttribute('data-pilih-atas', bukaAtas);
+            panel.style.top = `${Math.round(atas)}px`;
+            panel.style.left = `${Math.round(kiri)}px`;
+            panel.style.width = `${Math.round(lebar)}px`;
+        };
+
+        /**
+         * Saat tabel digulir ke samping, `fixed` tidak ikut bergeser. Panel
+         * ditutup supaya tidak melayang di tempat yang salah.
+         */
+        const pantauGulir = (item) => {
+            const gulir = item.closest('[data-tabel-gulir]');
+            if (!gulir) return null;
+
+            const tutupSaatGulir = () => tutup(item);
+            gulir.addEventListener('scroll', tutupSaatGulir, { passive: true });
+
+            return () => gulir.removeEventListener('scroll', tutupSaatGulir);
         };
 
         const tutup = (item) => {
@@ -348,8 +380,6 @@
             item.querySelector('[data-pilih-trigger]')?.setAttribute('aria-expanded', 'false');
 
             if (sudahTertutup) return;
-
-            tahanGulir(item);
         };
 
         /** Menutup seluruh panel; dipakai sebelum membuka yang lain. */
@@ -361,14 +391,24 @@
             const input = item.querySelector('[data-pilih-value]');
             const label = item.querySelector('[data-pilih-label]');
             const opsi = [...item.querySelectorAll('[data-pilih-opsi]')];
+            const menuAksi = item.hasAttribute('data-pilih-aksi');
 
             if (!trigger || !panel) return;
+
+            if (menuAksi) pantauGulir(item);
 
             const contoh = item.dataset.pilihPlaceholder ?? '';
 
             const buka = (terbuka) => {
                 if (terbuka) {
                     tutupSemua();
+
+                    // Posisi dipasang lebih dulu, baru state terbuka dipasang.
+                    // Bila urutannya terbalik, transisi mulai dari posisi lama
+                    // dan Chromium tidak pernah melukis ulang teks panelnya
+                    // (panel tampak kosong sampai ada yang memicu repaint).
+                    if (menuAksi) aturPanel(item);
+
                     item.dataset.pilihTerbuka = '';
                 } else {
                     tutup(item);

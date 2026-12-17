@@ -42,5 +42,23 @@
 
         kartu.querySelector('[data-surat-ubah]')?.addEventListener('click', () => tukar(true));
         kartu.querySelector('[data-surat-batal]')?.addEventListener('click', () => tukar(false));
+
+        // Menu aksi per baris tabel siswa.
+        // ponytail: suratnya masih gambar contoh, jadi "Unduh" membuka halaman
+        // pratinjau di tab baru untuk dicetak. Sambungkan ke generator PDF
+        // begitu backend surat ada.
+        const pratinjau = document.querySelector('[data-surat-pratinjau]')?.dataset.suratPratinjau;
+        if (!pratinjau) return;
+
+        document.querySelectorAll('[data-surat-aksi]').forEach((baris) => {
+            baris.querySelector('[data-pilih-trigger]')?.addEventListener('pilih', (event) => {
+                if (event.detail.nilai === 'unduh') {
+                    window.open(pratinjau, '_blank', 'noopener');
+                    return;
+                }
+
+                window.location.href = pratinjau;
+            });
+        });
     });
 })();

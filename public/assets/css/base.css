@@ -84,23 +84,56 @@ tr:has([data-pilih-terbuka]) {
 }
 
 /*
-   Pembungkus tabel yang bisa digulir ke samping memotong panel menu aksi,
-   karena `overflow-x: auto` ikut membuat `overflow-y` menjadi auto — panel yang
-   keluar dari kotak tabel jadi terpotong. Selama ada menu terbuka, pembungkusnya
-   dilepas sementara agar panel bisa menimpa tabel. Atributnya dipasang pada
-   pembungkus tabel, bukan dipilih lewat kelas Tailwind, supaya aturannya tidak
-   bergantung pada nama utilitas.
+   Menu aksi memakai posisi `fixed` yang dihitung dari kotak pemicunya (lihat
+   `aturPanel` di shared.js). Dengan begitu panel tidak pernah dipotong
+   pembungkus tabel yang `overflow-x: auto`, tidak ikut bergeser saat tabel
+   digulir ke samping, dan bisa dibuka ke atas bila tidak muat ke bawah.
 
-   `data-tabel-buka` menahan keadaan itu sebentar setelah menu ditutup: atribut
-   `data-pilih-terbuka` hilang seketika padahal panelnya masih mengerut 200ms,
-   dan kalau overflow langsung dipulihkan panel yang belum selesai menutup itu
-   sempat memunculkan scrollbar sekilas. Penandanya dipasang dan dilepas oleh
-   `initPilih` (shared.js), bukan lewat transisi CSS — `allow-discrete` tidak
-   memulihkan `overflow` seperti yang diharapkan.
+   `position: fixed` diletakkan di sini (bukan lewat kelas Tailwind) karena
+   panel aksi tetap harus mengabaikan `absolute` bawaan komponennya. Hanya
+   dipakai slide aksi; dropdown isian tetap menempel pada pemicunya.
    */
-[data-tabel-gulir]:has([data-pilih-terbuka]),
-[data-tabel-gulir][data-tabel-buka] {
-    overflow: visible;
+[data-pilih][data-pilih-aksi] [data-pilih-panel] {
+    position: fixed;
+    right: auto;
+    margin-top: 0;
+}
+
+/*
+   Menu aksi tidak menganimasikan `transform`.
+   Panelnya diposisikan lewat `top`/`left` yang baru dihitung tiap kali dibuka,
+   dan Chromium gagal melukis ulang isinya saat transisi `transform` ikut
+   berjalan dari posisi lama. Akibatnya panel tampak kosong — teksnya ada di DOM
+   tetapi tidak tergambar. Kemunculannya tetap beranimasi lewat `max-height` dan
+   `opacity` pada aturan dasar di atas.
+   */
+[data-pilih][data-pilih-aksi] [data-pilih-panel] {
+    transition:
+        max-height 200ms ease,
+        opacity 150ms ease,
+        visibility 200ms;
+}
+
+/* Panel yang dibuka ke atas: sudutnya dibalik agar tetap menyatu ke pemicu. */
+[data-pilih][data-pilih-aksi][data-pilih-atas] [data-pilih-panel] {
+    transform-origin: bottom right;
+}
+
+/*
+   Warna teks baris pilihan ditulis eksplisit, bukan hanya lewat kelas Tailwind
+   pada komponennya. Tombol mewarisi `color` dari induknya, jadi bila ada halaman
+   yang mengatur warna teks terang pada induknya, baris pilihan bisa ikut terang
+   di atas latar putih. Aturan ini menjaga teksnya selalu gelap.
+   */
+[data-pilih-opsi] {
+    color: #3d444e;
+    background-color: #ffffff;
+}
+
+[data-pilih-opsi]:hover,
+[data-pilih-opsi]:focus {
+    color: #2563eb;
+    background-color: #e9effd;
 }
 
 /*

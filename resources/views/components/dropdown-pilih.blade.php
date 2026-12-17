@@ -57,15 +57,17 @@
     $value = (string) $value;
     $terpilih = array_key_exists($value, $options) ? $options[$value] : null;
 
-    // Menu aksi menempel ke kanan pemicunya; dropdown isian mengikuti lebarnya.
+    // Menu aksi diposisikan `fixed` dari JS (lihat base.css + shared.js),
+    // jadi di sini cukup sudut dan lapisannya. Dropdown isian tetap menempel
+    // pada pemicunya.
     $kelasPanel = $aksi
-        ? 'absolute top-full right-0 z-20 mt-1 rounded-lg'
+        ? 'z-50 rounded-lg'
         : ($tampil === 'mengambang'
             ? 'absolute top-full left-0 z-20 rounded-b-lg border-t-0'
             : 'relative rounded-b-lg border-t-0');
 @endphp
 
-<div data-pilih @if (!$aksi) data-pilih-tempel @endif data-pilih-placeholder="{{ $placeholder }}"
+<div data-pilih @if (!$aksi) data-pilih-tempel @else data-pilih-aksi @endif data-pilih-placeholder="{{ $placeholder }}"
     class="relative {{ $aksi ? 'w-fit' : 'w-full' }}">
     {{-- Nilai sebenarnya yang dikirim bersama form. Menu aksi tidak menyimpan
          nilai, jadi tidak punya input tersembunyi. --}}
