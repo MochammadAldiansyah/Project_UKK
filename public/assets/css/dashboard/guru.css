@@ -1,9 +1,9 @@
 /*
    Project UKK - Gaya khusus role Pembimbing (menu "guru").
-
-   Menu sidebar role ini memakai SVG inline langsung di
-   dashboard/layouts/menu/guru.blade.php, jadi belum ada aturan ikon yang perlu
-   dipindah ke sini. Berkas ini sengaja ada supaya layout dashboard bisa memuat
-   satu berkas per role tanpa 404, dan jadi tempat gaya khusus Pembimbing
-   berikutnya.
+   Hanya ikon sidebar role ini. Diubah di sini tidak menyentuh role lain.
    */
+
+.menu-icon-kelas-pembimbing {
+    -webkit-mask-image: url('../../image/sekolah/kelola-kelas.svg');
+    mask-image: url('../../image/sekolah/kelola-kelas.svg');
+}

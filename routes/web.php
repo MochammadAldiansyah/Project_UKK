@@ -99,6 +99,7 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
 
 Route::middleware(['auth', 'role:pembimbing'])->prefix('dashboard/pembimbing')->group(function () {
     Route::view('/', 'dashboard.pembimbing.index')->name('pembimbing.dashboard');
+    Route::view('/kelas', 'dashboard.pembimbing.kelas')->name('pembimbing.kelas');
 });
 
 Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(function () {

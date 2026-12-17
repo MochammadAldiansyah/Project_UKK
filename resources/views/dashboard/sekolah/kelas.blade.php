@@ -30,7 +30,7 @@
                             class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
                     </label>
 
-                    <div class="relative w-fit shrink-0 sm:w-[190px]">
+                    <div class="relative w-fit shrink-0 ">
                         <select name="tingkat" id="kelas-filter-tingkat"
                             class="h-10 w-full bg-none cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
                             <option value="">Semua Tingkat</option>
