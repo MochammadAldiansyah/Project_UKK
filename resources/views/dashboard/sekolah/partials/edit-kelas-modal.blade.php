@@ -12,7 +12,7 @@
     $judul = 'text-2xl leading-[29px] font-medium text-[#3d444e]';
     $label = 'text-base font-medium leading-[19px] text-[#3d444e]';
     $isian = 'h-10 rounded-lg border border-[#8897ad] px-3 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none';
-    $tombol = 'h-8 w-[199px] shrink-0 cursor-pointer rounded-lg text-xs font-medium tracking-[0.12px] transition-colors';
+    $tombol = 'h-8 w-full max-w-[199px] cursor-pointer rounded-lg text-xs font-medium tracking-[0.12px] transition-colors';
     $tombolSekunder = $tombol . ' border border-[#8897ad] text-[#667182] hover:bg-[#f4f7fb]';
     $tombolUtama = $tombol . ' bg-[#2563eb] text-white hover:bg-[#1e4fbc]';
 @endphp
@@ -56,7 +56,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-[15px]">
+        <div class="flex w-full items-center justify-center gap-[15px]">
             <button type="button" data-modal-close class="{{ $tombolSekunder }}">Batal</button>
             <button type="submit" class="{{ $tombolUtama }}">Simpan Perubahan</button>
         </div>

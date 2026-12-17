@@ -23,7 +23,7 @@
     $judul = 'text-2xl leading-[29px] font-medium text-[#3d444e]';
     $label = 'text-sm font-medium leading-[19px] text-[#3d444e]';
     $nilai = 'text-sm font-normal leading-[19px] text-[#6d798a]';
-    $tombol = 'h-8 w-[199px] shrink-0 cursor-pointer rounded-lg text-xs font-medium tracking-[0.12px] transition-colors';
+    $tombol = 'h-8 w-full max-w-[199px] cursor-pointer rounded-lg text-xs font-medium tracking-[0.12px] transition-colors';
     $tombolSekunder = $tombol . ' border border-[#8897ad] text-[#667182] hover:bg-[#f4f7fb]';
     $tombolUtama = $tombol . ' bg-[#2563eb] text-white hover:bg-[#1e4fbc]';
     $tombolLembut = $tombol . ' bg-[#e9effd] text-[#2563eb] hover:bg-[#dee8fc]';
@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-[15px]">
+        <div class="flex w-full items-center justify-center gap-[15px]">
             <button type="button" data-modal-close class="{{ $tombolSekunder }}">Batal</button>
             <button type="button" data-modal-ganti="edit-kelas-modal" class="{{ $tombolUtama }}">Edit</button>
         </div>
@@ -107,7 +107,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-[15px]">
+        <div class="flex w-full items-center justify-center gap-[15px]">
             <button type="button" data-modal-ganti="ganti-pembimbing-modal" class="{{ $tombolLembut }}">Ganti
                 Pembimbing</button>
             <button type="button" data-modal-ganti="edit-pembimbing-modal" class="{{ $tombolUtama }}">Edit</button>

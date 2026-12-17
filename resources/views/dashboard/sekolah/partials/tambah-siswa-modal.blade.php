@@ -22,7 +22,7 @@
     // Blade untuk mencetak kurung kurawal apa adanya, sehingga placeholder-nya
     // tampil mentah alih-alih berisi domain sekolah.
     $contohEmail = 'siswa.nama@' . \App\Support\SekolahIdentitas::domain();
-    $tombol = 'h-8 w-[199px] shrink-0 cursor-pointer rounded-lg text-xs font-medium tracking-[0.12px] transition-colors';
+    $tombol = 'h-8 w-full max-w-[199px] cursor-pointer rounded-lg text-xs font-medium tracking-[0.12px] transition-colors';
     $tombolSekunder = $tombol . ' border border-[#8897ad] text-[#667182] hover:bg-[#f4f7fb]';
     $tombolUtama = $tombol . ' bg-[#2563eb] text-white hover:bg-[#1e4fbc]';
 @endphp
@@ -74,7 +74,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-[15px]">
+        <div class="flex w-full items-center justify-center gap-[15px]">
             <button type="button" data-modal-close class="{{ $tombolSekunder }}">Batal</button>
             <button type="submit" class="{{ $tombolUtama }}">Tambah Siswa</button>
         </div>

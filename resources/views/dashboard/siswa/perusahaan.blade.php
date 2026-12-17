@@ -83,23 +83,23 @@
                         <div class="h-px w-full bg-[#e9eef5]"></div>
 
                         <div class="flex flex-col gap-[7px]">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-start gap-2">
                                 <img src="{{ asset('assets/image/lowongan/icon-pin.svg') }}" alt=""
-                                    class="size-[17px] shrink-0" width="17" height="17">
-                                <span class="text-[13px] leading-[18px] text-[#465872]">{{ $item['lokasi'] }}</span>
+                                    class="mt-px size-[17px] shrink-0" width="17" height="17">
+                                <span class="min-w-0 flex-1 text-[13px] leading-[18px] text-[#465872]">{{ $item['lokasi'] }}</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <svg class="size-[17px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="#566984"
+                            <div class="flex items-start gap-2">
+                                <svg class="mt-px size-[17px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="#566984"
                                     stroke-width="1.7">
                                     <rect x="3" y="7" width="18" height="13" rx="2" />
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7" />
                                 </svg>
                                 @if ($item['lowongan'])
-                                    <span class="text-[13px] font-medium leading-[18px] text-[#2563eb]">{{ $item['lowongan'] }}
+                                    <span class="min-w-0 flex-1 text-[13px] font-medium leading-[18px] text-[#2563eb]">{{ $item['lowongan'] }}
                                         Lowongan</span>
                                 @else
-                                    <span class="text-[13px] leading-[18px] text-[#566984]">Belum ada lowongan</span>
+                                    <span class="min-w-0 flex-1 text-[13px] leading-[18px] text-[#566984]">Belum ada lowongan</span>
                                 @endif
                             </div>
                         </div>

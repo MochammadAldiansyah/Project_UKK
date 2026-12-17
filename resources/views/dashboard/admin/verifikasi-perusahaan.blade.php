@@ -76,12 +76,12 @@
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-[10px] sm:grid-cols-3">
                         <div class="flex flex-col gap-[2px]">
                             <dt class="text-[12px] font-medium leading-4 text-[#566984]">Nomor NIB</dt>
-                            <dd class="text-[13px] font-semibold leading-[18px] text-[#172640]">
+                            <dd class="text-[13px] font-semibold leading-[18px] break-words text-[#172640]">
                                 {{ $company['nib'] ?: '-' }}</dd>
                         </div>
                         <div class="flex flex-col gap-[2px]">
                             <dt class="text-[12px] font-medium leading-4 text-[#566984]">Bentuk Usaha</dt>
-                            <dd class="text-[13px] font-semibold leading-[18px] text-[#172640]">
+                            <dd class="text-[13px] font-semibold leading-[18px] break-words text-[#172640]">
                                 {{ $company['bentuk_usaha'] ?: '-' }}</dd>
                         </div>
                         <div class="flex flex-col gap-[2px]">
@@ -97,7 +97,7 @@
                         </div>
                         <div class="flex flex-col gap-[2px]">
                             <dt class="text-[12px] font-medium leading-4 text-[#566984]">Penanggung Jawab</dt>
-                            <dd class="text-[13px] leading-[18px] text-[#172640]">
+                            <dd class="text-[13px] leading-[18px] break-words text-[#172640]">
                                 {{ $company['pj_nama'] ?: '-' }}
                                 @if ($company['pj_jabatan'])
                                     <span class="text-[#667182]">• {{ $company['pj_jabatan'] }}</span>
@@ -106,7 +106,7 @@
                         </div>
                         <div class="flex flex-col gap-[2px]">
                             <dt class="text-[12px] font-medium leading-4 text-[#566984]">Kontak</dt>
-                            <dd class="text-[13px] leading-[18px] text-[#172640]">
+                            <dd class="text-[13px] leading-[18px] break-words text-[#172640]">
                                 {{ $company['email'] ?: '-' }}
                                 @if ($company['telepon'])
                                     <span class="text-[#667182]">• {{ $company['telepon'] }}</span>
@@ -115,7 +115,7 @@
                         </div>
                         <div class="flex flex-col gap-[2px]">
                             <dt class="text-[12px] font-medium leading-4 text-[#566984]">Alamat</dt>
-                            <dd class="text-[13px] leading-[18px] text-[#172640]">
+                            <dd class="text-[13px] leading-[18px] break-words text-[#172640]">
                                 {{ $company['alamat_lengkap'] ?: '-' }}</dd>
                         </div>
                     </dl>
