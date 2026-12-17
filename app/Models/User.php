@@ -167,6 +167,10 @@ class User extends Authenticatable
             return 'HRD • ' . ($nama !== '' ? $nama : '-');
         }
 
+        if ($this->hasRole('pembimbing')) {
+            return 'Guru Pembimbing';
+        }
+
         $parts = array_filter([
             $this->siswaProfile?->kelas,
             $this->siswaProfile?->sekolah,
