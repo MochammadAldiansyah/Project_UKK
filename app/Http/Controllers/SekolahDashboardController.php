@@ -140,9 +140,9 @@ class SekolahDashboardController extends Controller
     /**
      * Mengatur ulang kata sandi akun siswa menjadi kata sandi awal kelasnya.
      *
-     * Aksi ini mengubah kredensial login, jadi isian `konfirmasi` dari form
-     * reset sandi wajib dicentang — bukan sekadar tombol yang bisa tertekan
-     * tidak sengaja.
+     * Aksi ini mengubah kredensial login. Persetujuan sekolah dikirim lewat
+     * isian `konfirmasi` pada form reset sandi (kini isian tersembunyi, karena
+     * desain modalnya tidak lagi memuat kotak centang).
      */
     public function siswaResetSandi(Request $request, Kelas $kelas, User $siswa): RedirectResponse
     {
@@ -150,7 +150,7 @@ class SekolahDashboardController extends Controller
 
         $request->validate(
             ['konfirmasi' => ['accepted']],
-            ['konfirmasi.accepted' => 'Centang konfirmasi sebelum mengatur ulang kata sandi.']
+            ['konfirmasi.accepted' => 'Formulir reset sandi tidak sah.']
         );
 
         $this->siswaService->resetSandi($siswa, $kelas);

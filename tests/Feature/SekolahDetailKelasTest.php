@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\Kelas;
 use App\Models\Perusahaan;
+use App\Models\PklPlacement;
 use App\Models\User;
 use App\Support\EmailSiswa;
 use Database\Seeders\RoleSeeder;
@@ -507,7 +508,12 @@ class SekolahDetailKelasTest extends TestCase
         $this->assertTrue(Hash::check('rahasia123', $siswa->fresh()->password));
     }
 
-    public function test_reset_sandi_wajib_dikonfirmasi(): void
+    /**
+     * Modal reset sandi tidak lagi memuat kotak centang, jadi persetujuannya
+     * dikirim lewat isian tersembunyi — tetapi server tetap menolak form yang
+     * tidak membawa `konfirmasi`.
+     */
+    public function test_reset_sandi_wajib_membawa_konfirmasi(): void
     {
         $kelas = $this->buatKelas();
         $siswa = $this->tambahSiswa($kelas);
@@ -534,10 +540,9 @@ class SekolahDetailKelasTest extends TestCase
             ->assertOk()
             ->assertJson([
                 'nama' => 'Muhammad Zakly',
-                'nisn' => '123456',
                 'kelas' => $kelas->nama,
                 'sekolah' => 'SMK Antartika 1',
-                'email' => 'zakly.siswa@smkantartika1pkl.com',
+                'avatar' => null,
             ]);
     }
 
@@ -553,7 +558,50 @@ class SekolahDetailKelasTest extends TestCase
         $this->actingAs($this->sekolah)
             ->getJson(route('sekolah.siswa.detail', [$kelas, $siswa]))
             ->assertOk()
-            ->assertJson(['no_hp' => null, 'alamat' => null, 'cv' => null, 'portofolio' => null]);
+            ->assertJson(['avatar' => null, 'mitra' => null]);
+    }
+
+    /**
+     * Siswa yang sudah ditempatkan membawa data mitra beserta durasi PKL-nya,
+     * karena popup Detail Siswa menampilkan keduanya.
+     */
+    public function test_detail_siswa_membawa_data_mitra_pkl(): void
+    {
+        $kelas = $this->buatKelas();
+        $siswa = $this->tambahSiswa($kelas);
+
+        $perusahaan = Perusahaan::query()->create([
+            'nama' => 'PT Arunika Digital Nusantara',
+            'industri' => 'Teknologi Informasi',
+            'alamat' => 'Jl. Raya Jemursari 76',
+            'kota' => 'Surabaya',
+            'provinsi' => 'Jawa Timur',
+            'kode_pos' => '60237',
+            'telepon' => '0897654321',
+            'is_default' => false,
+        ]);
+
+        $siswa->siswaProfile->update(['perusahaan_id' => $perusahaan->id]);
+
+        PklPlacement::query()->create([
+            'user_id' => $siswa->id,
+            'perusahaan_id' => $perusahaan->id,
+            'status' => PklPlacement::STATUS_ACTIVE,
+            'jam_masuk_mulai' => '07:00:00',
+            'jam_masuk_selesai' => '08:00:00',
+            'jam_pulang' => '15:00:00',
+            'tanggal_mulai' => '2026-11-20',
+            'tanggal_selesai' => '2027-05-22',
+        ]);
+
+        $this->actingAs($this->sekolah)
+            ->getJson(route('sekolah.siswa.detail', [$kelas, $siswa]))
+            ->assertOk()
+            ->assertJsonPath('mitra.nama', 'PT Arunika Digital Nusantara')
+            ->assertJsonPath('mitra.kota', 'Surabaya')
+            // Tanggal sudah berupa teks siap tampil, bukan objek tanggal.
+            ->assertJsonPath('mitra.tanggal_mulai', '20/11/2026')
+            ->assertJsonPath('mitra.tanggal_selesai', '22/05/2027');
     }
 
     // ---------------------------------------------------------------- Otorisasi

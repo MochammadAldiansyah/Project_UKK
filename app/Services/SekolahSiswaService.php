@@ -123,12 +123,14 @@ class SekolahSiswaService
     /**
      * Isi popup Detail Siswa.
      *
-     * Seluruh nilainya dibaca apa adanya dari `users` dan `siswa_profiles` —
-     * sumber yang sama dengan halaman Profil Siswa — sehingga yang dilihat
-     * sekolah selalu sama dengan yang diisi siswanya. Kolom yang belum diisi
-     * dibiarkan null agar tampilan menampilkan tanda kosong, bukan nilai palsu.
+     * Sesuai desain popupnya, yang dikirim hanya identitas siswa (nama, sekolah,
+     * kelas), fotonya, dan mitra PKL tempat ia ditempatkan. Nilainya dibaca apa
+     * adanya dari `users`, `siswa_profiles`, dan `perusahaan` — sumber yang sama
+     * dengan halaman Profil Siswa — sehingga yang dilihat sekolah selalu sama
+     * dengan yang diisi siswanya. Kolom yang belum diisi dikirim null agar
+     * tampilan menampilkan tanda kosong, bukan nilai palsu.
      *
-     * @return array<string, string|null>
+     * @return array<string, mixed>
      */
     public function detail(User $siswa): array
     {
@@ -136,14 +138,39 @@ class SekolahSiswaService
 
         return [
             'nama' => $siswa->name,
-            'email' => $siswa->email,
-            'nisn' => $profil?->nisn,
             'kelas' => $profil?->kelas,
             'sekolah' => $profil?->sekolah,
-            'no_hp' => $profil?->no_hp,
-            'alamat' => $profil?->alamat,
-            'portofolio' => $profil?->portofolioUrl(),
-            'cv' => $profil?->cvUrl(),
+            'avatar' => $siswa->avatarUrl(),
+            'mitra' => $this->mitra($siswa),
+        ];
+    }
+
+    /**
+     * Mitra PKL tempat siswa ditempatkan, atau null bila belum ada.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function mitra(User $siswa): ?array
+    {
+        $perusahaan = $siswa->siswaProfile?->perusahaan;
+
+        if ($perusahaan === null) {
+            return null;
+        }
+
+        $penempatan = $siswa->activePlacement;
+
+        return [
+            'nama' => $perusahaan->nama,
+            'logo' => $perusahaan->logoUrl(),
+            'industri' => $perusahaan->industri,
+            'alamat' => $perusahaan->alamat,
+            'kota' => $perusahaan->kota,
+            'provinsi' => $perusahaan->provinsi,
+            'kode_pos' => $perusahaan->kode_pos,
+            'telepon' => $perusahaan->telepon,
+            'tanggal_mulai' => $penempatan?->tanggal_mulai?->format('d/m/Y'),
+            'tanggal_selesai' => $penempatan?->tanggal_selesai?->format('d/m/Y'),
         ];
     }
 

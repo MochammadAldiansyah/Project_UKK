@@ -64,16 +64,21 @@
 
         /**
          * Popup Detail Siswa: isinya diambil dari server saat dibuka, karena
-         * sebagian datanya (nomor HP, alamat, CV, portofolio) diisi siswa
-         * sendiri lewat halaman Profil dan bisa berubah tanpa halaman ini
-         * dimuat ulang.
+         * sebagian datanya (mitra PKL dan durasi penempatan) berubah tanpa
+         * halaman ini dimuat ulang.
          */
         const bukaDetailSiswa = async (baris, url) => {
             const modalDetail = modal('detail-siswa-modal');
 
+            const el = (field) => modalDetail?.querySelector(`[data-siswa-detail-${field}]`);
             const isi = (field, nilai) => {
-                const el = modalDetail?.querySelector(`[data-siswa-detail-${field}]`);
-                if (el) el.textContent = nilai || '-';
+                const target = el(field);
+                if (target) target.textContent = nilai || '-';
+            };
+
+            // Elemen yang tampil/hilang bergantung ada tidaknya nilai.
+            const tampilkan = (target, syarat) => {
+                if (target) target.classList.toggle('hidden', !syarat);
             };
 
             // Nama dari baris ditampilkan lebih dulu supaya modalnya tidak
@@ -88,7 +93,56 @@
 
                 const data = await response.json();
 
-                Object.keys(data).forEach((field) => isi(field, data[field]));
+                isi('nama', data.nama);
+                isi('sekolah', data.sekolah);
+
+                // Kelas tampil sebagai badge; tanpa kelas badge-nya disembunyikan.
+                const badgeKelas = el('kelas');
+                if (badgeKelas) {
+                    badgeKelas.textContent = data.kelas ?? '';
+                    tampilkan(badgeKelas, Boolean(data.kelas));
+                    badgeKelas.classList.toggle('inline-flex', Boolean(data.kelas));
+                }
+
+                // Foto profil, atau inisial nama bila siswa belum mengunggahnya.
+                const foto = el('avatar');
+                const inisial = el('inisial');
+                const adaFoto = Boolean(data.avatar);
+
+                if (foto) {
+                    if (adaFoto) foto.src = data.avatar;
+                    tampilkan(foto, adaFoto);
+                }
+                tampilkan(inisial, !adaFoto);
+                if (inisial) inisial.textContent = (data.nama ?? '').trim().charAt(0).toUpperCase();
+
+                // Mitra PKL: seluruh bloknya disembunyikan bila siswa belum
+                // ditempatkan, diganti keterangan kosong.
+                const mitra = data.mitra;
+                tampilkan(el('mitra'), Boolean(mitra));
+                tampilkan(el('mitra-kosong'), !mitra);
+
+                if (!mitra) return;
+
+                const logo = el('mitra-logo');
+                const adaLogo = Boolean(mitra.logo);
+
+                if (logo) {
+                    if (adaLogo) logo.src = mitra.logo;
+                    logo.alt = `Logo ${mitra.nama ?? ''}`;
+                    tampilkan(logo, adaLogo);
+                }
+                tampilkan(el('mitra-logo-kosong'), !adaLogo);
+
+                isi('mitra-nama', mitra.nama);
+                isi('mitra-industri', mitra.industri);
+                isi('mitra-alamat', mitra.alamat);
+                isi('mitra-kota', mitra.kota);
+                isi('mitra-provinsi', mitra.provinsi);
+                isi('mitra-kode-pos', mitra.kode_pos);
+                isi('mitra-telepon', mitra.telepon);
+                isi('mitra-tanggal-mulai', mitra.tanggal_mulai);
+                isi('mitra-tanggal-selesai', mitra.tanggal_selesai);
             } catch {
                 // Nama tetap tampil; sisanya dibiarkan kosong bila jaringan
                 // bermasalah, bukan menampilkan nilai yang tidak diketahui.
