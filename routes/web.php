@@ -9,6 +9,7 @@ use App\Http\Controllers\PerusahaanPengajuanController;
 use App\Http\Controllers\PerusahaanProfilController;
 use App\Http\Controllers\PerusahaanSiswaController;
 use App\Http\Controllers\PerusahaanUnitKerjaController;
+use App\Http\Controllers\PembimbingDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SekolahDashboardController;
 use App\Http\Controllers\SiswaDashboardController;
@@ -98,8 +99,10 @@ Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->
 });
 
 Route::middleware(['auth', 'role:pembimbing'])->prefix('dashboard/pembimbing')->group(function () {
-    Route::view('/', 'dashboard.pembimbing.index')->name('pembimbing.dashboard');
-    Route::view('/kelas', 'dashboard.pembimbing.kelas')->name('pembimbing.kelas');
+    Route::get('/', [PembimbingDashboardController::class, 'index'])->name('pembimbing.dashboard');
+    Route::get('/kelas', [PembimbingDashboardController::class, 'kelas'])->name('pembimbing.kelas');
+    Route::get('/kelas/siswa/{siswa}', [PembimbingDashboardController::class, 'detailSiswa'])
+        ->whereNumber('siswa')->name('pembimbing.kelas.siswa');
 });
 
 Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(function () {

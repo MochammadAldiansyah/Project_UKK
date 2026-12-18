@@ -10,12 +10,6 @@
             'breadcrumb' => ['Dashboard'],
         ])
 
-        @include('dashboard.pembimbing.partials.kartu-ringkasan', [
-            'ringkasan' => [
-                'total_siswa' => 24,
-                'sudah_mitra' => 15,
-                'belum_mitra' => 9,
-            ],
-        ])
+        @include('dashboard.pembimbing.partials.kartu-ringkasan', ['ringkasan' => $ringkasan])
     </div>
 @endsection

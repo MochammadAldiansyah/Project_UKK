@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Sekolah;
 
 use App\Models\Kelas;
+use App\Support\EmailPembimbing;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -50,6 +51,11 @@ class SaveKelasRequest extends FormRequest
     /**
      * Aturan validasi.
      *
+     * Aturan "satu guru satu kelas" dijaga dua lapis: unique index pada
+     * `kelas.wali_user_id` (migrasi 2026_12_18_000001) dan pemeriksaan di
+     * Validator setelah ini. Pesan dari sini yang dilihat pengguna; index
+     * database adalah jaring terakhir bila ada jalur lain yang menulis langsung.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -61,6 +67,46 @@ class SaveKelasRequest extends FormRequest
             'kata_sandi' => ['required', 'string', Password::min(6)],
             'wali_nama' => ['required', 'string', 'max:150'],
             'wali_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-() ]+$/'],
+        ];
+    }
+
+    /**
+     * Pemeriksaan setelah aturan dasar lolos.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function ($validator): void {
+                // Email akun guru disusun dari nama pembimbing (`EmailPembimbing`).
+                // Yang diperiksa adalah alamat dasarnya — tanpa nomor urut — dan
+                // pola `pengguna()` itulah yang dipakai `emailTersedia()` sebelum
+                // ia menambahkan angka. Dengan begitu guru yang namanya sama
+                // dengan wali kelas lain tetap terdeteksi.
+                $dasar = EmailPembimbing::pengguna((string) $this->input('wali_nama'));
+
+                if ($dasar === '') {
+                    return;
+                }
+
+                // Dikurung dalam satu grup: tanpa itu, `orWhere` pada klausa
+                // kedua mengabaikan syarat sebelumnya dan seluruh kelas akan
+                // dianggap sudah terpakai.
+                $dipakai = Kelas::query()
+                    ->where(function ($q) use ($dasar): void {
+                        $q->where('wali_email', 'like', $dasar . '@%')
+                            ->orWhere('wali_email', 'like', $dasar . '%@%');
+                    })
+                    ->exists();
+
+                if ($dipakai) {
+                    $validator->errors()->add(
+                        'wali_nama',
+                        'Guru pembimbing ini sudah ditugaskan pada kelas lain. Satu guru hanya boleh mengampu satu kelas.'
+                    );
+                }
+            },
         ];
     }
 
