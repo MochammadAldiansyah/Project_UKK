@@ -147,22 +147,25 @@
 
         {{-- Filter & unduh --}}
         <section class="flex flex-col gap-3 rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_4px_14px_0px_#0f26520d]">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <p class="w-full text-[16px] font-medium text-[#3d444e] sm:w-[calc(100%-388px)]">Cari Siswa</p>
-                <p class="hidden text-[16px] font-medium text-[#3d444e] sm:block sm:w-[181px]">Tingkat Kelas</p>
-                <p class="hidden text-[16px] font-medium text-[#3d444e] sm:block sm:w-[172px]">Kelas</p>
-            </div>
+            {{-- Label dan isian memakai satu grid, jadi posisi label selalu
+                 sejajar dengan dropdown di bawahnya berapa pun lebar tombol
+                 Unduh. --}}
+            <div
+                class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_181px_172px_auto] sm:items-center">
+                <p class="text-[16px] font-medium text-[#3d444e]">Cari Siswa</p>
+                <p class="hidden text-[16px] font-medium text-[#3d444e] sm:block">Tingkat Kelas</p>
+                <p class="hidden text-[16px] font-medium text-[#3d444e] sm:block">Kelas</p>
+                <span class="hidden sm:block" aria-hidden="true"></span>
 
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label
-                    class="flex h-[46px] flex-1 items-center gap-2 rounded-lg border border-[#dde6f1] bg-[#f8fafd] px-4 focus-within:border-[#2563eb]">
+                    class="flex h-[46px] items-center gap-2 rounded-lg border border-[#dde6f1] bg-[#f8fafd] px-4 focus-within:border-[#2563eb]">
                     <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-4" width="16"
                         height="16">
                     <input id="surat-cari-siswa" type="search" placeholder="Cari Nama Siswa atau Perusahaan..."
                         class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
                 </label>
 
-                <div class="relative shrink-0 sm:w-[181px]">
+                <div class="relative min-w-0">
                     <select id="surat-tingkat" aria-label="Tingkat Kelas"
                         class="h-[46px] w-full cursor-pointer appearance-none rounded-lg border border-[#dde6f1] bg-[#f8fafd] pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
                         <option>Tingkat XII</option>
@@ -173,7 +176,7 @@
                         class="pointer-events-none absolute inset-y-0 right-3 my-auto size-4" width="16" height="16">
                 </div>
 
-                <div class="relative shrink-0 sm:w-[172px]">
+                <div class="relative min-w-0">
                     <select id="surat-kelas" aria-label="Kelas"
                         class="h-[46px] w-full cursor-pointer appearance-none rounded-lg border border-[#dde6f1] bg-[#f8fafd] pr-9 pl-4 text-sm text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
                         <option>Semua Kelas</option>
@@ -183,7 +186,7 @@
                 </div>
 
                 <button type="button"
-                    class="inline-flex h-[46px] w-fit shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]">
+                    class="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]">
                     <img src="{{ asset('assets/image/sekolah/icon-download.svg') }}" alt="" class="size-6" width="24"
                         height="24">
                     Unduh (Pdf)
