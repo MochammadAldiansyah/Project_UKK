@@ -93,6 +93,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -113,6 +114,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -133,6 +135,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Jekli lala lele">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -153,6 +156,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -173,6 +177,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -193,6 +198,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -213,6 +219,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -233,6 +240,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -253,6 +261,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -273,6 +282,7 @@
                                 <td class="border border-[#dadfe6] px-4 py-[9px]">
                                     <div class="flex justify-center">
                                         <button type="button"
+                                            data-modal-open="pembimbing-detail-siswa"
                                             class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                             aria-label="Lihat detail Nathan Grisella">
                                             <img src="{{ asset('assets/image/jurnal/icon-eye.svg') }}" alt=""
@@ -302,5 +312,11 @@
                 </div>
             </section>
         </div>
+
+        @include('dashboard.pembimbing.partials.detail-siswa-modal')
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/pembimbing/kelas.js') }}"></script>
+@endpush
