@@ -47,9 +47,11 @@
             </div>
 
             <div class="flex flex-col gap-4">
-                <label for="edit-kelas-deskripsi" class="{{ $label }}">Deskripsi</label>
-                <textarea id="edit-kelas-deskripsi" name="deskripsi" rows="4" placeholder="Kelas jurusan..."
-                    class="h-[92px] resize-none rounded-lg border border-[#8897ad] px-3 py-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">{{ old('deskripsi', $kelas->deskripsi) }}</textarea>
+                <label for="edit-kelas-kompetensi" class="{{ $label }}">Kompetensi/Jurusan</label>
+                @include('dashboard.sekolah.partials.jurusan-dropdown', [
+                    'id' => 'edit-kelas-kompetensi',
+                    'nilai' => old('deskripsi', $kelas->deskripsi),
+                ])
                 @error('deskripsi')
                     <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
                 @enderror

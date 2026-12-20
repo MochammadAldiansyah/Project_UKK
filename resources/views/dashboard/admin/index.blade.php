@@ -57,7 +57,7 @@
             <!-- Company table -->
             <section
                 class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
-                <h2 class="text-2xl font-semibold text-[#233b56]">Daftar Siswa PKL Belum Mulai</h2>
+                <h2 class="text-2xl font-semibold text-[#233b56]">Daftar Perusahaan Menunggu Verifikasi</h2>
 
                 <div class="mt-5 overflow-x-auto" data-tabel-gulir>
                     <table class="w-full min-w-[900px] border-collapse text-left text-sm">

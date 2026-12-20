@@ -395,6 +395,37 @@
 
             if (!trigger || !panel) return;
 
+            // Kotak pencarian di dalam panel (dipakai dropdown bertingkat
+            // seperti Kompetensi/Jurusan): menyaring baris dan menyembunyikan
+            // judul kelompok yang tidak punya baris tersisa.
+            const kotakCari = panel.querySelector('[data-pilih-cari]');
+            if (kotakCari) {
+                kotakCari.addEventListener('input', () => {
+                    const kata = kotakCari.value.trim().toLowerCase();
+
+                    panel.querySelectorAll('[data-pilih-grup]').forEach((grup) => {
+                        let ada = false;
+
+                        grup.querySelectorAll('[data-pilih-opsi]').forEach((baris) => {
+                            const cocok = baris.textContent.toLowerCase().includes(kata);
+                            baris.classList.toggle('hidden', !cocok);
+                            ada = ada || cocok;
+                        });
+
+                        grup.classList.toggle('hidden', !ada);
+                    });
+                });
+
+                // Panel ditutup tanpa mengosongkan pencarian, jadi kotaknya
+                // direset setiap kali dibuka agar daftarnya tampil utuh.
+                trigger.addEventListener('click', () => {
+                    if (item.dataset.pilihTerbuka === undefined) {
+                        kotakCari.value = '';
+                        kotakCari.dispatchEvent(new Event('input'));
+                    }
+                });
+            }
+
             if (menuAksi) pantauGulir(item);
 
             const contoh = item.dataset.pilihPlaceholder ?? '';

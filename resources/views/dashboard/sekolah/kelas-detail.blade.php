@@ -144,6 +144,13 @@
                         height="22">
                     Tambah Siswa
                 </button>
+
+                <button type="button"
+                    class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
+                    <img src="{{ asset('assets/image/sekolah/icon-file-plus.svg') }}" alt="" class="size-5" width="22"
+                        height="22">
+                    Tambah Siswa (File Excel)
+                </button>
             </div>
         </form>
 

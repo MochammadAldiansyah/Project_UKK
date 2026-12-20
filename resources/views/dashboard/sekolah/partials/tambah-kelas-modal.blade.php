@@ -45,19 +45,8 @@
             <div class="flex flex-col gap-4">
                 <label for="kelas-nama" class="{{ $judulIsian }}">Nama Kelas</label>
                 <input id="kelas-nama" name="nama" type="text" value="{{ old('nama') }}"
-                    placeholder="Contoh: XII RPL 1" class="{{ $kolomIsian }}">
+                    placeholder="Tulis nama kelas" class="{{ $kolomIsian }}">
                 @error('nama')
-                    <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Deskripsi --}}
-            <div class="flex flex-col gap-4">
-                <label for="kelas-deskripsi" class="{{ $judulIsian }}">Deskripsi</label>
-                <textarea id="kelas-deskripsi" name="deskripsi" rows="4"
-                    placeholder="Tuliskan deskripsi singkat terkait kelas ini"
-                    class="h-[92px] resize-none rounded-lg border border-[#8897ad] px-2 py-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">{{ old('deskripsi') }}</textarea>
-                @error('deskripsi')
                     <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
                 @enderror
             </div>
@@ -68,18 +57,32 @@
             <div class="flex flex-col gap-4">
                 <label for="kelas-tingkat" class="{{ $judulIsian }}">Tingkat Kelas</label>
                 <x-dropdown-pilih name="tingkat" id="kelas-tingkat" :value="old('tingkat', '')"
-                    placeholder="Pilih Tingkat Kelas" tampil="inline"
+                    placeholder="Pilih Tingkat Kelas" tampil="mengambang"
                     :options="collect(\App\Models\Kelas::TINGKAT)->mapWithKeys(fn ($t) => [$t => $t])->all()" />
                 @error('tingkat')
                     <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
                 @enderror
             </div>
 
+            {{-- Kompetensi/Jurusan. Menggantikan kolom Deskripsi pada desain
+                 lama; nama field tetap `deskripsi` supaya penyimpanan di server
+                 tidak berubah. --}}
+            <div class="flex flex-col gap-4">
+                <label for="kelas-kompetensi" class="{{ $judulIsian }}">Kompetensi/Jurusan</label>
+                @include('dashboard.sekolah.partials.jurusan-dropdown')
+                @error('deskripsi')
+                    <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
+                @enderror
+            </div>
+
             {{-- Kata sandi awal --}}
             <div class="flex flex-col gap-4">
-                <label for="kelas-kata-sandi" class="{{ $judulIsian }}">Buat Kata Sandi</label>
+                <label for="kelas-kata-sandi" class="{{ $judulIsian }}">Buat Kata Sandi Awal (Email Seluruh
+                    Siswa)</label>
                 <input id="kelas-kata-sandi" name="kata_sandi" type="text" autocomplete="new-password"
-                    placeholder="Minimal 6 karakter" class="{{ $kolomIsian }}">
+                    placeholder="Tulis Nama Pembimbing" class="{{ $kolomIsian }}">
+                <p class="text-xs text-[#6d798a]">Kata Sandi ini digunakan untuk login sementara di email seluruh
+                    siswa kelas ini.</p>
                 @error('kata_sandi')
                     <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
                 @enderror
@@ -87,7 +90,7 @@
 
             {{-- Nama pembimbing (wali kelas) --}}
             <div class="flex flex-col gap-4">
-                <label for="kelas-wali-nama" class="{{ $judulIsian }}">Nama Pembimbing</label>
+                <label for="kelas-wali-nama" class="{{ $judulIsian }}">Nama Pembimbing/Wali Kelas</label>
                 <input id="kelas-wali-nama" name="wali_nama" data-kelas-wali type="text" value="{{ old('wali_nama') }}"
                     placeholder="Tulis nama pembimbing" autocomplete="off" class="{{ $kolomIsian }}">
                 @error('wali_nama')
@@ -97,10 +100,10 @@
 
             {{-- Nomor HP pembimbing --}}
             <div class="flex flex-col gap-4">
-                <label for="kelas-wali-hp" class="{{ $judulIsian }}">Nomor HP</label>
+                <label for="kelas-wali-hp" class="{{ $judulIsian }}">Nomor HP Pembimbing</label>
                 <input id="kelas-wali-hp" name="wali_hp" data-hanya-angka type="tel" inputmode="numeric"
                     pattern="[0-9+\-() ]*" maxlength="20" autocomplete="tel" value="{{ old('wali_hp') }}"
-                    placeholder="Tulis nomor hp pembimbing" class="{{ $kolomIsian }}">
+                    placeholder="08XXXXXXXXXX" class="{{ $kolomIsian }}">
                 @error('wali_hp')
                     <p class="text-xs font-medium text-[#ee0202]">{{ $message }}</p>
                 @enderror
@@ -110,12 +113,12 @@
                  memakai domain sekolah yang sedang berlaku, bukan ditulis tetap,
                  supaya mengikuti nama sekolah yang sudah diisi. --}}
             <div class="flex flex-col gap-4">
-                <label for="kelas-wali-email" class="{{ $judulIsian }}">Email Akun</label>
+                <label for="kelas-wali-email" class="{{ $judulIsian }}">Email akun Guru Pembimbing (Dibuat
+                    otomatis)</label>
                 <input id="kelas-wali-email" data-kelas-email type="email" readonly tabindex="-1"
-                    placeholder="{{ \App\Support\EmailPembimbing::CONTOH }}"
+                    placeholder="{{ 'guru.nama@'.\App\Support\SekolahIdentitas::domain() }}"
                     class="{{ $kolomIsian }} cursor-default bg-[#f4f7fb] text-[#6d798a] focus:border-[#8897ad]">
-                <p class="text-xs text-[#6d798a]">Email dibuat otomatis dari nama pembimbing dengan domain
-                    {{ \App\Support\SekolahIdentitas::domain() }} dan dipakai untuk login akun pembimbing.</p>
+                <p class="text-xs text-[#6d798a]">Email guru dan kata sandi awal dibuat sistem setelah disimpan.</p>
             </div>
         </div>
 
