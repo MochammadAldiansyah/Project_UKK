@@ -92,4 +92,27 @@ final class EmailSiswa
     {
         return self::pengguna($nama, $urutan) . '@' . ($domain ?? SekolahIdentitas::domain());
     }
+
+    /**
+     * Email siswa yang belum terpakai untuk nama tersebut.
+     *
+     * Mencoba nomor urut 1, 2, ... sampai menemukan alamat yang `$terpakai`
+     * anggap bebas. Dipakai bersama oleh penambahan siswa dan import berkas,
+     * supaya aturan keunikan email hanya ada di satu tempat — termasuk saat
+     * beberapa siswa dalam satu berkas menghasilkan nama belakang yang sama.
+     *
+     * @param  callable(string): bool  $terpakai  true bila alamat sudah dipakai
+     */
+    public static function tersedia(string $nama, callable $terpakai): string
+    {
+        $domain = SekolahIdentitas::domain();
+        $urutan = 1;
+
+        do {
+            $email = self::pengguna($nama, $urutan) . '@' . $domain;
+            $urutan++;
+        } while ($terpakai($email) && $urutan <= 50);
+
+        return $email;
+    }
 }

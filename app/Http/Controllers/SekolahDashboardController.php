@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Sekolah\ImportSiswaRequest;
 use App\Http\Requests\Sekolah\SaveKelasRequest;
 use App\Http\Requests\Sekolah\StoreSiswaRequest;
 use App\Http\Requests\Sekolah\UpdateKelasRequest;
@@ -13,6 +14,7 @@ use App\Models\Kelas;
 use App\Models\User;
 use App\Services\SekolahDashboardService;
 use App\Services\SekolahKelasService;
+use App\Services\SekolahSiswaImportService;
 use App\Services\SekolahSiswaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +37,8 @@ class SekolahDashboardController extends Controller
     public function __construct(
         private readonly SekolahDashboardService $dashboardService,
         private readonly SekolahKelasService $kelasService,
-        private readonly SekolahSiswaService $siswaService
+        private readonly SekolahSiswaService $siswaService,
+        private readonly SekolahSiswaImportService $importService
     ) {}
 
     /**
@@ -194,6 +197,45 @@ class SekolahDashboardController extends Controller
     private function pastikanSiswaKelas(Kelas $kelas, User $siswa): void
     {
         abort_unless($siswa->siswaProfile?->kelas === $kelas->nama, 404);
+    }
+
+    /**
+     * Import siswa dari berkas CSV/XLSX yang dipilih pada tombol "Tambah Siswa
+     * (File Excel)".
+     *
+     * Satu langkah: berkas diperiksa baris demi baris, baris yang valid langsung
+     * disimpan, dan baris yang tidak valid dicatat untuk ditampilkan pada area
+     * hasil di halaman. Tidak ada konfirmasi perantara — sama seperti mengisi
+     * data lewat form lalu menyimpan.
+     */
+    public function siswaImport(ImportSiswaRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $baris = $this->importService->baca($request->file('berkas'), $kelas);
+
+        $berhasil = $this->importService->simpan($baris, $kelas);
+
+        $gagal = array_values(array_filter(
+            $baris,
+            fn (array $baris): bool => $baris['status'] !== 'valid'
+        ));
+
+        $redirect = redirect()
+            ->route('sekolah.kelas.detail', $kelas)
+            ->with('import_hasil', [
+                'berhasil' => $berhasil,
+                'tidak_valid' => count($gagal),
+                'gagal' => $gagal,
+            ]);
+
+        if ($berhasil === 0 && $gagal === []) {
+            return $redirect->with('galat', 'Berkas tidak berisi data siswa yang dapat dibaca.');
+        }
+
+        if ($berhasil === 0) {
+            return $redirect->with('galat', 'Tidak ada siswa yang disimpan. Semua baris tidak valid — lihat rinciannya di bawah.');
+        }
+
+        return $redirect->with('berhasil', "{$berhasil} siswa berhasil diimpor ke kelas ini.");
     }
 
     /**

@@ -1,36 +1,19 @@
 /**
  * Halaman Kelola Kelas role guru pembimbing.
  *
- * Menangani dua hal saja:
- * 1. Filter pencarian dan status — form dikirim saat Enter ditekan atau status
- *    dipilih, sama seperti halaman Detail Kelas milik sekolah.
- * 2. Popup Detail Siswa — isinya diambil dari server sesuai tombol yang diklik,
- *    sehingga guru selalu melihat siswa yang benar, dan server tetap menolak
- *    siswa di luar kelas yang diampu.
+ * Filter pencarian dan status sudah ditangani `AppShared.initFilter()` di
+ * `shared.js` — halaman ini memakai atribut `[data-kelas-filter]` yang sama,
+ * jadi tidak perlu listener sendiri di sini.
+ *
+ * Satu hal yang ditangani di sini: popup Detail Siswa — isinya diambil dari
+ * server sesuai tombol yang diklik, sehingga guru selalu melihat siswa yang
+ * benar, dan server tetap menolak siswa di luar kelas yang diampu.
  */
 
 (() => {
     'use strict';
 
     document.addEventListener('DOMContentLoaded', () => {
-        // ---------------------------------------------------------------- filter
-        const filter = document.querySelector('[data-kelas-filter]');
-
-        if (filter) {
-            // Memilih status langsung menyaring.
-            filter.addEventListener('change', (event) => {
-                if (event.target.matches('select')) filter.submit();
-            });
-
-            // Pencarian dikirim saat Enter ditekan.
-            filter.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' && event.target.matches('input[type="search"]')) {
-                    event.preventDefault();
-                    filter.submit();
-                }
-            });
-        }
-
         // ---------------------------------------------------------------- popup detail
         const modal = document.querySelector('[data-siswa-detail]');
         if (!modal) return;

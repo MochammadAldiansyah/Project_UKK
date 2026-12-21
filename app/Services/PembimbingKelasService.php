@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\Kelas;
 use App\Models\User;
-use App\Support\StudentProfileCompleteness;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -177,7 +176,6 @@ class PembimbingKelasService
             'perusahaan_telepon' => $perusahaan?->telepon,
 
             'punya_mitra' => $perusahaan !== null,
-            'kelengkapan_persen' => StudentProfileCompleteness::percent($siswa),
         ];
     }
 

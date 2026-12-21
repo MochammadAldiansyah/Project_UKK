@@ -184,15 +184,7 @@ class SekolahSiswaService
      */
     public function emailTersedia(string $nama): string
     {
-        $domain = SekolahIdentitas::domain();
-        $urutan = 1;
-
-        do {
-            $email = EmailSiswa::pengguna($nama, $urutan) . '@' . $domain;
-            $urutan++;
-        } while (User::query()->where('email', $email)->exists() && $urutan <= 50);
-
-        return $email;
+        return EmailSiswa::tersedia($nama, fn (string $email): bool => User::query()->where('email', $email)->exists());
     }
 
     /**

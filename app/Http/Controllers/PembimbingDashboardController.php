@@ -35,7 +35,6 @@ class PembimbingDashboardController extends Controller
 
         return view('dashboard.pembimbing.index', [
             'ringkasan' => $this->kelasService->ringkasan($kelas),
-            'kelas' => $kelas,
         ]);
     }
 

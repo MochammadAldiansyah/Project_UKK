@@ -115,6 +115,7 @@ Route::middleware(['auth', 'role:sekolah'])->prefix('dashboard/sekolah')->group(
     Route::put('/kelas/{kelas}', [SekolahDashboardController::class, 'kelasUpdate'])->whereNumber('kelas')->name('sekolah.kelas.update');
     Route::put('/kelas/{kelas}/pembimbing', [SekolahDashboardController::class, 'pembimbingUpdate'])->whereNumber('kelas')->name('sekolah.pembimbing.update');
     Route::post('/kelas/{kelas}/siswa', [SekolahDashboardController::class, 'siswaStore'])->whereNumber('kelas')->name('sekolah.siswa.store');
+    Route::post('/kelas/{kelas}/siswa/import', [SekolahDashboardController::class, 'siswaImport'])->whereNumber('kelas')->name('sekolah.siswa.import');
     Route::put('/kelas/{kelas}/siswa/{siswa}', [SekolahDashboardController::class, 'siswaUpdate'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.update');
     Route::delete('/kelas/{kelas}/siswa/{siswa}', [SekolahDashboardController::class, 'siswaDestroy'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.destroy');
     Route::post('/kelas/{kelas}/siswa/{siswa}/reset-sandi', [SekolahDashboardController::class, 'siswaResetSandi'])->whereNumber('kelas')->whereNumber('siswa')->name('sekolah.siswa.reset-sandi');

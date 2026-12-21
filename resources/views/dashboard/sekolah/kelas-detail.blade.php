@@ -55,6 +55,20 @@
             </p>
         @endif
 
+        @if (session('galat'))
+            <p role="alert"
+                class="rounded-lg border border-[#f5c2c2] bg-[#fde6e6] px-4 py-3 text-sm font-medium text-[#b91c1c]">
+                {{ session('galat') }}
+            </p>
+        @endif
+
+        @if ($errors->any())
+            <p role="alert"
+                class="rounded-lg border border-[#f5c2c2] bg-[#fde6e6] px-4 py-3 text-sm font-medium text-[#b91c1c]">
+                {{ $errors->first() }}
+            </p>
+        @endif
+
         <a href="{{ route('sekolah.kelas') }}"
             class="inline-flex w-fit items-center gap-2 text-sm font-normal text-[#3d444e]">
             <img src="{{ asset('assets/image/lowongan/icon-arrow-left.svg') }}" alt="" class="size-[18px] shrink-0">
@@ -145,12 +159,16 @@
                     Tambah Siswa
                 </button>
 
-                <button type="button"
+                {{-- Tombol ini langsung membuka dialog berkas bawaan browser: input filenya
+                     tersembunyi, label inilah yang diklik. Setelah berkas dipilih, form
+                     terkirim otomatis — tanpa popup perantara. Hasil pemeriksaan dan
+                     siswa yang berhasil dibuat tampil di bawah tabel. --}}
+                <label for="import-siswa-berkas"
                     class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
-                    <img src="{{ asset('assets/image/sekolah/icon-file-plus.svg') }}" alt="" class="size-5" width="22"
-                        height="22">
+                    <img src="{{ asset('assets/image/sekolah/icon-file-plus.svg') }}" alt="" class="size-5"
+                        width="22" height="22">
                     Tambah Siswa (File Excel)
-                </button>
+                </label>
             </div>
         </form>
 
@@ -160,6 +178,62 @@
 
             @include('dashboard.sekolah.partials.detail-kelas-tabel', ['siswa' => $siswa])
         </section>
+
+        {{-- Form import: input berkasnya tersembunyi dan terkirim otomatis saat
+             berkas dipilih. Area hasil di bawahnya menampilkan baris yang gagal
+             beserta alasannya, atau jumlah siswa yang berhasil dibuat. --}}
+        <form method="POST" action="{{ route('sekolah.siswa.import', $kelas) }}" enctype="multipart/form-data"
+            data-import-siswa class="hidden">
+            @csrf
+            <input id="import-siswa-berkas" name="berkas" type="file" accept=".csv,.xlsx" class="sr-only">
+        </form>
+
+        @if (session('import_hasil'))
+            @php($hasilImport = session('import_hasil'))
+            <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6"
+                role="status">
+                <h2 class="text-2xl font-semibold text-[#233b56]">Hasil Import Siswa</h2>
+                <p class="mt-2 text-sm text-[#3d444e]">
+                    {{ $hasilImport['berhasil'] }} siswa berhasil ditambahkan
+                    @if (($hasilImport['tidak_valid'] ?? 0) > 0)
+                        &bull; {{ $hasilImport['tidak_valid'] }} baris tidak valid dan tidak disimpan
+                    @endif
+                </p>
+
+                @if (! empty($hasilImport['gagal']))
+                    <div class="mt-4 max-h-[280px] overflow-y-auto rounded-lg border border-[#e0e7f0]">
+                        <table class="w-full border-collapse text-left text-sm">
+                            <thead>
+                                <tr class="bg-[#2563eb] text-white">
+                                    <th class="border border-[#2563eb] px-3 py-[6px] text-center text-[13px] font-semibold">
+                                        No</th>
+                                    <th class="border border-[#2563eb] px-3 py-[6px] text-[13px] font-semibold">Nama
+                                    </th>
+                                    <th class="border border-[#2563eb] px-3 py-[6px] text-[13px] font-semibold">NISN
+                                    </th>
+                                    <th class="border border-[#2563eb] px-3 py-[6px] text-[13px] font-semibold">
+                                        Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($hasilImport['gagal'] as $gagal)
+                                    <tr class="text-[#3d444e]">
+                                        <td class="border border-[#dadfe6] px-3 py-[6px] text-center">
+                                            {{ $gagal['nomor'] }}</td>
+                                        <td class="border border-[#dadfe6] px-3 py-[6px]">
+                                            {{ $gagal['nama'] ?: '-' }}</td>
+                                        <td class="border border-[#dadfe6] px-3 py-[6px]">
+                                            {{ $gagal['nisn'] ?: '-' }}</td>
+                                        <td class="border border-[#dadfe6] px-3 py-[6px] text-[#ee0202]">
+                                            {{ $gagal['alasan'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+        @endif
     </div>
 
     @include('dashboard.sekolah.partials.detail-kelas-modal', ['kelas' => $kelas, 'pembimbing' => $pembimbing])
@@ -174,4 +248,5 @@
 
 @push('scripts')
     <script src="{{ asset('assets/js/sekolah/detail-kelas.js') }}"></script>
+    <script src="{{ asset('assets/js/sekolah/import-siswa.js') }}"></script>
 @endpush
