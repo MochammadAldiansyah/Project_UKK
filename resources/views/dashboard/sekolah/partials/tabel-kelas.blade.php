@@ -1,8 +1,8 @@
 {{--
     Tabel "Ringkasan Kelas".
 
-    Dipakai Dashboard dan Kelola Kelas supaya kolom, gaya, serta paginasinya
-    tidak pernah berbeda antar halaman.
+    Dipakai halaman Kelola Kelas untuk menampilkan daftar kelas beserta jumlah
+    siswanya.
 
     Props:
     - $kelas        : LengthAwarePaginator ringkasan per kelas

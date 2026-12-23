@@ -2,6 +2,106 @@
 
 @section('page_title', 'Dashboard')
 
+@php
+    // Skala grafik kehadiran: sumbu Y memakai kelipatan 20 sampai nilai tertinggi
+    // (minimal 100, sesuai desain). Tinggi bidang gambar 268px (y 22..290).
+    $tinggiBidang = 268;
+    $skalaMaks = max(100, (int) ceil($grafikKehadiran['maks'] / 20) * 20);
+    $tepiAtas = 22;
+    $tepiBawah = 290;
+    $tinggiBar = fn (int $nilai): float => max(0, ($nilai / $skalaMaks) * $tinggiBidang);
+
+    // Posisi sumbu X: 6 hari, masing-masing 3 batang (hadir, izin, alpha).
+    $xTengah = [92, 187, 282, 376, 471, 566];
+    $lebarBar = 19.19;
+
+    // Geometri diagram penempatan: lingkaran di (217, 141) radius 110.7.
+    $cx = 217;
+    $cy = 141;
+    $radius = 110.7;
+    $penempatanTotal = max(1, $penempatan['total']);
+
+    $irisan = [
+        ['kunci' => 'punya_mitra', 'warna' => '#706ee7', 'nilai' => $penempatan['punya_mitra']],
+        ['kunci' => 'dalam_pengajuan', 'warna' => '#55c4ae', 'nilai' => $penempatan['dalam_pengajuan']],
+        ['kunci' => 'belum_mengajukan', 'warna' => '#ff928a', 'nilai' => $penempatan['belum_mengajukan']],
+    ];
+
+    $rad = fn (float $d): float => deg2rad($d);
+    $mulaiDerajat = -90;
+
+    foreach ($irisan as $i => $item) {
+        $bagian = $item['nilai'] / $penempatanTotal;
+        $sudut = $bagian * 360;
+        $akhirDerajat = $mulaiDerajat + $sudut;
+
+        $x1 = $cx + $radius * cos($rad($mulaiDerajat));
+        $y1 = $cy + $radius * sin($rad($mulaiDerajat));
+        $x2 = $cx + $radius * cos($rad($akhirDerajat));
+        $y2 = $cy + $radius * sin($rad($akhirDerajat));
+        $besar = $sudut > 180 ? 1 : 0;
+
+        // Satu irisan penuh (100%) tidak bisa digambar dengan satu busur karena
+        // titik awal dan akhirnya sama — pakai dua busur setengah lingkaran.
+        if ($item['nilai'] > 0 && $bagian >= 0.9999) {
+            $path = sprintf(
+                'M%d %d L%d %.2f A%.2f %.2f 0 1 1 %d %.2f A%.2f %.2f 0 1 1 %d %.2f Z',
+                $cx,
+                $cy,
+                $cx,
+                $cy - $radius,
+                $radius,
+                $radius,
+                $cx,
+                $cy + $radius,
+                $radius,
+                $radius,
+                $cx,
+                $cy - $radius
+            );
+        } elseif ($item['nilai'] > 0) {
+            $path = sprintf(
+                'M%d %d L%.2f %.2f A%.2f %.2f 0 %d 1 %.2f %.2f Z',
+                $cx,
+                $cy,
+                $x1,
+                $y1,
+                $radius,
+                $radius,
+                $besar,
+                $x2,
+                $y2
+            );
+        } else {
+            $path = '';
+        }
+
+        // Titik tengah irisan untuk menaruh label nilai di luar lingkaran,
+        // dengan garis penunjuk pendek dari tepi lingkaran ke arah label.
+        $tengahDerajat = $mulaiDerajat + $sudut / 2;
+        $arahX = cos($rad($tengahDerajat));
+        $arahY = sin($rad($tengahDerajat));
+        $labelX = $cx + ($radius + 12) * $arahX;
+        $labelY = $cy + ($radius + 12) * $arahY;
+
+        $irisan[$i] = array_merge($item, [
+            'path' => $path,
+            'persen' => $bagian * 100,
+            'label_x' => $labelX,
+            'label_y' => $labelY,
+            'garis_x1' => $cx + $radius * $arahX,
+            'garis_y1' => $cy + $radius * $arahY,
+            'garis_x2' => $cx + ($radius + 10) * $arahX,
+            'garis_y2' => $cy + ($radius + 10) * $arahY,
+        ]);
+
+        $mulaiDerajat = $akhirDerajat;
+    }
+
+    // Label menghadap keluar: sisi kiri teks rata kanan, sisi kanan rata kiri.
+    $labelAnchor = fn (array $item): string => $item['label_x'] < $cx ? 'end' : 'start';
+@endphp
+
 @section('content')
     <div class="flex flex-col gap-8 font-inter">
 
@@ -25,8 +125,8 @@
                                 width="20" height="20">
                         </span>
                         <div class="flex flex-col gap-0.5">
-                            <p class="text-xs font-medium tracking-[0.3px] text-[#434655] uppercase">Rabu, 25 November
-                                2026</p>
+                            <p class="text-xs font-medium tracking-[0.3px] text-[#434655] uppercase">
+                                {{ $aktivitas['tanggal'] }}</p>
                             <h2 class="text-xl leading-tight font-bold text-[#171d1c]">Aktivitas Siswa Hari ini</h2>
                         </div>
                     </div>
@@ -37,7 +137,7 @@
                         <div class="flex h-[92px] flex-col justify-center gap-2 rounded-xl bg-[#e9effd] px-4">
                             <p class="text-[13px] leading-snug font-medium text-[#1c4ab0]">Siswa Sudah Punya Mitra</p>
                             <p class="flex items-baseline gap-2">
-                                <span class="text-[32px] leading-none font-bold text-[#2563eb]">80</span>
+                                <span class="text-[32px] leading-none font-bold text-[#2563eb]">{{ $ringkasan['sudah_mitra'] }}</span>
                                 <span class="text-[13px] text-[#6d798a]">Siswa</span>
                             </p>
                         </div>
@@ -45,7 +145,7 @@
                         <div class="flex h-[92px] flex-col justify-center gap-2 rounded-xl bg-[#e6fcee] px-4">
                             <p class="text-[13px] leading-snug font-medium text-[#00a73e]">Hadir Hari ini</p>
                             <p class="flex items-baseline gap-2">
-                                <span class="text-[32px] leading-none font-bold text-[#00b242]">76</span>
+                                <span class="text-[32px] leading-none font-bold text-[#00b242]">{{ $aktivitas['hadir'] }}</span>
                                 <span class="text-[13px] text-[#6d798a]">Siswa</span>
                             </p>
                         </div>
@@ -54,7 +154,7 @@
                             class="flex h-[92px] flex-col justify-center gap-2 rounded-xl border border-[#e1e5ec] bg-[#f3f5f7] px-4">
                             <p class="text-[13px] leading-snug font-medium text-[#6d798a]">Mengisi Jurnal Harian</p>
                             <p class="flex items-baseline gap-2">
-                                <span class="text-[32px] leading-none font-bold text-[#6d798a]">23</span>
+                                <span class="text-[32px] leading-none font-bold text-[#6d798a]">{{ $aktivitas['jurnal'] }}</span>
                                 <span class="text-[13px] text-[#6d798a]">Siswa</span>
                             </p>
                         </div>
@@ -70,24 +170,23 @@
                                 width="20" height="20">
                         </span>
                         <div class="flex flex-col gap-0.5">
-                            <h2 class="text-xl leading-tight font-bold text-[#171d1c]">Grafik Kehadiran PKL Minggu Ke-1
+                            <h2 class="text-xl leading-tight font-bold text-[#171d1c]">Grafik Kehadiran PKL Minggu Ke-{{ $grafikKehadiran['minggu'] }}
                             </h2>
-                            <p class="text-xs font-medium tracking-[0.3px] text-[#6d798a] uppercase">November 2026</p>
+                            <p class="text-xs font-medium tracking-[0.3px] text-[#6d798a] uppercase">{{ $grafikKehadiran['bulan'] }}</p>
                         </div>
                     </div>
 
                     <div class="mt-3 h-px bg-[#e9eef5]"></div>
 
                     <svg viewBox="0 0 629 360" class="mt-3 h-auto w-full" role="img"
-                        aria-label="Grafik kehadiran PKL minggu ke-1 November 2026">
+                        aria-label="Grafik kehadiran PKL minggu ke-{{ $grafikKehadiran['minggu'] }} {{ $grafikKehadiran['bulan'] }}">
                         {{-- Garis bantu horizontal --}}
                         <g stroke="#d0d5dd" stroke-width="1" stroke-dasharray="2 3">
-                            <line x1="41" y1="22" x2="612" y2="22" />
-                            <line x1="41" y1="75.6" x2="612" y2="75.6" />
-                            <line x1="41" y1="129.2" x2="612" y2="129.2" />
-                            <line x1="41" y1="182.8" x2="612" y2="182.8" />
-                            <line x1="41" y1="236.4" x2="612" y2="236.4" />
-                            <line x1="41" y1="290" x2="612" y2="290" stroke-dasharray="none" />
+                            @for ($i = 0; $i < 6; $i++)
+                                @php($yGaris = $tepiAtas + ($tinggiBidang / 5) * $i)
+                                <line x1="41" y1="{{ $yGaris }}" x2="612" y2="{{ $yGaris }}"
+                                    @if ($i === 5) stroke-dasharray="none" @endif />
+                            @endfor
                         </g>
 
                         {{-- Garis bantu vertikal --}}
@@ -103,52 +202,29 @@
 
                         {{-- Label sumbu Y --}}
                         <g fill="#4c4c4c" font-size="11" text-anchor="end">
-                            <text x="29" y="31">90</text>
-                            <text x="29" y="85">80</text>
-                            <text x="29" y="138">60</text>
-                            <text x="29" y="192">40</text>
-                            <text x="29" y="245">20</text>
-                            <text x="29" y="299">0</text>
+                            @for ($i = 0; $i < 6; $i++)
+                                @php($labelY = $tepiAtas + ($tinggiBidang / 5) * $i)
+                                <text x="29" y="{{ $labelY + 9 }}">{{ $skalaMaks - ($skalaMaks / 5) * $i }}</text>
+                            @endfor
                         </g>
 
-                        {{-- Senin --}}
-                        <rect x="57.97" y="101.83" width="19.19" height="187.17" fill="#33e575" />
-                        <rect x="78.16" y="189.14" width="19.19" height="99.86" fill="#ffbe33" />
-                        <rect x="98.34" y="287.93" width="19.19" height="1.07" fill="#f13535" />
-
-                        {{-- Selasa --}}
-                        <rect x="153.47" y="87.95" width="19.19" height="201.05" fill="#33e575" />
-                        <rect x="173.66" y="247.62" width="19.19" height="41.39" fill="#ffbe33" />
-                        <rect x="193.84" y="217.44" width="19.19" height="71.56" fill="#f13535" />
-
-                        {{-- Rabu --}}
-                        <rect x="248.97" y="73" width="19.19" height="216" fill="#33e575" />
-                        <rect x="269.16" y="82.07" width="19.19" height="206.93" fill="#ffbe33" />
-                        <rect x="289.34" y="242.54" width="19.19" height="46.46" fill="#f13535" />
-
-                        {{-- Kamis --}}
-                        <rect x="344.47" y="103.97" width="19.19" height="185.03" fill="#33e575" />
-                        <rect x="364.66" y="231.33" width="19.19" height="57.67" fill="#ffbe33" />
-                        <rect x="384.84" y="276.18" width="19.19" height="12.82" fill="#f13535" />
-
-                        {{-- Jumat --}}
-                        <rect x="439.97" y="56.71" width="19.19" height="232.29" fill="#33e575" />
-                        <rect x="460.16" y="162.98" width="19.19" height="126.02" fill="#ffbe33" />
-                        <rect x="480.34" y="285.53" width="19.19" height="3.47" fill="#f13535" />
-
-                        {{-- Sabtu --}}
-                        <rect x="535.47" y="158.44" width="19.19" height="130.56" fill="#33e575" />
-                        <rect x="555.66" y="188.34" width="19.19" height="100.66" fill="#ffbe33" />
-                        <rect x="575.84" y="227.86" width="19.19" height="61.14" fill="#f13535" />
+                        {{-- Batang per hari: hadir, izin, alpha --}}
+                        @foreach ($grafikKehadiran['hari'] as $indeks => $hari)
+                            @php($x0 = $xTengah[$indeks] - 34.0)
+                            <rect x="{{ $x0 }}" y="{{ $tepiBawah - $tinggiBar($hari['hadir']) }}" width="{{ $lebarBar }}"
+                                height="{{ $tinggiBar($hari['hadir']) }}" fill="#33e575" />
+                            <rect x="{{ $x0 + $lebarBar + 1 }}" y="{{ $tepiBawah - $tinggiBar($hari['izin']) }}"
+                                width="{{ $lebarBar }}" height="{{ $tinggiBar($hari['izin']) }}" fill="#ffbe33" />
+                            <rect x="{{ $x0 + ($lebarBar + 1) * 2 }}"
+                                y="{{ $tepiBawah - $tinggiBar($hari['alpha']) }}" width="{{ $lebarBar }}"
+                                height="{{ $tinggiBar($hari['alpha']) }}" fill="#f13535" />
+                        @endforeach
 
                         {{-- Label sumbu X --}}
                         <g fill="#667182" font-size="12" text-anchor="middle">
-                            <text x="92" y="310">Senin</text>
-                            <text x="187" y="310">Selasa</text>
-                            <text x="282" y="310">Rabu</text>
-                            <text x="376" y="310">Kamis</text>
-                            <text x="471" y="310">Jumat</text>
-                            <text x="566" y="310">Sabtu</text>
+                            @foreach ($grafikKehadiran['hari'] as $indeks => $hari)
+                                <text x="{{ $xTengah[$indeks] }}" y="310">{{ $hari['label'] }}</text>
+                            @endforeach
                         </g>
 
                         {{-- Legenda --}}
@@ -174,26 +250,32 @@
 
                 <svg viewBox="0 0 450 320" class="mt-3 h-auto w-full" role="img"
                     aria-label="Diagram penempatan PKL siswa">
-                    <path d="M217 141 L217 30.3 A110.7 110.7 0 0 1 268.99 43.28 Z" fill="#ff928a" />
-                    <path d="M217 141 L268.99 43.28 A110.7 110.7 0 1 1 194.01 32.71 Z" fill="#706ee7" />
-                    <path d="M217 141 L194.01 32.71 A110.7 110.7 0 0 1 217 30.3 Z" fill="#55c4ae" />
+                    {{-- Irisan diagram: satu path per kelompok --}}
+                    @foreach ($irisan as $item)
+                        @if ($item['path'] !== '')
+                            <path d="{{ $item['path'] }}" fill="{{ $item['warna'] }}" />
+                        @endif
+                    @endforeach
 
                     {{-- Garis penunjuk label --}}
-                    <polyline points="180,25 196,25 214,30" fill="none" stroke="#ff928a" stroke-width="1" />
-                    <polyline points="141,44 153,44 172,34 203,31" fill="none" stroke="#55c4ae" stroke-width="1" />
-                    <polyline points="256,251 266,251 271,244" fill="none" stroke="#706ee7" stroke-width="1" />
+                    @foreach ($irisan as $item)
+                        @if ($item['nilai'] > 0)
+                            <line x1="{{ $item['garis_x1'] }}" y1="{{ $item['garis_y1'] }}"
+                                x2="{{ $item['garis_x2'] }}" y2="{{ $item['garis_y2'] }}"
+                                stroke="{{ $item['warna'] }}" stroke-width="1" />
+                        @endif
+                    @endforeach
 
-                    {{-- Label nilai --}}
-                    <g font-size="13">
-                        <text x="137.7" y="27" fill="#ff928a">7</text>
-                        <text x="148.3" y="27" fill="#737373" font-weight="700">7.78%</text>
-
-                        <text x="96.6" y="44.5" fill="#55c4ae">3</text>
-                        <text x="108.6" y="44.5" fill="#737373" font-weight="700">3.33%</text>
-
-                        <text x="268.6" y="253" fill="#706ee7">80</text>
-                        <text x="288" y="253" fill="#737373" font-weight="700">88.89%</text>
-                    </g>
+                    {{-- Label nilai di luar lingkaran --}}
+                    @foreach ($irisan as $item)
+                        @if ($item['nilai'] > 0)
+                            <text x="{{ $item['label_x'] }}" y="{{ $item['label_y'] }}"
+                                text-anchor="{{ $labelAnchor($item) }}" font-size="13">
+                                <tspan fill="{{ $item['warna'] }}">{{ $item['nilai'] }}</tspan>
+                                <tspan fill="#737373" font-weight="700">{{ number_format($item['persen'], 2, '.', '') }}%</tspan>
+                            </text>
+                        @endif
+                    @endforeach
 
                     {{-- Legenda --}}
                     <g font-size="12" fill="#737373">

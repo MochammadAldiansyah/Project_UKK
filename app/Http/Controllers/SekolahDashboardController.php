@@ -24,9 +24,9 @@ use Illuminate\View\View;
 /**
  * Class SekolahDashboardController
  *
- * Menangani halaman role Sekolah: dashboard (empat kartu ringkasan + tabel
- * Ringkasan Kelas), Kelola Kelas beserta penambahan kelas, detail satu kelas,
- * serta Surat Pengantar.
+ * Menangani halaman role Sekolah: dashboard (empat kartu ringkasan, aktivitas
+ * hari ini, grafik kehadiran, penempatan PKL), Kelola Kelas beserta penambahan
+ * kelas, detail satu kelas, serta Surat Pengantar.
  *
  * Tiga service dipakai sesuai tugasnya: `SekolahDashboardService` menyusun angka
  * ringkasan siswa, `SekolahKelasService` mengurus data induk kelas beserta
@@ -42,13 +42,16 @@ class SekolahDashboardController extends Controller
     ) {}
 
     /**
-     * Dashboard sekolah: empat kartu ringkasan + tabel Ringkasan Kelas.
+     * Dashboard sekolah: empat kartu ringkasan, aktivitas hari ini, grafik
+     * kehadiran minggu berjalan, dan penempatan PKL siswa.
      */
     public function index(): View
     {
         return view('dashboard.sekolah.index', [
             'ringkasan' => $this->dashboardService->ringkasan(),
-            'kelas' => $this->kelasService->daftar(pageName: 'kelas_page'),
+            'aktivitas' => $this->dashboardService->aktivitasHariIni(),
+            'grafikKehadiran' => $this->dashboardService->grafikKehadiran(),
+            'penempatan' => $this->dashboardService->penempatan(),
         ]);
     }
 
