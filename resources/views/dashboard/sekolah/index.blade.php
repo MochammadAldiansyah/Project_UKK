@@ -21,10 +21,11 @@
     $radius = 110.7;
     $penempatanTotal = max(1, $penempatan['total']);
 
+    // Urutan irisan mengikuti desain: mulai dari atas searah jarum jam.
     $irisan = [
+        ['kunci' => 'belum_mengajukan', 'warna' => '#ff928a', 'nilai' => $penempatan['belum_mengajukan']],
         ['kunci' => 'punya_mitra', 'warna' => '#706ee7', 'nilai' => $penempatan['punya_mitra']],
         ['kunci' => 'dalam_pengajuan', 'warna' => '#55c4ae', 'nilai' => $penempatan['dalam_pengajuan']],
-        ['kunci' => 'belum_mengajukan', 'warna' => '#ff928a', 'nilai' => $penempatan['belum_mengajukan']],
     ];
 
     $rad = fn (float $d): float => deg2rad($d);
@@ -76,30 +77,30 @@
             $path = '';
         }
 
-        // Titik tengah irisan untuk menaruh label nilai di luar lingkaran,
-        // dengan garis penunjuk pendek dari tepi lingkaran ke arah label.
+        // Titik tengah irisan untuk menaruh label nilai di luar lingkaran:
+        // garis penunjuk keluar secara radial lalu mendatar ke arah label.
         $tengahDerajat = $mulaiDerajat + $sudut / 2;
         $arahX = cos($rad($tengahDerajat));
         $arahY = sin($rad($tengahDerajat));
-        $labelX = $cx + ($radius + 12) * $arahX;
-        $labelY = $cy + ($radius + 12) * $arahY;
+        $sisi = $arahX >= 0 ? 1 : -1;
+        $p1x = $cx + $radius * $arahX;
+        $p1y = $cy + $radius * $arahY;
+        $p2x = $cx + ($radius + 16) * $arahX;
+        $p2y = $cy + ($radius + 16) * $arahY;
+        $p3x = $p2x + $sisi * 24;
+        $p3y = $p2y;
 
         $irisan[$i] = array_merge($item, [
             'path' => $path,
             'persen' => $bagian * 100,
-            'label_x' => $labelX,
-            'label_y' => $labelY,
-            'garis_x1' => $cx + $radius * $arahX,
-            'garis_y1' => $cy + $radius * $arahY,
-            'garis_x2' => $cx + ($radius + 10) * $arahX,
-            'garis_y2' => $cy + ($radius + 10) * $arahY,
+            'label_x' => $p3x + $sisi * 4,
+            'label_y' => $p3y + 4,
+            'anchor' => $sisi > 0 ? 'start' : 'end',
+            'garis' => sprintf('%.2f,%.2f %.2f,%.2f %.2f,%.2f', $p1x, $p1y, $p2x, $p2y, $p3x, $p3y),
         ]);
 
         $mulaiDerajat = $akhirDerajat;
     }
-
-    // Label menghadap keluar: sisi kiri teks rata kanan, sisi kanan rata kiri.
-    $labelAnchor = fn (array $item): string => $item['label_x'] < $cx ? 'end' : 'start';
 @endphp
 
 @section('content')
@@ -260,8 +261,7 @@
                     {{-- Garis penunjuk label --}}
                     @foreach ($irisan as $item)
                         @if ($item['nilai'] > 0)
-                            <line x1="{{ $item['garis_x1'] }}" y1="{{ $item['garis_y1'] }}"
-                                x2="{{ $item['garis_x2'] }}" y2="{{ $item['garis_y2'] }}"
+                            <polyline points="{{ $item['garis'] }}" fill="none"
                                 stroke="{{ $item['warna'] }}" stroke-width="1" />
                         @endif
                     @endforeach
@@ -270,7 +270,7 @@
                     @foreach ($irisan as $item)
                         @if ($item['nilai'] > 0)
                             <text x="{{ $item['label_x'] }}" y="{{ $item['label_y'] }}"
-                                text-anchor="{{ $labelAnchor($item) }}" font-size="13">
+                                text-anchor="{{ $item['anchor'] }}" font-size="13">
                                 <tspan fill="{{ $item['warna'] }}">{{ $item['nilai'] }}</tspan>
                                 <tspan fill="#737373" font-weight="700">{{ number_format($item['persen'], 2, '.', '') }}%</tspan>
                             </text>
