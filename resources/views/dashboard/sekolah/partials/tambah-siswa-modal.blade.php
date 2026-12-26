@@ -1,15 +1,4 @@
-{{--
-    Modal "Tambah Siswa" (desain 461x480).
-
-    Dikirim sebagai POST biasa (bukan JSON) karena halaman ini memakai alur
-    redirect: setelah tersimpan, daftar siswa dan kartu statistiknya ikut
-    terbarui. Bila validasi gagal, modal dibuka kembali oleh detail-kelas.js
-    sehingga isian yang sudah diketik tidak hilang.
-
-    Email akun dibuat sistem dari nama siswa (`EmailSiswa`), jadi isiannya hanya
-    pratinjau: nilainya diambil dari server saat nama diketik dan tidak bisa
-    diubah, karena alamat itulah yang benar-benar dipakai saat menyimpan.
---}}
+{{-- modal tambah siswa --}}
 @php
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
     $judul = 'text-2xl leading-[29px] font-medium text-[#3d444e]';

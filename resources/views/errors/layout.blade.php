@@ -1,15 +1,4 @@
-{{--
-    Layout halaman error (400/401/403/404/408/500/502).
-    Ukuran & warna diukur dari ekspor Figma node 1895:3180 (frame 1512x982):
-    ilustrasi 3D -> kode Urbanist ExtraBold 128px, box 195x154 (#333) -> judul 35px PJS 600 (#3d444e)
-    -> pesan 20px PJS 400 (#566984) -> tombol #2563eb.
-
-    Data dari view turunan:
-    - $kode   : kode HTTP ("404", "400", ...)
-    - $judul  : judul error ("Page Not Found", ...)
-    - $pesan  : deskripsi singkat
-    - $aksi   : "beranda" | "login" | "refresh"
---}}
+{{-- layout halaman error --}}
 @php
     // Ukuran kotak ilustrasi = ukuran ink di Figma (CSS px, aset disimpan 2x).
     $ukuranIlustrasi = [
@@ -38,14 +27,12 @@
 
     <title>{{ $kode }} - {{ $judul }} | {{ config('app.name', 'Portal PKL SMK') }}</title>
 
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Urbanist:wght@700;800&display=swap"
         rel="stylesheet" />
 
-    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
     <link rel="stylesheet" href="{{ asset('assets/css/base.css') }}">
@@ -59,7 +46,7 @@
             width="{{ $ukuranIlustrasi[0] }}" height="{{ $ukuranIlustrasi[1] }}"
             class="block max-w-full select-none" loading="eager">
 
-        {{-- Inline style: preflight app.css (Vite) mengalahkan utility CDN untuk h1/h2. --}}
+                {{-- inline style: preflight app.css kalahkan utility CDN --}}
         <h1 class="mt-[16px] -mb-[10px] flex h-[154px] w-[195px] items-center justify-center font-urbanist text-[#333333]"
             style="font-size:128px;line-height:154px;font-weight:800">
             {{ $kode }}

@@ -1,18 +1,4 @@
-{{--
-    Kerangka kartu Profil Perusahaan: judul, lingkaran centang, badge status,
-    dan tombol pensil.
-
-    Dipakai keempat kartu (Verifikasi, Identitas, Kontak Dan Alamat, Penanggung
-    Jawab PKL) supaya judul, jarak, warna status, dan badge tidak ditulis
-    berulang di tiap kartu.
-
-    Props:
-    - $judul    : judul kartu
-    - $selesai  : true menampilkan centang biru, false menampilkan lingkaran abu-abu
-    - $bisaEdit : true menampilkan tombol pensil di kanan atas
-    - $bagian   : kunci kartu (identitas / kontak / pj) untuk tautan pensil
-    - $status   : App\Enums\VerificationStatus, bila kartu menampilkan badge
---}}
+{{-- kerangka kartu profil --}}
 @props([
     'judul',
     'selesai' => false,
@@ -43,8 +29,7 @@
             @endif
 
             @if ($bisaEdit)
-                {{-- Tautan, bukan tombol: form kartu dirender di server agar
-                     CSRF, unggahan, dan nilai lama tetap ditangani Laravel. --}}
+                                {{-- tautan, bukan tombol --}}
                 <a href="{{ route('perusahaan.profil', ['bagian' => $bagian]) }}" aria-label="Ubah {{ $judul }}"
                     class="flex size-[36px] items-center justify-center rounded-[8px] bg-[#fdb022] transition-colors hover:bg-[#f0a213]">
                     <img src="{{ asset('assets/image/perusahaan/icon-edit.svg') }}" alt="" class="size-[20px]"

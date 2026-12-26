@@ -1,12 +1,4 @@
-{{--
-    Kartu "Pengajuan Saya" untuk dashboard siswa yang belum memiliki mitra.
-
-    Menampilkan pengajuan terbaru siswa beserta statusnya, dengan tautan ke
-    halaman Mitra PKL Saya untuk riwayat lengkap.
-
-    Props:
-    - $pengajuans : Collection daftar pengajuan (hasil LowonganService::formatApplicationCard)
---}}
+{{-- kartu pengajuan saya --}}
 @php
     // Warna badge mengikuti makna status pada halaman Mitra PKL.
     $badge = [

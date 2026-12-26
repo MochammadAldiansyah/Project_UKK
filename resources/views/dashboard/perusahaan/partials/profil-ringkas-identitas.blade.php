@@ -1,11 +1,5 @@
-{{--
-    Tampilan ringkas kartu "Identitas".
-
-    Props:
-    - $perusahaan : data perusahaan dari CompanyProfileService::formatProfile()
---}}
+{{-- ringkas kartu identitas --}}
 <div class="flex flex-col gap-[18px]">
-    {{-- Logo 100x100 bulat, dengan placeholder gedung seperti pada form. --}}
     @if ($perusahaan['logo'])
         <img src="{{ $perusahaan['logo'] }}" alt="Logo {{ $perusahaan['nama'] }}"
             class="size-[100px] rounded-full border border-[#e9eef5] object-cover" width="100" height="100">

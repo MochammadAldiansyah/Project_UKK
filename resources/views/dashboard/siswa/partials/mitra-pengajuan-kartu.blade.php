@@ -1,4 +1,4 @@
-{{-- Kartu satu pengajuan PKL. Parameter: $kartu --}}
+{{-- kartu pengajuan --}}
 @php
     $badge = [
         'Diterima' => 'bg-[#e6fcee] text-[#00b242]',

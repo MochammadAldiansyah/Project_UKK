@@ -117,7 +117,6 @@
 
             <div class="flex flex-col gap-6">
 
-                {{-- Aktivitas siswa hari ini --}}
                 <section
                     class="rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-[0px_3px_12px_0px_#0f26520d]">
                     <div class="flex items-center gap-3">
@@ -162,7 +161,6 @@
                     </div>
                 </section>
 
-                {{-- Grafik kehadiran PKL --}}
                 <section
                     class="rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-[0px_3px_12px_0px_#0f26520d]">
                     <div class="flex items-center gap-3">
@@ -181,7 +179,6 @@
 
                     <svg viewBox="0 0 629 360" class="mt-3 h-auto w-full" role="img"
                         aria-label="Grafik kehadiran PKL minggu ke-{{ $grafikKehadiran['minggu'] }} {{ $grafikKehadiran['bulan'] }}">
-                        {{-- Garis bantu horizontal --}}
                         <g stroke="#d0d5dd" stroke-width="1" stroke-dasharray="2 3">
                             @for ($i = 0; $i < 6; $i++)
                                 @php($yGaris = $tepiAtas + ($tinggiBidang / 5) * $i)
@@ -190,7 +187,6 @@
                             @endfor
                         </g>
 
-                        {{-- Garis bantu vertikal --}}
                         <g stroke="#d0d5dd" stroke-width="1" stroke-dasharray="2 3">
                             <line x1="41" y1="22" x2="41" y2="290" />
                             <line x1="136.2" y1="22" x2="136.2" y2="290" />
@@ -201,7 +197,6 @@
                             <line x1="612" y1="22" x2="612" y2="290" />
                         </g>
 
-                        {{-- Label sumbu Y --}}
                         <g fill="#4c4c4c" font-size="11" text-anchor="end">
                             @for ($i = 0; $i < 6; $i++)
                                 @php($labelY = $tepiAtas + ($tinggiBidang / 5) * $i)
@@ -209,7 +204,7 @@
                             @endfor
                         </g>
 
-                        {{-- Batang per hari: hadir, izin, alpha --}}
+                        {{-- bar chart harian --}}
                         @foreach ($grafikKehadiran['hari'] as $indeks => $hari)
                             @php($x0 = $xTengah[$indeks] - 34.0)
                             <rect x="{{ $x0 }}" y="{{ $tepiBawah - $tinggiBar($hari['hadir']) }}" width="{{ $lebarBar }}"
@@ -221,14 +216,12 @@
                                 height="{{ $tinggiBar($hari['alpha']) }}" fill="#f13535" />
                         @endforeach
 
-                        {{-- Label sumbu X --}}
                         <g fill="#667182" font-size="12" text-anchor="middle">
                             @foreach ($grafikKehadiran['hari'] as $indeks => $hari)
                                 <text x="{{ $xTengah[$indeks] }}" y="310">{{ $hari['label'] }}</text>
                             @endforeach
                         </g>
 
-                        {{-- Legenda --}}
                         <g font-size="12" fill="#737373">
                             <rect x="232.5" y="326.5" width="12" height="12" fill="#33e575" />
                             <text x="250" y="337">Hadir</text>
@@ -243,7 +236,6 @@
                 </section>
             </div>
 
-            {{-- Penempatan PKL siswa --}}
             <section class="h-fit rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-[0px_3px_12px_0px_#0f26520d]">
                 <h2 class="text-xl leading-tight font-bold text-[#171d1c]">Penempatan PKL Siswa</h2>
 
@@ -251,14 +243,13 @@
 
                 <svg viewBox="0 0 450 320" class="mt-3 h-auto w-full" role="img"
                     aria-label="Diagram penempatan PKL siswa">
-                    {{-- Irisan diagram: satu path per kelompok --}}
+                    {{-- pie chart slice --}}
                     @foreach ($irisan as $item)
                         @if ($item['path'] !== '')
                             <path d="{{ $item['path'] }}" fill="{{ $item['warna'] }}" />
                         @endif
                     @endforeach
 
-                    {{-- Garis penunjuk label --}}
                     @foreach ($irisan as $item)
                         @if ($item['nilai'] > 0)
                             <polyline points="{{ $item['garis'] }}" fill="none"
@@ -266,7 +257,7 @@
                         @endif
                     @endforeach
 
-                    {{-- Label nilai di luar lingkaran --}}
+                    {{-- nilai pie chart --}}
                     @foreach ($irisan as $item)
                         @if ($item['nilai'] > 0)
                             <text x="{{ $item['label_x'] }}" y="{{ $item['label_y'] }}"
@@ -277,7 +268,6 @@
                         @endif
                     @endforeach
 
-                    {{-- Legenda --}}
                     <g font-size="12" fill="#737373">
                         <circle cx="52.2" cy="305" r="6" fill="#706ee7" />
                         <text x="63.2" y="309">Punya Mitra</text>

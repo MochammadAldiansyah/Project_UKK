@@ -1,4 +1,3 @@
-{{-- Dashboard --}}
 <a href="{{ route('admin.dashboard') }}"
     class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-all duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-[#2563EB] text-white font-semibold shadow-sm shadow-[#4F11F0]/25' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
     <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -8,7 +7,6 @@
     <span>Dashboard</span>
 </a>
 
-{{-- Kelola Akun --}}
 <a href="#"
     class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150">
     <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -18,7 +16,6 @@
     <span>Kelola Akun</span>
 </a>
 
-{{-- Data Sekolah --}}
 <a href="#"
     class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150">
     <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -28,8 +25,7 @@
     <span>Data Sekolah</span>
 </a>
 
-{{-- Verifikasi Perusahaan: antrean pengecekan NIB. Tanpa halaman ini status
-     "Menunggu Pengecekan" perusahaan tidak akan pernah selesai. --}}
+{{-- antrean verifikasi NIB --}}
 <a href="{{ route('admin.verifikasi-perusahaan') }}"
     class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-all duration-150 {{ request()->routeIs('admin.verifikasi-perusahaan*') ? 'bg-[#2563EB] text-white font-semibold shadow-sm shadow-[#4F11F0]/25' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
     <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('admin.verifikasi-perusahaan*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,7 +35,6 @@
     <span>Verifikasi Perusahaan</span>
 </a>
 
-{{-- Data Perusahaan --}}
 <a href="#"
     class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150">
     <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -49,7 +44,6 @@
     <span>Data Perusahaan</span>
 </a>
 
-{{-- Laporan PKL --}}
 <a href="#"
     class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150">
     <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

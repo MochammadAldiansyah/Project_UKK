@@ -1,12 +1,4 @@
-{{--
-    Modal "Ajukan Ulang Verifikasi Perusahaan" (image 23).
-
-    Muncul dari tombol "Ajukan Ulang" pada kartu Verifikasi saat status Ditolak.
-    Isinya memakai partial form yang sama dengan langkah 2, sehingga aturan,
-    nama field, dan tampilannya tidak pernah berbeda dari pengajuan pertama.
-
-    Dibuka/ditutup oleh public/assets/js/perusahaan/profil.js.
---}}
+{{-- modal ajukan ulang verifikasi --}}
 <div id="verifikasi-ulang-modal" role="dialog" aria-modal="true" aria-labelledby="verifikasi-ulang-judul"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
     <div data-verifikasi-panel tabindex="-1"

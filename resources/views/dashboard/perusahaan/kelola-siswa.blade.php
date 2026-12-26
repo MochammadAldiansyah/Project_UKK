@@ -10,7 +10,6 @@
             'breadcrumb' => ['Kelola Siswa PKL'],
         ])
 
-        <!-- Ringkasan siswa -->
         <section class="grid grid-cols-1 gap-6 sm:grid-cols-3">
             @foreach ($statistik as $stat)
                 <div
@@ -31,7 +30,6 @@
             @endforeach
         </section>
 
-        <!-- Tab status PKL -->
         <div class="flex flex-wrap items-center gap-4" role="tablist" aria-label="Status siswa PKL">
             @foreach ($tabs as $index => $tab)
                 <button type="button" role="tab" data-tab="{{ $tab['key'] }}"
@@ -40,7 +38,6 @@
             @endforeach
         </div>
 
-        <!-- Pencarian & ekspor -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label
                 class="flex h-8 items-center gap-2 rounded-lg border border-[#8897ad] px-4 focus-within:border-[#2563eb] sm:w-[348px] sm:shrink-0">

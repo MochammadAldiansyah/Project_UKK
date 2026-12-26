@@ -1,18 +1,4 @@
-{{--
-    Isi form kartu "Kontak Dan Alamat" pada Profil Perusahaan.
-
-    Titik perusahaan memakai peta OpenStreetMap (Leaflet) yang benar-benar dapat
-    digeser; koordinatnya disalin ke isian latitude/longitude. Tombol
-    "Atur titik perusahaan" menampilkan kolom pencarian alamat di bawah peta.
-
-    Kota & Provinsi berupa dropdown berisi saran. Memilih titik pada peta
-    mengisi keduanya otomatis lewat pencarian balik (reverse geocoding), dan
-    keduanya tetap dapat diubah manual.
-
-    Props:
-    - $perusahaan : array data perusahaan dari CompanyProfileService::formatProfile()
-    - $opsi       : daftar provinsi & saran kota (WilayahIndonesia)
---}}
+{{-- form kontak --}}
 @php
     $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
     $gayaInput = \App\Support\CompanyProfileStyles::INPUT;
@@ -34,7 +20,6 @@
             data-alamat-input class="{{ \App\Support\CompanyProfileStyles::TEXTAREA }}">{{ $nilaiAlamat }}</textarea>
     </div>
 
-    {{-- Peta: penanda digeser bebas, atau ketik alamat untuk mencarinya. --}}
     <div class="flex flex-col gap-[6px]">
         <span class="{{ $gayaLabel }}">Titik Perusahaan</span>
 
@@ -43,13 +28,11 @@
             class="relative h-[240px] w-full overflow-hidden rounded-[8px] border border-[#e0e7f0] bg-[#eef2f7]">
             <div data-peta-kanvas class="absolute inset-0" aria-label="Peta titik perusahaan"></div>
 
-            {{-- Keterangan proses pencarian lokasi. --}}
             <p data-peta-status
                 class="absolute left-2 top-2 hidden rounded-[6px] bg-white/90 px-2 py-1 text-[11px] leading-4 text-[#566984]">
             </p>
         </div>
 
-        {{-- Tombol desain: teks biasa dengan ikon target, tanpa bingkai. --}}
         <button type="button" data-peta-tombol
             class="inline-flex w-fit cursor-pointer items-center gap-[6px] text-[12px] font-medium leading-4 text-[#3d444e] transition-colors hover:text-[#2563eb]">
             Atur titik perusahaan
@@ -57,7 +40,6 @@
                 height="14">
         </button>
 
-        {{-- Kolom pencarian alamat, muncul setelah tombol di atas ditekan. --}}
         <div data-peta-cari-wrap class="hidden items-center gap-2">
             <div class="relative flex flex-1 items-center">
                 <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt=""
@@ -75,13 +57,10 @@
     </div>
 
     <div class="grid grid-cols-1 gap-x-5 gap-y-[14px] sm:grid-cols-2">
-        {{-- Kota: saran sesuai provinsi terpilih, tetap bisa diketik bebas. --}}
         <div class="flex flex-col gap-[6px]">
             <label for="kota" class="{{ $gayaLabel }}">Kota</label>
             <input type="text" id="kota" name="kota" list="daftar-kota" maxlength="100" value="{{ $nilaiKota }}"
                 placeholder="Pilih kota" data-kota-input class="{{ $gayaInput }}">
-            {{-- Seluruh saran kota dirender sekali beserta provinsinya; JS
-                 menyaringnya ketika provinsi berubah. --}}
             <datalist id="daftar-kota" data-kota-datalist>
                 @foreach ($opsi['kota'] as $provinsi => $daftarKota)
                     @foreach ($daftarKota as $kota)

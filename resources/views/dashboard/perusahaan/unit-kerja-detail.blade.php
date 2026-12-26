@@ -38,7 +38,7 @@
             Kembali ke Unit Kerja
         </a>
 
-        <!-- Identitas unit + pembimbing -->
+        <!-- identitas unit -->
         <section
             class="mt-6 flex flex-col gap-3.5 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
             <div class="flex items-start gap-3.5">
@@ -85,7 +85,6 @@
             </div>
         </section>
 
-        <!-- Jam kerja unit -->
         <section
             class="mt-6 flex flex-col gap-4 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
             <div class="flex items-start gap-3.5">
@@ -93,9 +92,6 @@
                     <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">Jam Kerja</h2>
                     <p class="text-[12px] leading-[17px] text-[#566984]">Berlaku untuk seluruh siswa dalam unit ini</p>
                 </div>
-                {{-- Tombol ini membuka popup Edit Unit: popup tersebut memuat nama, deskripsi,
-                 pembimbing, sekaligus jadwal unit, sehingga perubahan jadwal unit
-                 tersimpan lewat endpoint unit yang sama (tanpa modal duplikat). --}}
                 <button type="button" @include('dashboard.perusahaan.partials.unit-kerja-edit-trigger', ['unit' => $unit])
                     class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#ffae00] transition-colors hover:bg-[#e69d00]"
                     aria-label="Ubah jam kerja unit {{ $unit->nama }}">
@@ -106,8 +102,6 @@
 
             <hr class="border-t border-[#e9eef5]">
 
-            {{-- Only one mode can apply, so this is a radio pair; the design shows
-                 "Atur jam kerja khusus" selected. --}}
             <div class="grid grid-cols-1 gap-4 pb-4 md:grid-cols-2">
                 <label class="flex items-center gap-2">
                     <input type="radio" name="mode-jam-kerja" class="jam-kerja-mode" checked>
@@ -125,7 +119,6 @@
             ])
         </section>
 
-        <!-- Aksi daftar siswa -->
         <div class="mt-6 flex flex-wrap items-center gap-4">
             <div class="relative w-full sm:w-[345px]">
                 <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt=""
@@ -135,7 +128,7 @@
                     aria-label="Cari nama siswa">
             </div>
 
-            {{-- appearance-none: the plugin's chevron is replaced by the icon below. --}}
+                        {{-- appearance-none: chevron plugin diganti ikon --}}
             <div class="relative">
                 <select
                     class="h-8 cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none pr-9 pl-4 text-sm tracking-[0.12px] text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none"
@@ -158,7 +151,6 @@
             </button>
         </div>
 
-        <!-- Daftar siswa -->
         <section
             class="mt-6 flex flex-col gap-6 overflow-clip rounded-[10px] border border-[#edf0f5] bg-white p-[23px] shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)]">
             <h2 class="text-2xl font-medium text-[#233b56]">Daftar Siswa</h2>

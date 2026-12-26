@@ -1,12 +1,4 @@
-{{--
-    Kartu ajakan mencari mitra PKL untuk siswa yang belum memiliki mitra.
-
-    Menampilkan ikon pencarian (sama dengan kartu "belum ada mitra" di halaman
-    Absensi), ajakan mengajukan PKL, serta progres kelengkapan profil siswa.
-
-    Props:
-    - $profileCompleteness : int 0-100, dihitung dari field profil yang terisi
---}}
+{{-- kartu cari mitra --}}
 @php
     $lengkap = $profileCompleteness >= 100;
 @endphp
@@ -28,7 +20,6 @@
         </a>
     </div>
 
-    {{-- Progres kelengkapan profil: dihitung dari field yang wajib terisi. --}}
     <div class="flex flex-col gap-2 border-t border-[#e9eef5] pt-3">
         <div class="flex items-center justify-between gap-3">
             <p class="text-[13px] font-semibold text-[#172640]">Kelengkapan Profil</p>

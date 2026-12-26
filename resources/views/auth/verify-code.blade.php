@@ -5,16 +5,14 @@
 
         <div class="w-full max-w-[1512px] h-full max-h-[880px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 xl:gap-12 items-center">
 
-            {{-- Left Column: OTP Verification Form --}}
+            {{-- kolom form otp --}}
             <div class="flex flex-col justify-center max-w-[420px] xl:max-w-[460px] mx-auto w-full py-2">
-                {{-- Brand Logo --}}
                 <div class="mb-5 sm:mb-6">
                     <a href="{{ url('/') }}" class="inline-block">
                         <img src="{{ asset('assets/image/logo/logo.svg') }}" alt="Portal PKL" class="h-8 select-none sm:h-9">
                     </a>
                 </div>
 
-                {{-- Back Navigation --}}
                 <div class="mb-2">
                     <a href="{{ route('password.request') }}" aria-label="Kembali ke formulir lupa password"
                         class="inline-flex items-center gap-1.5 text-slate-500 hover:text-[#4F11F0] transition-colors group">
@@ -25,7 +23,6 @@
                     </a>
                 </div>
 
-                {{-- Form Header --}}
                 <div class="mb-6 sm:mb-7">
                     <h1 class="font-urbanist text-2xl sm:text-[28px] font-bold text-[#1E293B] tracking-tight mb-1.5">
                         Kode Verifikasi
@@ -35,7 +32,7 @@
                     </p>
                 </div>
 
-                {{-- Session Status (Resend Confirmation) --}}
+                {{-- status sesi --}}
                 @if (session('status'))
                     <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
                         <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -45,11 +42,9 @@
                     </div>
                 @endif
 
-                {{-- OTP Verification Form --}}
                 <form method="POST" action="{{ route('otp.verify') }}" class="space-y-4" novalidate>
                     @csrf
 
-                    {{-- OTP Code Field --}}
                     <div>
                         <label for="otp" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                             Masukkan Kode
@@ -67,7 +62,6 @@
                             @enderror
                         </div>
 
-                        {{-- Resend OTP Link with Countdown --}}
                         <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
                             <span>Tidak menerima kode?</span>
                             <button type="submit" id="resend-otp-btn" form="resend-otp-form"
@@ -86,7 +80,7 @@
                         @enderror
                     </div>
 
-                    {{-- Throttle Warning (Inline) --}}
+                    {{-- peringatan throttle --}}
                     @if ($errors->has('throttle'))
                         <p class="auth-rate-limit-warning text-xs text-red-500 my-2 font-medium flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0 text-red-500" fill="currentColor" viewBox="0 0 20 20">
@@ -96,7 +90,6 @@
                         </p>
                     @endif
 
-                    {{-- Submit Button --}}
                     <div class="pt-2">
                         <button type="submit"
                             class="w-full py-3 sm:py-3.5 px-6 rounded-xl bg-[#4F11F0] hover:bg-[#430cd4] active:bg-[#3809b5] text-white font-bold text-sm text-center shadow-md shadow-[#4F11F0]/25 hover:shadow-lg hover:shadow-[#4F11F0]/35 transition-all duration-200 cursor-pointer">
@@ -105,13 +98,12 @@
                     </div>
                 </form>
 
-                {{-- Hidden Form for OTP Resend --}}
                 <form id="resend-otp-form" method="POST" action="{{ route('otp.resend') }}" class="hidden">
                     @csrf
                 </form>
             </div>
 
-            {{-- Right Column: Illustration --}}
+            {{-- kolom ilustrasi --}}
             <div class="hidden lg:flex items-center justify-center h-full max-h-[min(88vh,850px)]">
                 <div class="relative h-full max-h-[min(88vh,850px)] rounded-[24px] overflow-hidden flex items-center justify-center select-none pointer-events-none">
                     <img src="{{ asset('assets/image/component/verif_password_ilus.svg') }}"

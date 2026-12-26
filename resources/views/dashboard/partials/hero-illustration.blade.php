@@ -1,14 +1,4 @@
-{{--
-    Ilustrasi hero pada kartu header dashboard (perusahaan & siswa).
-
-    Geometri diambil apa adanya dari frame Figma: kotak 446.33x342 yang diposisikan
-    68.33px melewati tepi kanan kartu dan 98px di atas tepinya, sehingga
-    overflow-clip kartu memotong bagian atas dan bawahnya. Persentase inset di
-    bawah relatif terhadap kotak tersebut dan mengikuti nilai desain.
-
-    Dipakai bersama agar perusahaan dan siswa memakai ilustrasi yang sama persis
-    tanpa menduplikasi markup.
---}}
+{{-- ilustrasi hero --}}
 <div class="pointer-events-none absolute -top-[98px] -right-[68.33px] hidden h-[342px] w-[446.33px] lg:block"
     aria-hidden="true">
     <div class="absolute inset-[35.38%_1.34%_6.93%_40.4%]">

@@ -75,7 +75,6 @@
             Kembali ke Kelola Kelas
         </a>
 
-        {{-- Kartu informasi kelas --}}
         <section class="rounded-[1px] border border-[#edf0f5] bg-white p-5 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)]">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex flex-col gap-2">
@@ -90,8 +89,6 @@
                 </button>
             </div>
 
-            {{-- Kartu pembimbing (wali kelas). Tautan detailnya diletakkan di
-                 bawah nama, bukan di sisi kanan kartu, sesuai desain. --}}
             <div class="mt-5 flex flex-col gap-2 rounded-lg border border-[#3d444e] bg-white px-5 py-[18px]">
                 <p class="text-base font-semibold text-[#233b56]">Pembimbing (Wali Kelas)</p>
                 <p class="text-sm font-normal text-[#6d798a]">
@@ -119,7 +116,7 @@
             </div>
         </section>
 
-        {{-- Pencarian, filter status, dan aksi --}}
+        {{-- toolbar aksi --}}
         <form method="GET" action="{{ route('sekolah.kelas.detail', $kelas) }}" data-kelas-filter
             class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -159,10 +156,6 @@
                     Tambah Siswa
                 </button>
 
-                {{-- Tombol ini langsung membuka dialog berkas bawaan browser: input filenya
-                     tersembunyi, label inilah yang diklik. Setelah berkas dipilih, form
-                     terkirim otomatis — tanpa popup perantara. Hasil pemeriksaan dan
-                     siswa yang berhasil dibuat tampil di bawah tabel. --}}
                 <label for="import-siswa-berkas"
                     class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]">
                     <img src="{{ asset('assets/image/sekolah/icon-file-plus.svg') }}" alt="" class="size-5"
@@ -172,16 +165,12 @@
             </div>
         </form>
 
-        {{-- Tabel siswa --}}
         <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
             <h2 class="text-2xl font-semibold text-[#233b56]">Siswa Kelas</h2>
 
             @include('dashboard.sekolah.partials.detail-kelas-tabel', ['siswa' => $siswa])
         </section>
 
-        {{-- Form import: input berkasnya tersembunyi dan terkirim otomatis saat
-             berkas dipilih. Area hasil di bawahnya menampilkan baris yang gagal
-             beserta alasannya, atau jumlah siswa yang berhasil dibuat. --}}
         <form method="POST" action="{{ route('sekolah.siswa.import', $kelas) }}" enctype="multipart/form-data"
             data-import-siswa class="hidden">
             @csrf

@@ -1,13 +1,4 @@
-{{--
-    Tiga kartu ringkasan Dashboard pembimbing.
-
-    Isinya sama bentuknya dengan kartu ringkasan sekolah, tetapi hanya tiga:
-    Total Siswa, Sudah Punya Mitra, dan Belum Punya Mitra. Tidak ada kartu
-    Jumlah Kelas karena halaman ini mengurus siswa bimbingan, bukan data kelas.
-
-    Props:
-    - $ringkasan : total_siswa, sudah_mitra, belum_mitra
---}}
+{{-- kartu ringkasan pembimbing --}}
 @php
     $kartu = [
         [

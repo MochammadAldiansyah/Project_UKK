@@ -1,21 +1,16 @@
 <!-- Footer Section -->
 <footer class="w-full bg-white relative">
-    <!-- Main blue footer container -->
     <div
         class="relative w-full bg-[#2563EB] rounded-t-[32px] sm:rounded-t-[40px] lg:rounded-t-[48px] overflow-hidden pt-12 sm:pt-16 lg:pt-[90px] pb-12 sm:pb-16 text-white">
-        <!-- Background illustration -->
         <img src="{{ asset('assets/image/component/footer_illus.svg') }}" alt="footer illustration"
             class="pointer-events-none absolute left-0 bottom-0 max-w-none w-[420px] sm:w-[560px] lg:w-[680px] h-auto object-contain select-none z-0 opacity-90 sm:opacity-100"
             loading="lazy" decoding="async">
 
-        <!-- Content container-->
         <div class="w-full max-w-[1294px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="relative mb-12 sm:mb-16 lg:mb-20 scroll-reveal-scale">
 
-                <!-- Card container -->
                 <div
                     class="w-full min-h-[220px] lg:h-[244px] rounded-[16px] border-[1.5px] border-white/40 bg-white/10 backdrop-blur-md shadow-2xl flex flex-col md:flex-row md:items-center justify-between px-6 sm:px-10 lg:px-14 py-8 lg:py-0 gap-6">
-                    <!-- Heading text -->
                     <div class="space-y-1 sm:space-y-2">
                         <p class="text-sm sm:text-base font-medium text-white/90">
                             Siap magang? Yuk, mulai dari Portal PKL
@@ -26,7 +21,6 @@
                         </h2>
                     </div>
 
-                    <!-- Action buttons -->
                     <div
                         class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 w-full sm:w-auto md:w-[170px] lg:w-[184px]">
                         @auth
@@ -48,15 +42,13 @@
                 </div>
             </div>
 
-            <!-- Links & social media section -->
             <div class="flex flex-col md:flex-row items-start justify-between gap-10 scroll-reveal delay-100">
-                <!-- Social media column (Left) -->
+                <!-- social media column -->
                 <div class="shrink-0">
                     <h3 class="font-bold text-base sm:text-lg text-white mb-4">
                         Social Media
                     </h3>
                     <div class="flex items-center gap-3">
-                        <!-- Instagram -->
                         <a href="#" aria-label="Instagram"
                             class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center text-[#2563EB] hover:bg-blue-50 hover:scale-105 active:scale-95 transition-all duration-200 shadow-xs">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
@@ -65,7 +57,6 @@
                             </svg>
                         </a>
 
-                        <!-- LinkedIn -->
                         <a href="#" aria-label="LinkedIn"
                             class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center text-[#2563EB] hover:bg-blue-50 hover:scale-105 active:scale-95 transition-all duration-200 shadow-xs">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
@@ -74,7 +65,6 @@
                             </svg>
                         </a>
 
-                        <!-- Twitter / X -->
                         <a href="#" aria-label="Twitter"
                             class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center text-[#2563EB] hover:bg-blue-50 hover:scale-105 active:scale-95 transition-all duration-200 shadow-xs">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
@@ -85,9 +75,8 @@
                     </div>
                 </div>
 
-                <!-- Navigation columns -->
                 <div class="flex flex-wrap sm:flex-nowrap gap-10 sm:gap-14 lg:gap-16 xl:gap-20">
-                    <!-- Column: Platform -->
+                    <!-- kolom platform -->
                     <div>
                         <h3 class="font-bold text-sm sm:text-base text-white mb-3 sm:mb-4 tracking-wide">
                             Platform
@@ -114,7 +103,7 @@
                         </ul>
                     </div>
 
-                    <!-- Column: Portal PKL -->
+                    <!-- kolom portal pkl -->
                     <div>
                         <h3 class="font-bold text-sm sm:text-base text-white mb-3 sm:mb-4 tracking-wide">
                             Portal PKL
@@ -141,7 +130,7 @@
                         </ul>
                     </div>
 
-                    <!-- Column: Resources -->
+                    <!-- kolom resources -->
                     <div>
                         <h3 class="font-bold text-sm sm:text-base text-white mb-3 sm:mb-4 tracking-wide">
                             Resources
@@ -166,7 +155,6 @@
         </div>
     </div>
 
-    <!-- Copyright bottom bar -->
     <div class="w-full bg-white py-4 sm:py-5 border-t border-slate-100">
         <div class="w-full max-w-[1294px] mx-auto px-4 sm:px-6 lg:px-8">
             <p class="text-xs sm:text-sm text-[#1E4FBC] text-center sm:text-left">

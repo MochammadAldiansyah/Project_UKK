@@ -1,8 +1,7 @@
-{{-- Top Navbar --}}
 <header
     class="sticky top-0 z-30 h-20 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
 
-    {{-- Left: Mobile Menu Trigger --}}
+    {{-- tombol menu mobile --}}
     <div class="flex items-center gap-3 min-w-0">
         <button id="sidebar-open-btn" type="button" aria-expanded="false" aria-controls="dashboard-sidebar"
             class="p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 lg:hidden focus:outline-none"
@@ -13,7 +12,7 @@
         </button>
     </div>
 
-    {{-- Right: User Profile --}}
+    {{-- profil pengguna --}}
     <div id="profile-menu-wrapper" class="relative shrink-0">
         <button id="profile-menu-btn" type="button" aria-expanded="false" aria-haspopup="true"
             class="flex items-center gap-3 rounded-xl p-1.5 hover:bg-slate-50 transition-colors focus:outline-none">
@@ -33,7 +32,6 @@
             @endif
         </button>
 
-        {{-- Profile Dropdown --}}
         <div id="profile-menu-dropdown"
             class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200/80 py-1.5 z-50">
             <a href="{{ $navUserProfileUrl }}"

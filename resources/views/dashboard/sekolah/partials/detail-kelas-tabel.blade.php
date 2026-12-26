@@ -1,12 +1,4 @@
-{{--
-    Tabel "Siswa Kelas" pada halaman Detail Kelas.
-
-    Gaya tabelnya sama dengan tabel pada halaman Kelola Kelas (kepala biru, garis
-    pembatas kolom, hover baris) supaya keduanya terbaca sebagai satu sistem.
-
-    Props:
-    - $siswa : LengthAwarePaginator daftar siswa kelas ini
---}}
+{{-- tabel siswa kelas --}}
 @php
     $kolom = ['No', 'Nama Siswa', 'NISN', 'Email Akun', 'Status PKL', 'Aksi'];
 @endphp
@@ -31,7 +23,6 @@
                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['nisn'] ?: '-' }}</td>
                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['email'] }}</td>
                     <td class="border border-[#dadfe6] px-4 py-[9px] text-center">
-                        {{-- Lebar tetap supaya kolomnya tidak bergeser antar baris. --}}
                         <span
                             class="inline-flex h-[29px] w-[140px] items-center justify-center rounded-[4px] text-[13px] font-medium {{ $baris['punya_mitra'] ? 'bg-[#e6fcee] text-[#00b242]' : 'bg-[#fff7e6] text-[#e69d00]' }}">
                             {{ $baris['punya_mitra'] ? 'Aktif' : 'Belum Punya Mitra' }}
@@ -39,10 +30,6 @@
                     </td>
                     <td class="border border-[#dadfe6] px-4 py-[9px]">
                         <div class="flex justify-center">
-                            {{-- Menu Edit / Reset Sandi / Hapus Siswa / Detail.
-                                 Isinya ditangani detail-kelas.js lewat event
-                                 `pilih` yang dipancarkan pemicunya. `data-user-id`
-                                 menandai siswa mana yang dituju aksinya. --}}
                             <div data-siswa-aksi data-user-id="{{ $baris['id'] }}"
                                 data-nama="{{ $baris['nama'] }}" data-nisn="{{ $baris['nisn'] }}"
                                 data-email="{{ $baris['email'] }}"

@@ -11,12 +11,9 @@
         data-store-url="{{ route('dashboard.siswa.lowongan.ajukan', $lowongan['id']) }}"
         data-redirect-url="{{ route('dashboard.siswa.mitra-pkl') }}">
 
-        {{-- Stepper --}}
-        {{-- Garis pakai flex-1 supaya tetap nyambung di lebar layar apa pun (mobile 390px pun aman) --}}
+                {{-- garis stepper --}}
         <div class="mx-auto w-full max-w-[645px]" role="list" aria-label="Langkah pengajuan PKL">
             <div class="relative flex items-start">
-                {{-- Tiap langkah lebarnya 1/3, jadi garis bisa dipasang pakai persen:
-                     dari tengah langkah A ke tengah langkah B. Otomatis pas di semua lebar layar. --}}
                 <div data-line="1"
                     class="absolute top-[22px] left-[16.667%] w-[33.333%] border-t-2 border-dashed border-[#8897ad] transition-colors"
                     aria-hidden="true"></div>
@@ -38,7 +35,7 @@
         <div id="pengajuan-form-error" role="alert"
             class="hidden rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#b91c1c]"></div>
 
-        {{-- Langkah 1: Data Profil & Dokumen --}}
+        {{-- langkah 1 profil --}}
         <div data-panel="1" style="display: flex" class="flex-col gap-6 lg:flex-row lg:items-start">
             <div class="flex flex-col gap-6 lg:flex-[790.667_1_0px] lg:min-w-0">
                 @include('dashboard.siswa.partials.pengajuan-profil')
@@ -58,10 +55,8 @@
             </div>
         </div>
 
-        {{-- Langkah 2: Durasi & Pertanyaan Perusahaan --}}
         <div data-panel="2" style="display: none" class="flex-col gap-6 lg:flex-row lg:items-start">
             <div class="flex flex-col gap-6 lg:flex-[790.667_1_0px] lg:min-w-0">
-                {{-- Pengajuan Durasi PKL --}}
                 <section
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex items-center gap-2">
@@ -72,7 +67,6 @@
 
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
-                    {{-- Durasi mengikuti periode lowongan; siswa tidak mengubahnya sendiri. --}}
                     <div class="grid grid-cols-1 gap-x-4 gap-y-[12px] sm:grid-cols-2 sm:gap-y-[8px]">
                         @foreach ([
                             'tanggal-mulai' => ['Tanggal Mulai', $lowongan['tanggal_mulai'] ? \Carbon\Carbon::parse($lowongan['tanggal_mulai'])->locale('id')->translatedFormat('d/m/Y') : '-'],
@@ -161,7 +155,7 @@
             </div>
         </div>
 
-        {{-- Langkah 3: Tinjau Dan Kirim --}}
+        {{-- langkah 3 tinjau --}}
         <div data-panel="3" style="display: none" class="flex-col gap-6 lg:flex-row lg:items-start">
             <div class="flex flex-col gap-6 lg:flex-[790.667_1_0px] lg:min-w-0">
                 @include('dashboard.siswa.partials.pengajuan-profil')

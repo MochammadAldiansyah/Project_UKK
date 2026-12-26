@@ -27,7 +27,6 @@
         data-last-page="{{ $pagination['last_page'] }}"
         class="flex flex-col gap-6 font-inter">
 
-        {{-- Welcome section --}}
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -44,10 +43,8 @@
             </div>
         </section>
 
-        {{-- Ringkasan Absensi --}}
         <section class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
 
-            {{-- Total Absensi --}}
             <div class="relative h-[143px] overflow-clip rounded-xl bg-[#e9effd] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#2563eb]">
                     <img src="{{ asset('assets/image/icon/stat-total-absensi.svg') }}" alt="" class="size-[26px]"
@@ -58,7 +55,6 @@
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
 
-            {{-- Total Kehadiran --}}
             <div class="relative h-[143px] overflow-clip rounded-xl bg-[#e6fcee] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#00df52]">
                     <img src="{{ asset('assets/image/icon/stat-kehadiran.svg') }}" alt="" class="size-6" width="24"
@@ -69,7 +65,6 @@
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
 
-            {{-- Total Izin & Sakit --}}
             <div class="relative h-[143px] overflow-clip rounded-xl bg-[#fff7e6] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#ffae00]">
                     <img src="{{ asset('assets/image/icon/stat-izin-sakit.svg') }}" alt="" class="size-6" width="24"
@@ -80,7 +75,6 @@
                 <p class="absolute right-6 top-[97px] text-[13px] text-[#667182]">Absensi</p>
             </div>
 
-            {{-- Total Alpha --}}
             <div class="relative h-[143px] overflow-clip rounded-xl bg-[#fde6e6] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#ee0202]">
                     <img src="{{ asset('assets/image/icon/stat-alpha.svg') }}" alt="" class="size-6" width="24"
@@ -98,7 +92,6 @@
                 'deskripsi' => 'Miliki Mitra PKL untuk dapat menggunakan fitur Absensi Harian Siswa PKL',
             ])
         @else
-            {{-- Notifikasi Status --}}
         @if (session('status'))
             <div id="siswa-absensi-alert"
                 class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
@@ -113,7 +106,6 @@
             <div id="siswa-absensi-alert" class="hidden"></div>
         @endif
 
-        {{-- Aksi Absensi --}}
         <div class="flex items-center justify-end gap-3 sm:gap-4">
             <button id="btn-absen-siswa" type="button"
                 data-action="{{ $buttonState['action'] }}"
@@ -136,7 +128,6 @@
             </button>
         </div>
 
-        {{-- Daftar Kehadiran --}}
         <section class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
             <h2 class="mb-5 text-xl font-medium text-[#233b56] sm:text-2xl">Daftar Kehadiran</h2>
 
@@ -186,7 +177,6 @@
                 </table>
             </div>
 
-            {{-- Pagination --}}
             <div class="mt-6">
                 @include('dashboard.partials.pagination', [
                     'rootId' => 'siswa-pagination',
@@ -200,7 +190,7 @@
         @endif
     </div>
 
-    {{-- Modal Buat Izin Ketidakhadiran PKL --}}
+    {{-- modal buat izin --}}
     <div id="izin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
         <div class="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-xl">
             <h3 class="mb-5 text-xl font-medium text-[#233b56]">Buat Izin Ketidakhadiran PKL</h3>
@@ -210,7 +200,6 @@
             <form id="izin-form" method="POST" action="{{ route('dashboard.siswa.absensi.izin') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
 
-                {{-- Jenis Ketidakhadiran --}}
                 <div>
                     <p class="mb-2.5 text-sm font-medium text-[#233b56]">Jenis Ketidakhadiran</p>
                     <div class="flex flex-wrap items-center gap-5">
@@ -246,7 +235,6 @@
                     </div>
                 </div>
 
-                {{-- Rentang Tanggal Izin --}}
                 <div>
                     <p class="mb-2 text-sm font-medium text-[#233b56]">Rentang tanggal izin</p>
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -285,7 +273,6 @@
                     </p>
                 </div>
 
-                {{-- Lampiran Bukti Pendukung --}}
                 <div>
                     <p class="mb-2 text-sm font-medium text-[#233b56]">Lampiran Bukti Pendukung</p>
                     <label for="izin-lampiran"
@@ -299,7 +286,6 @@
                     </label>
                 </div>
 
-                {{-- Action Buttons --}}
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <button type="button" data-close-izin-modal
                         class="w-full cursor-pointer rounded-lg border border-[#dadfe6] bg-white px-4 py-2 text-xs font-medium text-[#3d444e] transition-colors hover:bg-slate-50 sm:text-sm">

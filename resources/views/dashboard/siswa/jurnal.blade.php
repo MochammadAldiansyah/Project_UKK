@@ -34,7 +34,6 @@
         data-current-page="{{ $pagination['current_page'] }}"
         data-last-page="{{ $pagination['last_page'] }}">
 
-        <!-- Welcome section -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -51,7 +50,6 @@
             </div>
 
         </section>
-        <!-- Ringkasan jurnal -->
         <section class="grid grid-cols-1 gap-6 md:grid-cols-3">
 
             <!-- Hari ke -->
@@ -67,7 +65,6 @@
                 </p>
             </div>
 
-            <!-- Total mengisi -->
             <div
                 class="relative h-[125px] overflow-clip rounded-xl bg-[#e6fcee] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-4 flex size-[38px] items-center justify-center rounded-lg bg-[#00df52]">
@@ -96,23 +93,19 @@
             </div>
         </section>
 
-
         @if ($belumPunyaMitra)
             @include('dashboard.siswa.partials.belum-ada-mitra', [
                 'judul' => 'Kamu belum memiliki Mitra Aktif',
                 'deskripsi' => 'Miliki Mitra PKL untuk dapat menggunakan fitur Jurnal Harian PKL',
             ])
         @else
-        <!-- Aksi jurnal -->
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
 
-            <!-- Periode bulan -->
             <button type="button"
                 class="inline-flex h-10 items-center justify-center rounded-lg border border-[#8897ad] px-4 text-sm text-[#3d444e] transition-all duration-200 hover:bg-slate-50">
                 <span data-jurnal-month-display>{{ $week_info['month_label'] }}</span>
             </button>
 
-            <!-- Navigasi minggu -->
             <div class="flex items-center gap-2" data-jurnal-period-nav>
                 <button type="button" data-jurnal-period-prev
                     class="flex size-10 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0"
@@ -152,7 +145,6 @@
             </div>
         </div>
 
-        <!-- Riwayat jurnal -->
         <section
             class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
             <h2 class="mb-4 text-2xl font-medium text-[#233b56]">Daftar Jurnal Harian</h2>
@@ -215,7 +207,7 @@
         @endif
     </div>
 
-    {{-- Modal Buat Laporan Harian PKL --}}
+    {{-- modal buat jurnal --}}
     <div id="jurnal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
         <div class="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-xl">
             <div class="mb-5">
@@ -232,7 +224,6 @@
                 @csrf
                 <input type="hidden" name="tanggal" value="{{ $today_value }}">
 
-                {{-- Kegiatan --}}
                 <div>
                     <label for="jurnal-kegiatan" class="mb-2 block text-sm font-medium text-[#233b56]">Kegiatan</label>
                     <select id="jurnal-kegiatan" name="kegiatan" required
@@ -247,7 +238,6 @@
                     </select>
                 </div>
 
-                {{-- Deskripsi Kegiatan --}}
                 <div>
                     <label for="jurnal-deskripsi" class="mb-2 block text-sm font-medium text-[#233b56]">Deskripsi Kegiatan</label>
                     <textarea id="jurnal-deskripsi" name="deskripsi" rows="4" required minlength="10" maxlength="500"
@@ -258,7 +248,6 @@
                     </p>
                 </div>
 
-                {{-- Lampiran Bukti Pendukung --}}
                 <div>
                     <p class="mb-2 text-sm font-medium text-[#233b56]">Lampiran Bukti Pendukung</p>
                     <label for="jurnal-bukti"
@@ -272,7 +261,6 @@
                     </label>
                 </div>
 
-                {{-- Action Buttons --}}
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <button type="button" data-close-jurnal-modal
                         class="w-full cursor-pointer rounded-lg border border-[#dadfe6] bg-white px-4 py-2 text-xs font-medium text-[#3d444e] transition-colors hover:bg-slate-50 sm:text-sm">

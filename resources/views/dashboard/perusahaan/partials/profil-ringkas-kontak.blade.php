@@ -1,12 +1,4 @@
-{{--
-    Tampilan ringkas kartu "Kontak Dan Alamat".
-
-    Peta statis OpenStreetMap menggantikan gambar contoh: titik diambil dari
-    koordinat tersimpan, atau dari alamat bila koordinat belum diatur.
-
-    Props:
-    - $perusahaan : data perusahaan dari CompanyProfileService::formatProfile()
---}}
+{{-- ringkas kartu kontak --}}
 @php
     $adaKoordinat = $perusahaan['latitude'] !== null && $perusahaan['longitude'] !== null;
     // Tanpa koordinat, peta memakai alamat sebagai titik pencarian.
@@ -35,8 +27,6 @@
 @endphp
 
 <div class="flex flex-col gap-[14px]">
-    {{-- Kartu ini memuat peta di antara dua blok label–nilai, jadi daftarnya
-         dipecah dua <dl> agar setiap dt/dd tetap punya induk yang sah. --}}
     <dl class="grid grid-cols-1 gap-x-6">
         <x-profil-nilai label="Alamat Lengkap Perusahaan" :nilai="$perusahaan['alamat']" penuh />
     </dl>

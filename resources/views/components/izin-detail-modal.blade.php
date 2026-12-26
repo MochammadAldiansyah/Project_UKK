@@ -1,9 +1,8 @@
-{{-- Modal Detail Izin Ketidakhadiran PKL --}}
+{{-- modal detail izin --}}
 <div id="izin-detail-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
     <div class="max-h-[90vh] w-full max-w-[440px] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
 
-        {{-- Header --}}
         <div class="mb-4 flex items-start justify-between gap-4 border-b border-[#e7edf5] pb-4">
             <div>
                 <h3 class="text-xl font-medium text-[#233b56]">Detail Izin Ketidakhadiran PKL</h3>
@@ -30,7 +29,6 @@
                 <p id="detail-izin-sekolah" class="mt-0.5 text-sm text-[#667182]">-</p>
             </div>
 
-            {{-- Rentang Tanggal Izin --}}
             <div>
                 <p class="mb-2 text-xs font-medium text-[#233b56]">Rentang Tanggal Izin</p>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

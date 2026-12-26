@@ -1,14 +1,4 @@
-{{--
-    Kartu "Verifikasi Perusahaan" pada tampilan ringkas.
-
-    Menampilkan badge status, keterangan, kotak alasan penolakan (bila ditolak),
-    data NIB yang dikirim, tautan dokumen, serta tombol "Ajukan Ulang" yang
-    membuka modal verifikasi ulang.
-
-    Props (dari halaman induk):
-    - $perusahaan : data perusahaan
-    - $status     : App\Enums\VerificationStatus
---}}
+{{-- kartu verifikasi --}}
 @php
     // Nama kelas lengkap dipakai langsung (tanpa `use`) karena view dikompilasi Blade.
     $gayaLabel = 'text-[13px] font-medium leading-[17px] text-[#3d444e]';
@@ -24,7 +14,6 @@
         @endif
     </p>
 
-    {{-- Alasan penolakan: hanya ada pada status Ditolak. --}}
     @if ($status === \App\Enums\VerificationStatus::Ditolak && $perusahaan['catatan_verifikasi'])
         <div class="flex flex-col gap-[4px] rounded-[8px] border border-[#e0e7f0] bg-[#fbfcfd] px-[12px] py-[10px]">
             <span class="{{ $gayaLabel }}">Alasan Penolakan</span>

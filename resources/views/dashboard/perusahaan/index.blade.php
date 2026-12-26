@@ -61,7 +61,6 @@
 @section('content')
     <div id="dashboard-perusahaan" class="flex flex-col font-inter">
 
-        <!-- Hero -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-6 py-8 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -105,7 +104,6 @@
             </div>
         </section>
 
-        <!-- Ringkasan perusahaan -->
         <section class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($statistik as $stat)
                 <div
@@ -125,7 +123,6 @@
         </section>
 
         @if ($terverifikasi)
-            <!-- Rekap harian -->
             <section class="mt-6 grid grid-cols-1 gap-[18px] lg:grid-cols-2">
                 <div class="overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px]">
                     <div class="flex items-center gap-3">
@@ -193,7 +190,7 @@
                 </div>
             </section>
 
-            <!-- Lowongan dibuka & izin masuk -->
+            <!-- lowongan dan izin -->
             <section class="mt-6 grid grid-cols-1 items-start gap-[25px] lg:grid-cols-[2fr_1fr]">
                 <div class="overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white px-[18px] py-4">
                     <div class="flex items-center justify-between gap-3">
@@ -253,7 +250,6 @@
                 </div>
             </section>
         @else
-            <!-- Perusahaan belum boleh menerbitkan lowongan -->
             <section
                 class="mt-8 flex flex-col items-center gap-2 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-6">
                 <span class="flex size-[53px] shrink-0 items-center justify-center rounded-[15px] bg-[#e9effd]">

@@ -16,7 +16,6 @@
 @section('content')
     <div class="flex flex-col gap-4 pb-24 font-inter lg:pb-0">
 
-        <!-- Hero section -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -34,7 +33,6 @@
             </div>
         </section>
 
-        {{-- Kembali --}}
         <a href="{{ route('dashboard.siswa.lowongan') }}"
             class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-medium tracking-[0.12px] text-[#3d444e]">
             <img src="{{ asset('assets/image/lowongan/icon-arrow-left.svg') }}" alt="" class="size-[18px] shrink-0">
@@ -43,10 +41,8 @@
 
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
 
-            {{-- Kolom kiri --}}
             <div class="flex flex-col gap-4 lg:flex-[790.667_1_0px] lg:min-w-0">
 
-                {{-- Kartu utama lowongan --}}
                 <article
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex items-start gap-[14px]">
@@ -80,7 +76,6 @@
                     </div>
                 </article>
 
-                {{-- Deskripsi --}}
                 <section
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     @if ($lowongan['perusahaan_deskripsi'])
@@ -167,10 +162,8 @@
                 </section>
             </div>
 
-            {{-- Kolom kanan --}}
             <div class="flex flex-col gap-6 lg:flex-[383.333_1_0px] lg:min-w-0">
 
-                {{-- Ringkasan --}}
                 <aside
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <h2 class="text-[18px] font-bold leading-[23px] text-[#30353d]">Ringkasan Lowongan</h2>
@@ -193,7 +186,7 @@
                         @endforeach
                     </dl>
 
-                    {{-- Di mobile jadi action bar nempel bawah biar CTA nggak terkubur di ujung halaman; di desktop balik ke dalam kartu --}}
+                                        {{-- action bar mobile --}}
                     <div
                         class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#e0e7f0] bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:z-auto lg:flex-col lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0">
                         @if ($sudahMengajukan)
@@ -207,10 +200,7 @@
                                 Kuota Penuh
                             </button>
                         @else
-                            {{-- Pengajuan ditahan bila siswa sudah punya mitra aktif atau
-                                 profilnya belum lengkap. Link tetap dirender (bukan
-                                 <button>) supaya tanpa JS tetap membuka form; JS
-                                 mencegatnya untuk menampilkan popup yang sesuai. --}}
+                                                        {{-- pengajuan ditahan --}}
                             @php
                                 $blokirPengajuan = match (true) {
                                     $sudahPunyaMitra => 'mitra-aktif-modal',
@@ -230,7 +220,6 @@
                     </div>
                 </aside>
 
-                {{-- Lokasi perusahaan --}}
                 <aside class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Lokasi Perusahaan</h2>
                     <img src="{{ asset('assets/image/lowongan/map-jemursari.png') }}"
@@ -260,7 +249,6 @@
         'deskripsi' => 'Kamu tidak dapat mengajukan lowongan PKL baru karena sudah memiliki mitra PKL aktif. Silakan tuntaskan kegiatan PKL bersama mitra yang sedang berlangsung.',
     ])
 
-    {{-- Profil belum lengkap: tombolnya mengarah ke halaman Profil Siswa. --}}
     @include('dashboard.siswa.partials.ajukan-blocked-modal', [
         'id' => 'profil-belum-lengkap-modal',
         'judul' => 'Lengkapi Profilmu Terlebih Dahulu',

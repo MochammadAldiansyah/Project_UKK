@@ -1,12 +1,4 @@
-{{--
-    Field label for the lowongan create/edit form. When the field is locked the
-    padlock sits at the far right of the label row.
-
-    Props:
-    - $teks     : label text
-    - $untuk    : matching input id (optional)
-    - $terkunci : this single field is locked
---}}
+{{-- label field lowongan --}}
 @php
     $labelClass = 'text-base leading-[19px] text-[#3d444e]';
     $untuk = $untuk ?? null;

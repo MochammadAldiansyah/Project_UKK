@@ -15,10 +15,8 @@
             'breadcrumb' => ['Absensi'],
         ])
 
-        <!-- Ringkasan absensi -->
         <section class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
 
-            <!-- Total siswa PKL -->
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#e9effd] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#2563eb]">
@@ -32,7 +30,6 @@
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
-            <!-- Total kehadiran -->
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#e6fcee] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#00df52]">
@@ -46,7 +43,6 @@
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
-            <!-- Belum absen -->
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#ffe3fc] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#eb25d7]">
@@ -60,7 +56,6 @@
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
-            <!-- Total izin & sakit -->
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#fff7e6] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#ffae00]">
@@ -74,7 +69,6 @@
                 <p class="absolute right-6 top-[103px] text-[13px] text-[#667182]">Siswa</p>
             </div>
 
-            <!-- Total alpha -->
             <div
                 class="relative h-[143px] overflow-clip rounded-xl bg-[#fde6e6] shadow-[0px_8px_20px_0px_rgba(26,51,89,0.05)]">
                 <span class="absolute left-6 top-6 flex size-[38px] items-center justify-center rounded-lg bg-[#ee0202]">
@@ -89,10 +83,8 @@
             </div>
         </section>
 
-        <!-- Aksi absensi -->
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
 
-            <!-- Pencarian nama siswa -->
             <label
                 class="flex items-center gap-2 rounded-lg border border-[#8897ad] px-4 py-2 focus-within:border-[#2563eb] lg:min-w-0 lg:flex-1 lg:max-w-[345px]">
                 <img src="{{ asset('assets/image/perusahaan/search.svg') }}" alt="" class="size-4" width="16"
@@ -102,7 +94,6 @@
                     class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
             </label>
 
-            <!-- Filter divisi -->
             <div class="relative lg:w-[168px] lg:shrink-0">
                 <select id="perusahaan-divisi-select"
                     class="w-full appearance-none rounded-lg border border-[#8897ad] bg-none bg-white px-4 py-2 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0">
@@ -116,7 +107,6 @@
                     height="16">
             </div>
 
-            <!-- Filter status -->
             <div class="relative lg:w-[168px] lg:shrink-0">
                 <select id="perusahaan-status-select"
                     class="w-full appearance-none rounded-lg border border-[#8897ad] bg-none bg-white px-4 py-2 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0">
@@ -134,7 +124,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 lg:ml-auto lg:shrink-0">
-                <!-- Navigasi tanggal -->
                 <div class="flex items-center gap-2">
                     <button id="perusahaan-prev-date" type="button"
                         class="flex size-8 items-center justify-center rounded-lg border border-[#8897ad] transition-all duration-200 hover:bg-slate-50 active:translate-y-0"
@@ -172,7 +161,6 @@
             </div>
         </div>
 
-        <!-- Daftar kehadiran -->
         <section
             class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
             <h2 class="text-2xl font-medium text-[#233b56]">Daftar Kehadiran</h2>
@@ -243,7 +231,6 @@
                 </table>
             </div>
 
-            <!-- Pagination -->
             <div class="mt-4">
                 @include('dashboard.partials.pagination', [
                     'rootId' => 'perusahaan-pagination',

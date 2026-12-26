@@ -4,23 +4,20 @@
     <div class="relative w-full h-full min-h-screen lg:min-h-0 lg:h-screen bg-white flex items-center justify-center p-4 sm:p-6 lg:p-8 xl:p-12 overflow-y-auto lg:overflow-hidden">
         <div class="w-full max-w-[1512px] h-full max-h-[880px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 xl:gap-12 items-center">
 
-            {{-- Left Column: Forgot Password Form --}}
+            {{-- kolom form lupa password --}}
             <div class="flex flex-col justify-center max-w-[420px] xl:max-w-[460px] mx-auto w-full py-2">
-                {{-- Brand Logo --}}
                 <div class="mb-5 sm:mb-6">
                     <a href="{{ url('/') }}" class="inline-block">
                         <img src="{{ asset('assets/image/logo/logo.svg') }}" alt="Portal PKL" class="h-8 select-none sm:h-9">
                     </a>
                 </div>
 
-                {{-- Back to Login --}}
                 <div class="mb-2">
                     <a href="{{ route('login') }}" aria-label="Kembali ke halaman masuk" class="inline-flex items-center gap-1.5">
                         <img src="{{ asset('assets/image/icon/arrow.svg') }}" class="w-4 h-4 hover:-translate-x-0.5 transition-all" alt="">
                     </a>
                 </div>
 
-                {{-- Form Header --}}
                 <div class="mb-6 sm:mb-7">
                     <h1 class="font-urbanist text-2xl sm:text-[28px] font-bold text-[#1E293B] tracking-tight mb-1.5">
                         Lupa Password?
@@ -30,7 +27,6 @@
                     </p>
                 </div>
 
-                {{-- Session Status --}}
                 @if (session('status'))
                     <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
                         <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -40,11 +36,9 @@
                     </div>
                 @endif
 
-                {{-- OTP Request Form --}}
                 <form method="POST" action="{{ route('password.email') }}" class="space-y-4" novalidate>
                     @csrf
 
-                    {{-- Email Field --}}
                     <div>
                         <label for="email" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                             Email
@@ -75,7 +69,7 @@
                     {{-- google recaptcha CAPTCHA --}}
                     <x-recaptcha />
 
-                    {{-- Throttle Warning (Inline) --}}
+                    {{-- peringatan throttle --}}
                     @if ($errors->has('throttle'))
                         <p class="auth-rate-limit-warning text-xs text-red-500 my-2 font-medium flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0 text-red-500" fill="currentColor" viewBox="0 0 20 20">
@@ -85,7 +79,6 @@
                         </p>
                     @endif
 
-                    {{-- Submit Button --}}
                     <div class="pt-1">
                         <button type="submit"
                             class="w-full py-3 sm:py-3.5 px-6 rounded-xl bg-[#4F11F0] hover:bg-[#430cd4] active:bg-[#3809b5] text-white font-bold text-sm text-center shadow-md shadow-[#4F11F0]/25 hover:shadow-lg hover:shadow-[#4F11F0]/35 transition-all duration-200 cursor-pointer">
@@ -93,7 +86,6 @@
                         </button>
                     </div>
 
-                    {{-- Divider --}}
                     <div class="relative flex items-center justify-center !mt-8 !mb-8">
                         <div class="absolute inset-x-0 top-1/2 border-t border-slate-200"></div>
                         <span class="relative px-4 text-xs text-slate-400 font-medium select-none bg-white">
@@ -101,7 +93,6 @@
                         </span>
                     </div>
 
-                    {{-- Google OAuth Button --}}
                     <div>
                         <a href="{{ route('google.login') }}"
                             class="w-full py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs sm:text-sm flex items-center justify-center gap-3 transition-colors shadow-xs cursor-pointer">
@@ -125,7 +116,7 @@
                 </form>
             </div>
 
-            {{-- Right Column: Illustration --}}
+            {{-- kolom ilustrasi --}}
             <div class="hidden lg:flex items-center justify-center h-full max-h-[min(88vh,850px)]">
                 <div class="relative h-full max-h-[min(88vh,850px)] rounded-[24px] overflow-hidden flex items-center justify-center select-none pointer-events-none">
                     <img src="{{ asset('assets/image/component/forgot_password_ilus.svg') }}"

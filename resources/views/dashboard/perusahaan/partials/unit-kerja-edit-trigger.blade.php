@@ -1,13 +1,4 @@
-{{--
-    Atribut data-* untuk tombol pemicu popup "Edit Unit Kerja".
-
-    Dipisah sebagai partial karena tombol yang sama muncul lebih dari sekali pada
-    halaman detail (judul unit dan bagian jam kerja). Semua nilai dibaca
-    unit-kerja.js saat popup dibuka, sehingga tidak ada data contoh di markup.
-
-    Props:
-    - $unit : App\Models\WorkUnit yang akan diedit
---}}
+{{-- atribut pemicu edit unit --}}
 @php
     $jadwal = $unit->formattedSchedule();
 @endphp

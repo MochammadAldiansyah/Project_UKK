@@ -5,7 +5,6 @@
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
-        <!-- Hero section -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -22,7 +21,6 @@
             </div>
         </section>
 
-        {{-- Pencarian --}}
         <form method="GET"
             class="rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_4px_14px_0px_rgba(15,38,82,0.05)]">
             <div class="flex flex-col gap-3 lg:flex-row">
@@ -51,7 +49,7 @@
             </div>
         </form>
 
-        {{-- Judul + grid --}}
+        {{-- judul dan grid --}}
         <div class="flex flex-col gap-[14px]">
             <div class="flex flex-col gap-[3px]">
                 <h2 id="perusahaan-judul" class="text-[22px] font-bold leading-[28px] text-[#172640]">{{ $lokasi !== '' ? 'Perusahaan di "' . $lokasi . '"' : 'Semua Perusahaan' }}</h2>
@@ -114,7 +112,6 @@
                 @endforeach
             </div>
 
-            {{-- Empty state --}}
             <div id="perusahaan-kosong"
                 class="{{ count($perusahaans) === 0 ? 'flex' : 'hidden' }} flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
                 <div class="flex size-[53px] shrink-0 items-center justify-center self-center rounded-[15px] bg-[#e9effd]">

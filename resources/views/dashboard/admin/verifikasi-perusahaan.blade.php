@@ -149,7 +149,6 @@
         @endif
     </div>
 
-    {{-- Modal alasan penolakan; diisi oleh public/assets/js/admin/verifikasi.js. --}}
     <div id="tolak-modal" role="dialog" aria-modal="true" aria-labelledby="tolak-modal-judul"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
         <form method="POST" data-tolak-panel tabindex="-1"

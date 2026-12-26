@@ -1,13 +1,3 @@
-{{--
-    Modal konfirmasi "Reset Sandi Siswa" (desain 461x237).
-
-    Pemicunya menu aksi "Reset Sandi" pada tabel Detail Kelas; detail-kelas.js
-    mengisi alamat tujuan form lalu membukanya.
-
-    Kata sandi barunya tetap ditentukan server (sandi awal kelas, lihat
-    SekolahSiswaService::resetSandi). Persetujuan sekolah dikirim lewat isian
-    tersembunyi, bukan kotak centang, sesuai desain yang tidak memuatnya.
---}}
 @php
     $tombol = 'h-[34px] shrink-0 cursor-pointer rounded-lg text-sm font-medium tracking-[0.12px] transition-colors';
 @endphp
@@ -18,8 +8,7 @@
         class="flex w-full max-w-[461px] flex-col items-center gap-[18px] rounded-2xl border border-[#e0e7f0] bg-white px-6 py-6 text-center shadow-xl focus:outline-none">
         @csrf
 
-        {{-- Persetujuan reset: desain tidak memuat kotak centang, tetapi server
-             tetap mewajibkan `konfirmasi` diterima. --}}
+                {{-- server wajib terima konfirmasi --}}
         <input type="hidden" name="konfirmasi" value="1">
 
         <div class="flex size-[53px] shrink-0 items-center justify-center rounded-[15px] bg-[#e9effd]">

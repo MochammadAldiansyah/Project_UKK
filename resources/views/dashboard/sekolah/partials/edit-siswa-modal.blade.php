@@ -1,14 +1,4 @@
-{{--
-    Modal "Edit Siswa" (desain 461x348).
-
-    Dibuka dari menu aksi per baris tabel. Nama dan NISN diisi lebih dulu oleh
-    detail-kelas.js dari data baris yang bersangkutan, lalu modalnya dibuka;
-    alamat tujuannya juga diatur JS ke siswa yang dipilih.
-
-    Email akun sengaja tidak dapat diubah di sini: alamat itu dipakai siswa
-    untuk login, dan mengubahnya setiap kali nama dikoreksi akan membuat siswa
-    kehilangan akses.
---}}
+{{-- modal edit siswa --}}
 @php
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
     $judul = 'text-2xl leading-[29px] font-medium text-[#3d444e]';
@@ -27,8 +17,6 @@
         @csrf
         @method('PUT')
 
-        {{-- Siswa yang sedang diedit. Dikirim balik saat validasi gagal supaya
-             modal yang dibuka kembali tetap mengarah ke siswa yang sama. --}}
         <input type="hidden" name="siswa_id" value="{{ old('siswa_id') }}" data-siswa-id>
 
         <div class="relative flex flex-col gap-4">

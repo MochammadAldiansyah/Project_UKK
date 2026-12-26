@@ -1,23 +1,4 @@
-{{--
-    Paginasi bergaya halaman Detail Perusahaan: < · 1 2 3 · >
-    Dipakai halaman ber-backend (Absensi Siswa, Absensi Perusahaan, Jurnal Perusahaan).
-
-    Dua mode:
-    1. Tanpa `urlForPage` — tombol `<button>`; markup awal dari server lalu
-       tombol angka dibangun ulang oleh AttendanceApp.renderPaginationControls()
-       di public/assets/js/attendance/utils.js dan klik ditangani lewat event
-       delegation pada elemen dengan data-pagination-root.
-    2. Dengan `urlForPage` — tautan `<a href>` biasa, sehingga paginasi berfungsi
-       tanpa JavaScript (dipakai tabel yang dirender penuh di server).
-
-    Parameter:
-    - rootId      id container (jadi target delegation)
-    - textId      id teks ringkasan
-    - prevId      id tombol sebelumnya
-    - nextId      id tombol berikutnya
-    - pagination  array {current_page, last_page, total, from, to}
-    - urlForPage  callable(int $halaman): string — bila diisi, mode tautan dipakai
---}}
+{{-- paginasi --}}
 @php
     $urlForPage = $urlForPage ?? null;
     $pageCount = max(1, $pagination['last_page']);
@@ -42,8 +23,6 @@
 
     <div id="{{ $rootId }}" class="flex items-center gap-1.5" data-pagination-root>
         @if ($urlForPage)
-            {{-- Mode tautan: seluruh tombol memakai <a> supaya tetap bekerja
-                 saat JavaScript dimatikan. --}}
             <a href="{{ $pagination['current_page'] > 1 ? $urlForPage($pagination['current_page'] - 1) : '#' }}"
                 @if ($pagination['current_page'] <= 1) aria-disabled="true" tabindex="-1" @endif
                 class="{{ $navClass }} {{ $pagination['current_page'] <= 1 ? 'pointer-events-none opacity-40' : '' }}"

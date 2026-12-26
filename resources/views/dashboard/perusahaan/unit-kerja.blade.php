@@ -42,8 +42,6 @@
 @endphp
 
 @section('content')
-    {{-- Spacing is explicit per block: 32px from the header down to the toolbar,
-         then 24px before the unit grid. --}}
     <div id="unit-kerja" class="flex flex-col font-inter"
         data-delete-url-template="{{ route('perusahaan.unit-kerja.destroy', ['workUnit' => '__ID__']) }}">
 
@@ -52,7 +50,6 @@
             'breadcrumb' => ['Unit & Jam Kerja'],
         ])
 
-        <!-- Ringkasan unit kerja -->
         <section class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
             @foreach ($statistik as $stat)
                 <div
@@ -70,7 +67,6 @@
             @endforeach
         </section>
 
-        <!-- Jam kerja standar perusahaan -->
         <section
             class="mt-8 flex flex-col gap-4 overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
             <div class="flex items-start gap-3.5">
@@ -100,8 +96,6 @@
                 <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
                     @foreach ($hariKerja as $hari)
                         <span class="flex items-center gap-2">
-                            {{-- Decorative: the read-only card mirrors the design, so the
-                                 box is drawn rather than a real form control. --}}
                             <span @class([
                                 'flex size-[27px] shrink-0 items-center justify-center rounded-[3px]',
                                 'bg-[#306bff]' => $hari['aktif'],
@@ -125,11 +119,6 @@
                         <div class="relative">
                             <p class="flex h-10 items-center rounded-lg border border-[#8897ad] pl-2 text-sm tracking-[0.14px] text-[#667182]">
                                 {{ $jam['nilai'] }}</p>
-                            {{-- The icon sits inside a 40px box, so pin it to the box
-                                 rather than to the wrapper: the wrapper also holds
-                                 nothing else, but using inset-y-0 keeps it centred
-                                 on the field no matter how the value's line-height
-                                 changes. --}}
                             <img src="{{ asset('assets/image/perusahaan/icon-chevrons-up-down.svg') }}" alt=""
                                 class="pointer-events-none absolute inset-y-0 right-[9px] my-auto size-5" width="20"
                                 height="20">
@@ -139,9 +128,9 @@
             </div>
         </section>
 
-        <!-- Filter unit + aksi tambah -->
+        <!-- filter unit -->
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-            {{-- appearance-none: the plugin's own chevron background is replaced by the icon below. --}}
+                        {{-- appearance-none: chevron plugin diganti ikon --}}
             <div class="relative w-auto min-w-[130px]">
                 <select id="filter-unit"
                     class="w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none py-2 pl-4 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
@@ -164,7 +153,6 @@
             </button>
         </div>
 
-        <!-- Daftar unit kerja -->
         <section class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             @forelse ($units as $unit)
                 <article data-unit-card data-unit-id="{{ $unit->id }}"

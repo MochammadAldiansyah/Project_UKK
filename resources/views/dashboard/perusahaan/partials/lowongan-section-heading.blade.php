@@ -1,16 +1,4 @@
-{{--
-    Numbered section heading for the lowongan create/edit form.
-
-    Props:
-    - $nomor      : section number shown before the title
-    - $judul      : section title
-    - $terkunci   : this whole section is locked
-    - $adaPelamar : the form is in the "already has applicants" state
-
-    On a form with applicants the title carries a filled check and locked
-    sections add a padlock at the end of the row; otherwise the title carries
-    the plain outline circle.
---}}
+{{-- judul section lowongan --}}
 @php
     $ikon = $adaPelamar
         ? 'assets/image/perusahaan/circle-check-fill.svg'

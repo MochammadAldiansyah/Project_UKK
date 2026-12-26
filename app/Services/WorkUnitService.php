@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Perusahaan;
 use App\Models\PklPlacement;
 use App\Models\WorkUnit;
+use App\Support\NullIfBlank;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -37,8 +38,8 @@ class WorkUnitService
             'jam_masuk_selesai' => $data['jam_masuk_selesai'],
             'jam_pulang' => $data['jam_pulang'],
             // Array_key_exists memungkinkan istirahat dikosongkan kembali.
-            'istirahat_mulai' => $this->nullIfBlank($data['istirahat_mulai'] ?? null),
-            'istirahat_selesai' => $this->nullIfBlank($data['istirahat_selesai'] ?? null),
+            'istirahat_mulai' => NullIfBlank::value($data['istirahat_mulai'] ?? null),
+            'istirahat_selesai' => NullIfBlank::value($data['istirahat_selesai'] ?? null),
             'hari_kerja' => $this->normalizeHariKerja($data['hari_kerja'] ?? null),
         ]);
 
@@ -114,16 +115,16 @@ class WorkUnitService
         return WorkUnit::query()->create([
             'perusahaan_id' => $company->id,
             'nama' => trim((string) $data['nama']),
-            'deskripsi' => $this->nullIfBlank($data['deskripsi'] ?? null),
-            'pembimbing_nama' => $this->nullIfBlank($data['pembimbing_nama'] ?? null),
-            'pembimbing_hp' => $this->nullIfBlank($data['pembimbing_hp'] ?? null),
+            'deskripsi' => NullIfBlank::value($data['deskripsi'] ?? null),
+            'pembimbing_nama' => NullIfBlank::value($data['pembimbing_nama'] ?? null),
+            'pembimbing_hp' => NullIfBlank::value($data['pembimbing_hp'] ?? null),
             'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $company->jam_masuk_mulai,
             'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $company->jam_masuk_selesai,
             'jam_pulang' => $data['jam_pulang'] ?? $company->jam_pulang,
             // Nilai istirahat kosong sengaja dinormalkan ke null, bukan diwarisi,
             // agar kolom opsional tidak berisi string kosong.
-            'istirahat_mulai' => $this->nullIfBlank($data['istirahat_mulai'] ?? $company->istirahat_mulai),
-            'istirahat_selesai' => $this->nullIfBlank($data['istirahat_selesai'] ?? $company->istirahat_selesai),
+            'istirahat_mulai' => NullIfBlank::value($data['istirahat_mulai'] ?? $company->istirahat_mulai),
+            'istirahat_selesai' => NullIfBlank::value($data['istirahat_selesai'] ?? $company->istirahat_selesai),
             'hari_kerja' => $this->normalizeHariKerja($data['hari_kerja'] ?? $company->hari_kerja),
             'is_active' => (bool) ($data['is_active'] ?? true),
         ]);
@@ -141,19 +142,19 @@ class WorkUnitService
 
         $unit->fill([
             'nama' => isset($data['nama']) ? trim((string) $data['nama']) : $unit->nama,
-            'deskripsi' => $this->nullIfBlank($data['deskripsi'] ?? $unit->deskripsi),
-            'pembimbing_nama' => $this->nullIfBlank($data['pembimbing_nama'] ?? $unit->pembimbing_nama),
-            'pembimbing_hp' => $this->nullIfBlank($data['pembimbing_hp'] ?? $unit->pembimbing_hp),
+            'deskripsi' => NullIfBlank::value($data['deskripsi'] ?? $unit->deskripsi),
+            'pembimbing_nama' => NullIfBlank::value($data['pembimbing_nama'] ?? $unit->pembimbing_nama),
+            'pembimbing_hp' => NullIfBlank::value($data['pembimbing_hp'] ?? $unit->pembimbing_hp),
             'jam_masuk_mulai' => $data['jam_masuk_mulai'] ?? $unit->jam_masuk_mulai,
             'jam_masuk_selesai' => $data['jam_masuk_selesai'] ?? $unit->jam_masuk_selesai,
             'jam_pulang' => $data['jam_pulang'] ?? $unit->jam_pulang,
             // Istirahat memakai array_key_exists agar HRD dapat mengosongkannya
             // kembali; `??` akan diam-diam mempertahankan nilai lama.
             'istirahat_mulai' => array_key_exists('istirahat_mulai', $data)
-                ? $this->nullIfBlank($data['istirahat_mulai'])
+                ? NullIfBlank::value($data['istirahat_mulai'])
                 : $unit->istirahat_mulai,
             'istirahat_selesai' => array_key_exists('istirahat_selesai', $data)
-                ? $this->nullIfBlank($data['istirahat_selesai'])
+                ? NullIfBlank::value($data['istirahat_selesai'])
                 : $unit->istirahat_selesai,
             'hari_kerja' => array_key_exists('hari_kerja', $data)
                 ? $this->normalizeHariKerja($data['hari_kerja'])
@@ -207,13 +208,4 @@ class WorkUnitService
         ));
     }
 
-    /**
-     * Mengubah string kosong menjadi null agar kolom opsional tetap bersih.
-     */
-    private function nullIfBlank(mixed $value): ?string
-    {
-        $string = trim((string) ($value ?? ''));
-
-        return $string !== '' ? $string : null;
-    }
 }

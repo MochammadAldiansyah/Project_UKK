@@ -5,7 +5,6 @@
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
-        <!-- Welcome section -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -49,9 +48,8 @@
                 </button>
             </div>
 
-            {{-- Baris filter --}}
             <div class="mt-3 flex flex-wrap items-center gap-2">
-                {{-- Filter: Kompetensi keahlian --}}
+                {{-- filter kompetensi --}}
                 <div class="relative" data-filter-dropdown>
                     <button type="button" data-filter-trigger aria-expanded="false"
                         class="inline-flex cursor-pointer items-center gap-[9px] rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px] text-[13px] font-medium leading-[18px] text-[#667182] transition-colors">
@@ -155,7 +153,7 @@
                     </div>
                 </div>
 
-                {{-- Filter: Tempat Kerja --}}
+                {{-- filter tempat kerja --}}
                 <div class="relative" data-filter-dropdown>
                     <button type="button" data-filter-trigger aria-expanded="false"
                         class="inline-flex cursor-pointer items-center gap-[9px] rounded-lg border border-[#dadfe6] bg-white px-[12px] py-[8px] text-[13px] font-medium leading-[18px] text-[#667182] transition-colors">
@@ -210,7 +208,7 @@
             </div>
         </form>
 
-        {{-- Judul hasil pencarian + grid --}}
+        {{-- hasil pencarian --}}
         <div class="flex flex-col gap-[14px]">
             <section class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-[3px]">
@@ -229,7 +227,6 @@
                 </button>
             </section>
 
-            {{-- Grid lowongan --}}
             <div id="lowongan-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($lowongan as $item)
                 <article data-search="{{ strtolower($item['posisi'] . ' ' . $item['perusahaan'] . ' ' . $item['lokasi'] . ' ' . $item['jurusan'] . ' ' . $item['industri']) }}"
@@ -258,7 +255,6 @@
 
                     <div class="h-px w-full bg-[#e9eef5]"></div>
 
-                    {{-- Informasi lowongan --}}
                     <div class="flex flex-col gap-[7px]">
                         <div class="flex items-center gap-2">
                             <svg class="size-[17px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="#566984"
@@ -297,7 +293,6 @@
             @endforeach
             </div>
 
-            {{-- Empty state --}}
             <div id="lowongan-kosong"
                 class="{{ count($lowongan) === 0 ? 'flex' : 'hidden' }} flex-col gap-2 rounded-[15px] border border-[#e0e7f0] bg-white px-6 py-[38px] text-center">
                 <div class="flex size-[53px] shrink-0 items-center justify-center self-center rounded-[15px] bg-[#e9effd]">
@@ -313,7 +308,6 @@
             </div>
         </div>
 
-        {{-- Paginasi --}}
         @php
             $pageCount = max(1, $pagination['last_page']);
             $pageStart = max(1, min($pagination['current_page'] - 2, $pageCount - 4));

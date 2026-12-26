@@ -1,21 +1,4 @@
-{{--
-    Modal "Tambah Kelas" (Figma 461x978).
-
-    Lebar 461 dengan padding 24px menghasilkan area isian 413px — sama dengan
-    ukuran input dan tombol pada desain (input 413x40, deskripsi 413x92, tombol
-    199x32 dengan jarak 15px). Tinggi mengikuti isinya lalu dibatasi
-    `max-h-[calc(100vh-2rem)]` supaya tetap utuh di layar pendek; batang gulirnya
-    disembunyikan lewat `.no-scrollbar` (isi tetap bisa digulir).
-
-    Form dikirim sebagai POST biasa (bukan JSON) karena halaman ini memakai alur
-    redirect: setelah tersimpan, halaman dimuat ulang agar daftar kelas dan
-    kartu ringkasannya ikut terbarui. Bila validasi gagal, pesan galatnya
-    menempel pada kolom masing-masing dan modal dibuka kembali oleh
-    `assets/js/sekolah/kelas.js`, sehingga isian yang sudah diketik tidak hilang.
-
-    Email akun tidak diketik pengguna: nilainya dibuat server dari nama
-    pembimbing (`EmailPembimbing`) dan hanya ditampilkan sebagai pratinjau.
---}}
+{{-- modal tambah kelas --}}
 @php
     $kolomIsian = 'h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none';
     $judulIsian = 'text-base font-medium leading-[19px] text-[#3d444e]';
@@ -41,7 +24,6 @@
         </div>
 
         <div class="flex flex-col gap-6">
-            {{-- Nama kelas --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-nama" class="{{ $judulIsian }}">Nama Kelas</label>
                 <input id="kelas-nama" name="nama" type="text" value="{{ old('nama') }}"
@@ -51,9 +33,6 @@
                 @enderror
             </div>
 
-            {{-- Tingkat kelas: dropdown bergaya desain, sama dengan filter pada
-                 halaman Kelola Kelas. Nilainya wajib dipilih — tanpa pilihan,
-                 validasi server akan menolaknya. --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-tingkat" class="{{ $judulIsian }}">Tingkat Kelas</label>
                 <x-dropdown-pilih name="tingkat" id="kelas-tingkat" :value="old('tingkat', '')"
@@ -64,9 +43,6 @@
                 @enderror
             </div>
 
-            {{-- Kompetensi/Jurusan. Menggantikan kolom Deskripsi pada desain
-                 lama; nama field tetap `deskripsi` supaya penyimpanan di server
-                 tidak berubah. --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-kompetensi" class="{{ $judulIsian }}">Kompetensi/Jurusan</label>
                 @include('dashboard.sekolah.partials.jurusan-dropdown')
@@ -75,7 +51,6 @@
                 @enderror
             </div>
 
-            {{-- Kata sandi awal --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-kata-sandi" class="{{ $judulIsian }}">Buat Kata Sandi Awal (Email Seluruh
                     Siswa)</label>
@@ -88,7 +63,7 @@
                 @enderror
             </div>
 
-            {{-- Nama pembimbing (wali kelas) --}}
+            {{-- nama pembimbing --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-wali-nama" class="{{ $judulIsian }}">Nama Pembimbing/Wali Kelas</label>
                 <input id="kelas-wali-nama" name="wali_nama" data-kelas-wali type="text" value="{{ old('wali_nama') }}"
@@ -98,7 +73,6 @@
                 @enderror
             </div>
 
-            {{-- Nomor HP pembimbing --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-wali-hp" class="{{ $judulIsian }}">Nomor HP Pembimbing</label>
                 <input id="kelas-wali-hp" name="wali_hp" data-hanya-angka type="tel" inputmode="numeric"
@@ -109,9 +83,6 @@
                 @enderror
             </div>
 
-            {{-- Email akun guru: dibuat sistem, jadi hanya dibaca. Contohnya
-                 memakai domain sekolah yang sedang berlaku, bukan ditulis tetap,
-                 supaya mengikuti nama sekolah yang sudah diisi. --}}
             <div class="flex flex-col gap-4">
                 <label for="kelas-wali-email" class="{{ $judulIsian }}">Email akun Guru Pembimbing (Dibuat
                     otomatis)</label>

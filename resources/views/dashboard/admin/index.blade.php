@@ -10,7 +10,6 @@
             'breadcrumb' => ['Verifikasi Perusahaan'],
         ])
 
-        <!-- Summary cards -->
         <section class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             <x-stat-card label="Menunggu Verifikasi" :nilai="11" unit="Perusahaan" ikon="sekolah/total-siswa.svg"
                 bg="bg-[#e9effd]" tile="bg-[#2563eb]" />
@@ -23,7 +22,6 @@
         </section>
 
         <div class="flex flex-col gap-6">
-            <!-- Status tabs -->
             <div class="flex flex-wrap gap-4" role="tablist" aria-label="Status verifikasi">
                 <button type="button" role="tab" aria-selected="true"
                     class="tab-pill h-10 cursor-pointer rounded-lg px-4 text-sm font-medium leading-4 tracking-[0.12px] transition-colors">Menunggu
@@ -36,7 +34,6 @@
                     (10)</button>
             </div>
 
-            <!-- Search and export -->
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <label
                     class="flex h-8 items-center gap-2 rounded-lg border border-[#8897ad] bg-white px-4 focus-within:border-[#2563eb] sm:w-[345px] sm:shrink-0">
@@ -54,7 +51,6 @@
                 </button>
             </div>
 
-            <!-- Company table -->
             <section
                 class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
                 <h2 class="text-2xl font-semibold text-[#233b56]">Daftar Perusahaan Menunggu Verifikasi</h2>

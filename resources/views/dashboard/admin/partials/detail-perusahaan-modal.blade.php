@@ -1,11 +1,4 @@
-{{--
-    Modal "Detail Perusahaan" pada dashboard admin (desain 800px, tinggi mengikuti isi).
-
-    Kerangkanya statis; angkanya tidak bergantung pada data server sehingga
-    halaman dashboard admin tetap berupa slicing. Tombol "Tolak Verifikasi"
-    berpindah ke modal alasan penolakan lewat `data-modal-ganti` milik
-    AppShared.initModals.
---}}
+{{-- modal detail perusahaan --}}
 @php
     $kartu = 'flex flex-col gap-[14px] rounded-[15px] border border-[#e0e7f0] bg-white p-[18px]';
     $label = 'text-sm font-medium leading-[18px] text-[#3d444e]';
@@ -17,7 +10,6 @@
     <div tabindex="-1"
         class="no-scrollbar flex max-h-[calc(100vh-2rem)] w-full max-w-[800px] flex-col gap-5 overflow-y-auto rounded-2xl bg-white p-6 font-inter shadow-xl focus:outline-none">
 
-        <!-- Header -->
         <div class="relative flex flex-col gap-4">
             <p id="admin-detail-perusahaan-judul" class="text-2xl leading-[29px] font-medium text-[#3d444e]">Detail
                 Perusahaan</p>
@@ -30,7 +22,6 @@
             <hr class="border-t border-[#dadfe6]">
         </div>
 
-        <!-- Identitas -->
         <section class="{{ $kartu }}">
             <p class="text-base leading-[19px] font-bold text-[#172640]">Identitas</p>
             <hr class="border-t border-[#e9eef5]">
@@ -66,7 +57,6 @@
             </div>
         </section>
 
-        <!-- Verifikasi Perusahaan -->
         <section class="{{ $kartu }}">
             <p class="text-base leading-[19px] font-bold text-[#172640]">Verifikasi Perusahaan</p>
             <hr class="border-t border-[#e9eef5]">
@@ -136,7 +126,6 @@
             </div>
         </section>
 
-        <!-- Penanggung Jawab PKL -->
         <section class="{{ $kartu }}">
             <p class="text-base leading-[19px] font-bold text-[#172640]">Penanggung Jawab PKL</p>
             <hr class="border-t border-[#e9eef5]">

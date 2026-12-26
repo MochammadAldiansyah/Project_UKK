@@ -26,9 +26,7 @@
             'breadcrumb' => ['Surat Pengantar'],
         ])
 
-        {{-- Pengaturan Surat: dua keadaan pada kartu yang sama — ringkasan
-             (bawaan) dan formulirnya. Tombol kuning menukar keduanya di tempat,
-             bukan membuka modal, sesuai desain. --}}
+                {{-- pengaturan surat --}}
         <section
             class="rounded-[15px] border border-[#e0e7f0] bg-white shadow-[0px_3px_12px_0px_#0f26520d]"
             data-surat-pengaturan>
@@ -50,8 +48,6 @@
 
                 <div class="h-px w-full bg-[#e9eef5]"></div>
 
-                {{-- Ringkasan hanya menampilkan dua kolom; rincian nomor surat
-                     ada di formulirnya. Kolom kanan mulai di tengah kartu. --}}
                 <div class="flex flex-wrap gap-[14px]">
                     <div class="flex min-w-[140px] flex-col gap-1.5 text-[16px] leading-[19px] sm:w-[calc(50%-7px)]">
                         <p class="font-medium text-[#3d444e]">Penandatanganan</p>
@@ -65,8 +61,6 @@
 
                 <p class="text-[16px] leading-[19px] font-medium text-[#3d444e]">Preview Kop Surat</p>
 
-                {{-- Kop diberi jeda 20px kiri-kanan supaya lebarnya 1113px,
-                     sama dengan desain. --}}
                 <a href="{{ route('sekolah.surat-pengantar.preview') }}"
                     class="mt-5 block w-full px-5 pb-6"
                     aria-label="Pratinjau kop surat sekolah">
@@ -75,10 +69,7 @@
                 </a>
             </div>
 
-            {{-- Formulir pengaturan surat (desain 1198x576). Isian 42px, jarak
-                 antar-baris 14px, padding 18px, kolom nomor berjarak 22px.
-                 Belum ada endpoint penyimpanannya, jadi "Simpan" belum
-                 mengirim apa pun. --}}
+                        {{-- formulir pengaturan surat --}}
             <div class="hidden flex-col gap-[14px] p-[18px]" data-surat-form>
                 <div class="flex items-start gap-[14px]">
                     <div class="flex flex-1 items-center gap-2 overflow-hidden">
@@ -145,11 +136,7 @@
             </div>
         </section>
 
-        {{-- Filter & unduh --}}
         <section class="flex flex-col gap-3 rounded-2xl border border-[#e0e7f0] bg-white p-4 shadow-[0px_4px_14px_0px_#0f26520d]">
-            {{-- Label dan isian memakai satu grid, jadi posisi label selalu
-                 sejajar dengan dropdown di bawahnya berapa pun lebar tombol
-                 Unduh. --}}
             <div
                 class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_181px_172px_auto] sm:items-center">
                 <p class="text-[16px] font-medium text-[#3d444e]">Cari Siswa</p>
@@ -194,14 +181,10 @@
             </div>
         </section>
 
-        {{-- Tabel siswa: di desain tabel tidak dibungkus kartu, langsung di bawah filter --}}
         <div>
-            {{-- `data-tabel-gulir` melepas overflow tabel selama menu aksi
-                 terbuka supaya panelnya tidak terpotong (lihat base.css).
-                 Alamat pratinjau dibaca surat-pengantar.js dari sini. --}}
+                        {{-- data-tabel-gulir: jangan dihapus, panel menu terpotong --}}
             <div class="overflow-x-auto" data-tabel-gulir
                 data-surat-pratinjau="{{ route('sekolah.surat-pengantar.preview') }}">
-                {{-- Lebar kolom mengikuti design (rasio 68/244/186/291/213/195 dari 1197px) --}}
                 <table class="w-full min-w-[900px] table-fixed border-collapse text-left text-sm">
                     <thead>
                         <tr class="bg-[#2563eb] text-white">
@@ -230,9 +213,6 @@
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">{{ $baris['periode'] }}</td>
                                 <td class="border border-[#dadfe6] px-4 py-[8.5px]">
                                     <div class="flex justify-center">
-                                        {{-- Menu Lihat Detail / Unduh. Isinya ditangani
-                                             surat-pengantar.js lewat event `pilih`
-                                             yang dipancarkan pemicunya. --}}
                                         <div data-surat-aksi data-nama="{{ $baris['nama'] }}">
                                             <x-dropdown-pilih id="aksi-surat-{{ $baris['no'] }}" aksi
                                                 tampil="mengambang" lebarPanel="w-[158px]"

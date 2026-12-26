@@ -16,9 +16,7 @@
             Kembali ke Surat Pengantar
         </a>
 
-        {{-- ponytail: nama siswa masih dummy dan suratnya masih gambar
-             `preview-surat.png` (slicing). Sambungkan ke siswa yang dipilih
-             dan generator surat begitu backend-nya ada. --}}
+                {{-- ponytail: dummy preview; sambungkan ke generator surat --}}
         <section class="rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_#0f26520d]">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex flex-col">
@@ -36,7 +34,7 @@
 
             <div class="mt-4 h-px w-full bg-[#e9eef5]"></div>
 
-            {{-- Gambarnya sudah memuat bingkai halaman surat sendiri. --}}
+                        {{-- gambar memuat bingkai surat --}}
             <img src="{{ asset('assets/image/sekolah/preview-surat.png') }}" alt="Pratinjau surat pengantar"
                 class="mt-4 w-full max-w-[950px]" width="950" height="1273">
         </section>

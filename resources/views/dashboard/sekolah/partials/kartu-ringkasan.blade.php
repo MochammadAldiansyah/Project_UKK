@@ -1,12 +1,4 @@
-{{--
-    Empat kartu ringkasan role Sekolah.
-
-    Dipakai Dashboard dan Kelola Kelas supaya label, warna, dan ikonnya tidak
-    pernah berbeda antar halaman — sebelumnya markup ini ditulis di kedua file.
-
-    Props:
-    - $ringkasan : total_siswa, jumlah_kelas, sudah_mitra, belum_mitra
---}}
+{{-- kartu ringkasan sekolah --}}
 @php
     $kartu = [
         [

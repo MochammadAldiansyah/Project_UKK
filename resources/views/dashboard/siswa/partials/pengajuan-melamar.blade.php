@@ -1,4 +1,4 @@
-{{-- Kartu "Melamar Di" -- tampil di semua langkah pengajuan --}}
+{{-- kartu melamar di --}}
 <aside
     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
     <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">Melamar Di</h2>
