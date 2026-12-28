@@ -1,6 +1,7 @@
 <?php
 
 
+use App\Http\Controllers\AdminVerifikasiPerusahaanController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PerusahaanAbsensiController;
 use App\Http\Controllers\PerusahaanJurnalController;
@@ -58,8 +59,12 @@ Route::middleware(['auth', 'role:siswa'])->prefix('dashboard/siswa')->group(func
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard/admin')->group(function () {
-    Route::view('/', 'dashboard.admin.index')->name('admin.dashboard');
-
+    Route::get('/', [AdminVerifikasiPerusahaanController::class, 'index'])->name('admin.dashboard');
+    // Alias lama halaman antrean verifikasi; isinya sama dengan admin.dashboard.
+    Route::get('/verifikasi-perusahaan', [AdminVerifikasiPerusahaanController::class, 'index'])->name('admin.verifikasi-perusahaan');
+    Route::get('/verifikasi-perusahaan/export', [AdminVerifikasiPerusahaanController::class, 'export'])->name('admin.verifikasi-perusahaan.export');
+    Route::get('/verifikasi-perusahaan/{perusahaan}/detail', [AdminVerifikasiPerusahaanController::class, 'detail'])->whereNumber('perusahaan')->name('admin.verifikasi-perusahaan.detail');
+    Route::patch('/verifikasi-perusahaan/{perusahaan}', [AdminVerifikasiPerusahaanController::class, 'decide'])->whereNumber('perusahaan')->name('admin.verifikasi-perusahaan.putus');
 });
 
 Route::middleware(['auth', 'role:perusahaan'])->prefix('dashboard/perusahaan')->group(function () {

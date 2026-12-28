@@ -5,9 +5,11 @@
 
 <div id="admin-tolak-verifikasi" role="dialog" aria-modal="true" aria-labelledby="admin-tolak-verifikasi-judul"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-    <form method="POST" action="#" tabindex="-1"
+    <form method="POST" action="#" tabindex="-1" data-tolak-form
         class="flex w-full max-w-[461px] flex-col items-center gap-[18px] rounded-2xl border border-[#e0e7f0] bg-white px-6 py-6 text-center shadow-xl focus:outline-none">
         @csrf
+        @method('PATCH')
+        <input type="hidden" name="status" value="{{ \App\Enums\VerificationStatus::Ditolak->value }}">
 
         <div class="flex size-[53px] shrink-0 items-center justify-center rounded-[15px] bg-[#fde6e6]">
             <img src="{{ asset('assets/image/sekolah/hapus.svg') }}" alt="" class="size-6" width="24"

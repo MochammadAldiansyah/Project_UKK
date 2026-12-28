@@ -412,7 +412,7 @@ class CompanyProfileTest extends TestCase
             ->get(route('admin.verifikasi-perusahaan'))
             ->assertOk()
             ->assertSee('PT Arunika Digital Nusantara')
-            ->assertSee('Menunggu Pengecekan');
+            ->assertSee('Daftar Perusahaan Menunggu Verifikasi');
 
         $this->actingAs($admin)
             ->patch(route('admin.verifikasi-perusahaan.putus', $this->company->id), [
