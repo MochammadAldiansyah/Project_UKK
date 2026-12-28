@@ -1,8 +1,4 @@
-/*
-   Project UKK - Landing Page Styles
-   Hanya dipakai halaman publik (landing, welcome): dekorasi hero, marquee
-   mitra, navbar pill, dan animasi scroll. Dashboard tidak memakai berkas ini.
-   */
+/* landing styles */
 
 /* Hero Background Decorations */
 .hero-circle-yellow {
@@ -62,9 +58,6 @@
     }
 }
 
-/*
-   Lenis Smooth Scroll
-   */
 html.lenis,
 html.lenis body {
     height: auto;
@@ -145,9 +138,6 @@ html.lenis body {
     height: 3.75rem;
 }
 
-/*
-   Mobile Navigation Dropdown
-   */
 #mobile-menu-wrapper {
     position: absolute;
     top: 100%;
@@ -255,9 +245,6 @@ html.lenis body {
     box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.12), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
 }
 
-/*
-   Scroll-Triggered Entrance Animations
-   */
 .scroll-reveal {
     opacity: 0;
     transform: translateY(28px);
