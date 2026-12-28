@@ -63,9 +63,7 @@
 @section('page_title', $judulHalaman)
 
 @section('content')
-    {{-- Both modes post JSON to their own endpoint. Field inti yang dibekukan
-         dibungkus `inert`, sehingga nilainya tetap sama dengan yang tersimpan;
-         backend adalah penentu akhir apakah perubahan boleh diterapkan. --}}
+        {{-- field beku pakai inert --}}
     <div id="lowongan-buat" data-mode="{{ $modeHalaman }}" data-ada-pelamar="{{ $adaPelamar ? '1' : '0' }}"
         data-store-url="{{ route('perusahaan.lowongan.store') }}"
         @if ($lowongan) data-update-url="{{ route('perusahaan.lowongan.update', $lowongan) }}" @endif
@@ -77,7 +75,6 @@
             'breadcrumb' => $breadcrumb,
         ])
 
-        <!-- Kembali -->
         <a href="{{ route('perusahaan.lowongan') }}"
             class="mt-7 inline-flex w-fit items-center gap-2.5 text-sm text-[#3d444e] transition-colors hover:text-[#2563eb]">
             <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt="" class="size-4" width="16"
@@ -87,7 +84,6 @@
 
         <div class="mt-[26px] flex flex-col gap-6">
 
-            {{-- 1. Informasi Dasar --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 @include('dashboard.perusahaan.partials.lowongan-section-heading', [
                     'nomor' => 1,
@@ -114,10 +110,7 @@
                             'terkunci' => $adaPelamar,
                         ])
                         <div class="relative">
-                            {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image,
-                                 yang tidak ikut hilang oleh appearance-none --}}
-                            {{-- Opsi berasal dari unit kerja milik perusahaan; ID unit dipakai backend
-                                 dan jadwal lowongan otomatis mengikuti jadwal unit tersebut. --}}
+                                                        {{-- bg-none wajib: plugin forms pasang chevron --}}
                             <select id="departemen" name="work_unit_id"
                                 class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 {{ $workUnitTerpilih === '' ? 'text-[#8897ad]' : 'text-[#3d444e]' }}"
                                >
@@ -125,11 +118,9 @@
                                 @forelse ($units as $unit)
                                     <option value="{{ $unit->id }}" @selected((string) $workUnitTerpilih === (string) $unit->id)>{{ $unit->nama }}</option>
                                 @empty
-                                    {{-- Belum ada unit: arahkan HRD membuat unit lebih dulu. --}}
                                     <option value="" disabled>Belum ada unit kerja</option>
                                 @endforelse
                             </select>
-                            {{-- wrapper flex: img inline + top-1/2 -translate-y-1/2 naik setengah tinggi ikon --}}
                             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center">
                                 <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt=""
                                     class="size-4" width="16" height="16">
@@ -151,7 +142,7 @@
                 </div>
             </section>
 
-            {{-- 2. Tugas dan Kualifikasi --}}
+            {{-- tugas dan kualifikasi --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
                 @include('dashboard.perusahaan.partials.lowongan-section-heading', [
                     'nomor' => 2,
@@ -207,7 +198,6 @@
                 </div>
             </section>
 
-            {{-- 3. Kompetensi/Jurusan --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
                 @include('dashboard.perusahaan.partials.lowongan-section-heading', [
                     'nomor' => 3,
@@ -239,7 +229,6 @@
                 </button>
             </section>
 
-            {{-- 4. Pelaksanaan (tempat kerja, lokasi, periode, kuota) --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5">
                 @include('dashboard.perusahaan.partials.lowongan-section-heading', [
                     'nomor' => 4,
@@ -306,9 +295,7 @@
                                     <label for="tanggal-{{ $key }}"
                                         class="text-xs text-[#3d444e]">{{ $teks }}</label>
 
-                                    {{-- input date asli = pemegang nilai terstruktur (YYYY-MM-DD), disembunyikan.
-                                             Ikon memanggil showPicker() padanya; HRD juga bisa ketik angka
-                                             di input teks bertopeng yang otomatis jadi dd/mm/yyyy. --}}
+                                                                        {{-- input date asli --}}
                                     <div
                                         class="flex h-9 items-center rounded-lg border border-[#8897ad] bg-white pl-5 transition-colors focus-within:border-[#2563eb]">
                                         <button type="button" data-date-trigger="tanggal-{{ $key }}"
@@ -339,7 +326,7 @@
                 </div>
             </section>
 
-            {{-- 5. Persyaratan (dokumen & fasilitas) --}}
+            {{-- persyaratan --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
                 @include('dashboard.perusahaan.partials.lowongan-section-heading', [
                     'nomor' => 5,
@@ -393,7 +380,7 @@
                 </div>
             </section>
 
-            {{-- 6. Pertanyaan Untuk Lowongan --}}
+            {{-- pertanyaan lowongan --}}
             <section class="rounded-xl border border-[#e0e7f0] bg-white px-5 py-5" @if ($adaPelamar) inert @endif>
                 @include('dashboard.perusahaan.partials.lowongan-section-heading', [
                     'nomor' => 6,
@@ -427,7 +414,6 @@
 
                             <div data-options-wrapper
                                 class="mt-4 flex flex-col gap-3 {{ $adalahPilihanGanda ? '' : 'hidden' }}">
-                                {{-- Input pilihan lebih pendek, tombol hapus menempel di kanannya. --}}
                                 @foreach ($opsiKartu as $nomor => $nilai)
                                     <div data-option-row class="flex items-center gap-2">
                                         <input type="text" data-option-input
@@ -476,19 +462,16 @@
             </section>
         </div>
 
-        <!-- Pesan validasi / galat submit -->
         <div id="lowongan-form-error" role="alert"
             class="mt-6 hidden rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#b91c1c]"></div>
 
-        <!-- Aksi simpan -->
         @if ($modeHalaman === 'edit')
             <div class="mt-8 flex items-center justify-end gap-4">
                 <a href="{{ route('perusahaan.lowongan') }}"
                     class="rounded-lg bg-[#e9effd] px-4 py-3 text-sm font-medium leading-4 tracking-[0.12px] text-[#2563eb] transition-colors hover:bg-[#dee8fc]">
                     Batal
                 </a>
-                {{-- Status asli dipertahankan agar menyimpan perubahan tidak diam-diam
-                     mengubah draf menjadi terbit tanpa aksi HRD. --}}
+                                {{-- status asli --}}
                 <button type="button" data-submit-status="{{ $lowongan?->status?->value ?? 'dibuka' }}"
                     class="cursor-pointer rounded-lg bg-[#2563eb] px-4 py-3 text-sm font-medium leading-4 tracking-[0.12px] text-white transition-colors hover:bg-[#1e4fbc]">
                     Perbarui

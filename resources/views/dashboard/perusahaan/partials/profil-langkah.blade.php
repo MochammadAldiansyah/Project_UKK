@@ -1,13 +1,4 @@
-{{--
-    Penunjuk langkah halaman Profil Perusahaan.
-
-    Lingkaran 46x46: biru penuh (#2563eb, sama dengan tombol) untuk langkah yang
-    sudah dicapai, dan warna bubble "Terkunci" (#e9effd dengan teks biru) untuk
-    langkah yang belum dibuka. Begitu langkah 1 selesai, nomor 2 ikut menjadi biru.
-
-    Props:
-    - $aktif : langkah yang sedang dibuka (1 atau 2)
---}}
+{{-- penunjuk langkah --}}
 @php
     $langkah = [
         ['judul' => 'Lengkapi Profil Perusahaan'],
@@ -24,7 +15,6 @@
         @endphp
 
         <div class="relative flex flex-col items-center gap-[10px]" role="listitem">
-            {{-- Garis putus-putus penghubung antar langkah, digambar dari langkah 1. --}}
             @if ($nomor === 1)
                 <span
                     class="absolute top-[23px] left-[calc(100%+4px)] h-0 w-[112px] border-t-2 border-dashed border-[#c3c6d7] sm:w-[192px]"

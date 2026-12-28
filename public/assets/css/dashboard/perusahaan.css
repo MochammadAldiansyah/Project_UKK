@@ -4,13 +4,6 @@
    halaman Unit & Jam Kerja.
    */
 
-.menu-icon-perusahaan-dashboard {
-    width: 22px;
-    height: 22px;
-    -webkit-mask-image: url('../../image/perusahaan/menu-dashboard.svg');
-    mask-image: url('../../image/perusahaan/menu-dashboard.svg');
-}
-
 .menu-icon-perusahaan-siswa {
     -webkit-mask-image: url('../../image/perusahaan/menu-siswa.svg');
     mask-image: url('../../image/perusahaan/menu-siswa.svg');

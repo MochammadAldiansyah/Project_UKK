@@ -13,7 +13,6 @@
             'breadcrumb' => ['Lowongan PKL'],
         ])
 
-        <!-- Ringkasan lowongan -->
         <section class="mt-[25px] grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($statistik as $stat)
                 <div
@@ -34,7 +33,7 @@
             @endforeach
         </section>
 
-        <!-- Tab status + aksi buat lowongan -->
+        <!-- tab lowongan -->
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-4" role="tablist" aria-label="Status lowongan">
                 @foreach ($tabs as $tab)

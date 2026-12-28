@@ -1,10 +1,4 @@
-/*
-   Project UKK - Base Styles
-   Dipakai bersama oleh landing dan semua dashboard: tipografi kustom, tab pill,
-   dan kelas dasar ikon mask yang warnanya mengikuti `currentColor`.
-   Gaya khusus satu area tinggal di file masing-masing (landing.css,
-   dashboard/<role>.css).
-   */
+/* base styles */
 
 /* Typography */
 .font-urbanist {
@@ -23,10 +17,6 @@
     font-family: 'Roboto', sans-serif;
 }
 
-/*
-   Tab pill (status filter)
-   State diatur JS lewat aria-selected, warna lewat CSS.
-   */
 .tab-pill {
     background-color: #e9effd;
     color: #2563eb;
@@ -37,15 +27,6 @@
     color: #ffffff;
 }
 
-/*
-   Dropdown pilihan (components/dropdown-pilih.blade.php).
-   State diatur JS lewat atribut data-pilih-terbuka, tampilan lewat CSS — pola
-   yang sama dengan .tab-pill di atas.
-
-   Panelnya muncul dengan animasi (tidak langsung tampil): tingginya tumbuh dari
-   0 sambil memudar masuk. `visibility` ikut dianimasikan supaya isinya tidak
-   bisa difokus keyboard maupun terlihat sebagai garis border saat tertutup.
-   */
 [data-pilih-panel] {
     max-height: 0;
     opacity: 0;
@@ -73,40 +54,17 @@
     transform: rotate(180deg);
 }
 
-/*
-   Baris tabel yang menunya sedang terbuka dinaikkan di atas baris lain, supaya
-   panel menu aksi tidak tertimpa tombol baris berikutnya. Ditulis sekali di sini
-   agar halaman tabel mana pun tidak perlu menambahkan kelas z bertingkat.
-   */
 tr:has([data-pilih-terbuka]) {
     position: relative;
     z-index: 40;
 }
 
-/*
-   Menu aksi memakai posisi `fixed` yang dihitung dari kotak pemicunya (lihat
-   `aturPanel` di shared.js). Dengan begitu panel tidak pernah dipotong
-   pembungkus tabel yang `overflow-x: auto`, tidak ikut bergeser saat tabel
-   digulir ke samping, dan bisa dibuka ke atas bila tidak muat ke bawah.
-
-   `position: fixed` diletakkan di sini (bukan lewat kelas Tailwind) karena
-   panel aksi tetap harus mengabaikan `absolute` bawaan komponennya. Hanya
-   dipakai slide aksi; dropdown isian tetap menempel pada pemicunya.
-   */
 [data-pilih][data-pilih-aksi] [data-pilih-panel] {
     position: fixed;
     right: auto;
     margin-top: 0;
 }
 
-/*
-   Menu aksi tidak menganimasikan `transform`.
-   Panelnya diposisikan lewat `top`/`left` yang baru dihitung tiap kali dibuka,
-   dan Chromium gagal melukis ulang isinya saat transisi `transform` ikut
-   berjalan dari posisi lama. Akibatnya panel tampak kosong — teksnya ada di DOM
-   tetapi tidak tergambar. Kemunculannya tetap beranimasi lewat `max-height` dan
-   `opacity` pada aturan dasar di atas.
-   */
 [data-pilih][data-pilih-aksi] [data-pilih-panel] {
     transition:
         max-height 200ms ease,
@@ -114,17 +72,10 @@ tr:has([data-pilih-terbuka]) {
         visibility 200ms;
 }
 
-/* Panel yang dibuka ke atas: sudutnya dibalik agar tetap menyatu ke pemicu. */
 [data-pilih][data-pilih-aksi][data-pilih-atas] [data-pilih-panel] {
     transform-origin: bottom right;
 }
 
-/*
-   Warna teks baris pilihan ditulis eksplisit, bukan hanya lewat kelas Tailwind
-   pada komponennya. Tombol mewarisi `color` dari induknya, jadi bila ada halaman
-   yang mengatur warna teks terang pada induknya, baris pilihan bisa ikut terang
-   di atas latar putih. Aturan ini menjaga teksnya selalu gelap.
-   */
 [data-pilih-opsi] {
     color: #3d444e;
     background-color: #ffffff;
@@ -136,12 +87,6 @@ tr:has([data-pilih-terbuka]) {
     background-color: #e9effd;
 }
 
-/*
-   Dropdown yang menempel pada pemicunya: sudut bawah pemicu diratakan dan garis
-   bawahnya dihilangkan selama terbuka, sehingga pemicu dan daftarnya menyatu
-   sebagai satu kotak berlanjut — termasuk saat pemicunya sedang difokus
-   (garis biru pun tidak putus di tengah).
-   */
 [data-pilih-tempel][data-pilih-terbuka] [data-pilih-trigger] {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
@@ -152,11 +97,6 @@ tr:has([data-pilih-terbuka]) {
     border-bottom-color: transparent;
 }
 
-/*
-   Sembunyikan batang gulir tanpa mematikan kemampuannya menggulir.
-   Dipakai modal Tambah Kelas yang isinya bisa lebih tinggi dari layar: isinya
-   tetap bisa dijangkau, tetapi batang gulirnya tidak tampak.
-   */
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -166,12 +106,6 @@ tr:has([data-pilih-terbuka]) {
     display: none;
 }
 
-/*
-   Kelas dasar ikon mask sidebar.
-   Hanya bentuk dasar (ukuran, posisi, warna via currentColor). Berkas ikonnya
-   diatur per role di dashboard/<role>.css supaya mengubah ikon satu role tidak
-   menyentuh role lain.
-   */
 .menu-icon {
     display: block;
     flex-shrink: 0;
@@ -186,7 +120,6 @@ tr:has([data-pilih-terbuka]) {
     mask-size: contain;
 }
 
-/* Ikon Dashboard dipakai role sekolah maupun siswa, jadi tinggal di base. */
 .menu-icon-dashboard {
     -webkit-mask-image: url('../image/icon/dashboard.svg');
     mask-image: url('../image/icon/dashboard.svg');

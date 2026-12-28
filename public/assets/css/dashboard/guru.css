@@ -1,7 +1,4 @@
-/*
-   Project UKK - Gaya khusus role Pembimbing (menu "guru").
-   Hanya ikon sidebar role ini. Diubah di sini tidak menyentuh role lain.
-   */
+/* guru css */
 
 .menu-icon-kelas-pembimbing {
     -webkit-mask-image: url('../../image/sekolah/kelola-kelas.svg');

@@ -1,18 +1,4 @@
-{{--
-    Isi form kartu "Identitas" pada langkah 1 Profil Perusahaan.
-
-    Dipakai bersama oleh halaman penuh (pengisian pertama kali) dan tampilan
-    ringkas ketika kartu dibuka lewat tombol pensil, sehingga tidak ada markup
-    form yang tertulis dua kali.
-
-    Props:
-    - $perusahaan : array data perusahaan dari CompanyProfileService::formatProfile()
-    - $opsi       : daftar pilihan (bidang industri berkelompok & ukuran)
-
-    Bidang industri berupa **kolom pencarian berikon** sesuai desain: mengetik
-    menyaring daftar berkelompok, dan memilih salah satu barisnya mengisi kolom.
-    Nilai akhirnya tetap disimpan di isian tersembunyi `industri`.
---}}
+{{-- form identitas --}}
 @php
     // Gaya bersama diambil dari CompanyProfileStyles agar tidak ditulis ulang
     // di setiap partial kartu.
@@ -26,7 +12,6 @@
 @endphp
 
 <div class="flex flex-col gap-[18px]">
-    {{-- Logo perusahaan: pratinjau bulat + tombol unggah bergaya pill. --}}
     <div class="flex flex-col items-start gap-[10px]">
         @if ($perusahaan['logo'])
             <img data-logo-preview src="{{ $perusahaan['logo'] }}" alt="Logo {{ $perusahaan['nama'] }}"
@@ -54,7 +39,6 @@
                 placeholder="Tulis nama perusahaan" class="{{ $gayaInput }}">
         </div>
 
-        {{-- Bidang industri: kolom pencarian berikon. --}}
         <div class="flex flex-col gap-[6px]">
             <label for="industri-cari" class="{{ $gayaLabel }}">Bidang Industri</label>
             <div data-industri-picker class="relative">
@@ -68,7 +52,6 @@
                         class="{{ $gayaInput }} pl-9">
                 </div>
 
-                {{-- Daftar bidang industri, muncul saat kolom difokuskan. --}}
                 <div data-industri-panel role="listbox"
                     class="absolute top-[40px] z-20 hidden max-h-[300px] w-full flex-col overflow-hidden rounded-[8px] border border-[#e0e7f0] bg-white shadow-[0px_8px_20px_0px_rgba(15,38,82,0.12)]">
                     <div class="overflow-y-auto p-[6px]">
@@ -102,8 +85,6 @@
 
         <div class="flex flex-col gap-[6px]">
             <label for="didirikan" class="{{ $gayaLabel }}">Tahun Didirikan</label>
-            {{-- Tahun apa pun dapat dikirim: yang mengisi adalah perusahaan sendiri,
-                 jadi daftar tidak dibatasi rentang tertentu. --}}
             <input type="text" id="didirikan" name="didirikan" inputmode="numeric" maxlength="4"
                 value="{{ $nilaiDidirikan }}" placeholder="Pilih Tahun" data-hanya-digit
                 class="{{ $gayaInput }}">

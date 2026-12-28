@@ -1,21 +1,16 @@
-<!-- Vacancies section -->
 <section id="vacancies" class="relative w-full overflow-x-clip bg-white py-16 sm:py-20 lg:py-24">
-    <!-- Navigation anchor -->
     <div id="lowongan" class="absolute -top-24"></div>
 
-    <!-- Decorative circle: top right -->
+    <!-- decorative circle -->
     <div
         class="pointer-events-none absolute w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] lg:w-[425px] lg:h-[425px] -top-[50px] sm:-top-[60px] lg:-top-[80px] right-[-100px] sm:right-[-80px] lg:right-[-100px] rounded-full bg-[#DEE8FC]/75 z-0">
     </div>
 
-    <!-- Decorative circle: bottom left (overlaps with ecosystem section below) -->
     <div
         class="pointer-events-none absolute w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] lg:w-[425px] lg:h-[425px] -bottom-[100px] sm:-bottom-[130px] lg:-bottom-[150px] left-[-120px] sm:left-[-100px] lg:left-[-80px] rounded-full bg-[#DEE8FC]/75 z-0">
     </div>
 
-    <!-- Main container -->
     <div class="w-full max-w-[1512px] mx-auto px-4 sm:px-6 lg:px-8 xl:pl-[117px] xl:pr-[115px] relative z-10">
-        <!-- Section header -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 sm:mb-12 scroll-reveal">
             <div>
                 <span
@@ -28,7 +23,6 @@
                 </h2>
             </div>
 
-            <!-- Action button -->
             <div class="shrink-0">
                 <a href="#lowongan"
                     class="inline-flex items-center gap-2.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-200 group cursor-pointer">
@@ -42,9 +36,8 @@
             </div>
         </div>
 
-        <!-- Vacancy cards grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            <!-- Card: Frontend Web Developer -->
+            <!-- vacancy card -->
             <div
                 class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 flex flex-col justify-between group cursor-pointer scroll-reveal delay-100">
                 <div>
@@ -98,7 +91,7 @@
                 </div>
             </div>
 
-            <!-- Card: Multimedia Content Creator -->
+            <!-- vacancy card -->
             <div
                 class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 flex flex-col justify-between group cursor-pointer scroll-reveal delay-200">
                 <div>
@@ -151,7 +144,7 @@
                 </div>
             </div>
 
-            <!-- Card: Administrative & Accounting Staff -->
+            <!-- vacancy card -->
             <div
                 class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 flex flex-col justify-between group cursor-pointer scroll-reveal delay-300">
                 <div>

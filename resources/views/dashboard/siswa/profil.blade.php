@@ -2,18 +2,7 @@
 
 @section('page_title', 'Profil Siswa')
 
-{{--
-    Halaman Profil Siswa.
-
-    Struktur mengikuti desain: kolom kiri berisi kartu foto, data dari sekolah,
-    kontak & alamat, serta dokumen; kolom kanan berisi kartu "Kelengkapan Profil".
-    Seluruh nilai berasal dari database — tidak ada data contoh di markup.
-
-    Props dari SiswaProfilController:
-    - $siswa       : data akun & profil siswa
-    - $kelengkapan : persen + daftar bagian yang menentukan centang
-    - $kartu       : status centang judul kartu Kontak Dan Alamat / Dokumen
---}}
+{{-- halaman profil siswa --}}
 @php
     // Gaya kartu diseragamkan dengan kartu dashboard lain agar tidak ada gaya baru.
     $gayaKartu = 'flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]';
@@ -37,7 +26,6 @@
             'breadcrumb' => ['Profil Siswa'],
         ])
 
-        {{-- Pesan hasil simpan / galat validasi, tampil hanya bila ada. --}}
         @if (session('status'))
             <p role="status" class="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
                 {{ session('status') }}
@@ -61,10 +49,8 @@
 
             <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,790fr)_minmax(0,384fr)]">
 
-                {{-- Kolom kiri --}}
                 <div class="flex min-w-0 flex-col gap-6">
 
-                    {{-- Kartu foto profil --}}
                     <section class="flex flex-col gap-5 rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)] sm:flex-row sm:items-center">
                         <div class="shrink-0">
                             @if ($siswa['foto'])
@@ -81,7 +67,6 @@
                             <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">{{ $siswa['nama'] }}</h2>
                             <p class="text-[13px] leading-[18px] text-[#667182]">{{ $siswa['sekolah'] ?? '-' }}</p>
 
-                            {{-- Kelas dan kompetensi hanya ditampilkan bila sekolah mengisinya. --}}
                             @if ($siswa['kelas'] || $siswa['kompetensi'])
                                 <div class="flex flex-wrap items-center gap-2 text-[13px] leading-[18px] text-[#667182]">
                                     @if ($siswa['kelas'])
@@ -96,7 +81,6 @@
                                 </div>
                             @endif
 
-                            {{-- Tombol memicu input berkas tersembunyi di bawah. --}}
                             <label for="foto"
                                 class="mt-[6px] inline-flex h-[28px] w-fit cursor-pointer items-center justify-center rounded-[6px] bg-[#2563eb] px-[14px] text-[12px] font-medium leading-4 text-white transition-colors hover:bg-[#1e4fbc]">
                                 <span data-foto-label>{{ $siswa['foto'] ? 'Ganti Profil' : 'Ubah Foto Profil' }}</span>
@@ -107,7 +91,7 @@
                         </div>
                     </section>
 
-                    {{-- Data dari sekolah (hanya-baca) --}}
+                    {{-- data sekolah --}}
                     <section class="{{ $gayaKartu }}">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="flex flex-col gap-[4px]">
@@ -120,7 +104,6 @@
                                     sini. Hubungi sekolah jika ada kesalahan.</p>
                             </div>
 
-                            {{-- Penanda bahwa bagian ini tidak dapat diedit siswa. --}}
                             <span class="inline-flex shrink-0 items-center gap-[5px] rounded-[12px] bg-[#e9effd] px-[8px] py-[4px] text-[12px] font-medium leading-4 text-[#2563eb]">
                                 <img src="{{ asset('assets/image/perusahaan/lock.svg') }}" alt=""
                                     class="size-[13px] shrink-0" width="13" height="13">
@@ -130,7 +113,6 @@
 
                         <div class="h-px w-full bg-[#e9eef5]"></div>
 
-                        {{-- Dua kolom mengikuti desain: identitas di kiri, akademik di kanan. --}}
                         <div class="grid grid-cols-1 gap-x-[40px] gap-y-[14px] sm:grid-cols-2">
                             <div class="flex flex-col">
                                 <div class="flex flex-col gap-[4px]">
@@ -222,7 +204,6 @@
                         </div>
                     </section>
 
-                    {{-- Dokumen --}}
                     <section class="{{ $gayaKartu }}">
                         <div class="flex items-center gap-2">
                             <h2 class="{{ $gayaJudul }}">Dokumen</h2>
@@ -240,7 +221,6 @@
 
                         <p class="text-[13px] font-medium leading-[17px] text-[#3d444e]">CV</p>
 
-                        {{-- Berkas sudah ada: tampilkan tautan lihat + tombol ganti. --}}
                         <div data-cv-tersimpan
                             class="{{ $siswa['cv_url'] ? 'flex' : 'hidden' }} items-center justify-between gap-3 rounded-[8px] border border-[#e0e7f0] px-[14px] py-[10px]">
                             <a href="{{ $siswa['cv_url'] }}" target="_blank" rel="noopener"
@@ -251,7 +231,6 @@
                                 class="inline-flex h-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[#2563eb] px-[14px] text-[12px] font-medium leading-4 text-white transition-colors hover:bg-[#1e4fbc]">Ganti</label>
                         </div>
 
-                        {{-- Belum ada berkas: tampilkan area unggah putus-putus. --}}
                         <label for="cv" data-cv-kosong
                             class="{{ $siswa['cv_url'] ? 'hidden' : 'flex' }} cursor-pointer flex-col items-center justify-center gap-[6px] rounded-[8px] border border-dashed border-[#c3c6d7] bg-white px-4 py-[22px] text-center transition-colors hover:border-[#2563eb]">
                             <img src="{{ asset('assets/image/icon/upload_image.svg') }}" alt=""
@@ -274,7 +253,7 @@
                     </section>
                 </div>
 
-                {{-- Kolom kanan: Kelengkapan Profil --}}
+                {{-- kelengkapan profil --}}
                 <section class="{{ $gayaKartu }} h-fit">
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="{{ $gayaJudul }}">Kelengkapan Profil</h2>

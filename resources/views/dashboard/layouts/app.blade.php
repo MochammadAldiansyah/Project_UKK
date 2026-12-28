@@ -8,22 +8,18 @@
 
     <title>{{ config('app.name', 'Portal PKL SMK') }} - @yield('page_title', 'Dashboard')</title>
 
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Urbanist:wght@700;800&display=swap"
         rel="stylesheet" />
 
-    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
-    <!-- External Custom CSS: dasar + gaya khusus role yang sedang login -->
     @php($roleCss = str_replace('dashboard.layouts.menu.', '', $sidebarMenuView))
     <link rel="stylesheet" href="{{ asset('assets/css/base.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/dashboard/' . $roleCss . '.css') }}">
 
-    <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
@@ -32,16 +28,12 @@
 <body class="bg-white font-['Plus_Jakarta_Sans'] text-slate-900 antialiased">
     <div class="min-h-screen flex">
 
-        {{-- Sidebar --}}
         @include('dashboard.layouts.sidebar')
 
-        {{-- Main Shell --}}
         <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
 
-            {{-- Navbar --}}
             @include('dashboard.layouts.navbar')
 
-            {{-- Page Content --}}
             <main class="flex-1 p-4 sm:p-6 lg:p-8">
                 @yield('content')
             </main>

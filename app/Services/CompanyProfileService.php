@@ -8,6 +8,7 @@ use App\Enums\VerificationStatus;
 use App\Models\Perusahaan;
 use App\Models\User;
 use App\Support\CompanyProfileCompleteness;
+use App\Support\NullIfBlank;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -98,7 +99,7 @@ class CompanyProfileService
 
                 $company->{$kolom} = in_array($kolom, ['latitude', 'longitude'], true)
                     ? $this->floatOrNull($data[$kolom])
-                    : $this->nullIfBlank($data[$kolom]);
+                    : NullIfBlank::value($data[$kolom]);
             }
 
             $company->save();
@@ -150,7 +151,7 @@ class CompanyProfileService
         $company->status_verifikasi = $status;
         $company->verified_at = $status === VerificationStatus::Terverifikasi ? now() : null;
         $company->catatan_verifikasi = $status === VerificationStatus::Ditolak
-            ? $this->nullIfBlank($catatan)
+            ? NullIfBlank::value($catatan)
             : null;
         $company->save();
 
@@ -223,16 +224,6 @@ class CompanyProfileService
         }
 
         Storage::disk(self::DISK)->delete($path);
-    }
-
-    /**
-     * Mengubah string kosong menjadi null agar kolom opsional tetap bersih.
-     */
-    private function nullIfBlank(mixed $value): ?string
-    {
-        $string = trim((string) ($value ?? ''));
-
-        return $string !== '' ? $string : null;
     }
 
     /**

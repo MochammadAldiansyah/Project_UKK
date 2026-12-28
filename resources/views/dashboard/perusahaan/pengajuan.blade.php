@@ -12,7 +12,6 @@
             'breadcrumb' => ['Lowongan PKL', 'Pengajuan PKL'],
         ])
 
-        <!-- Kembali -->
         <a href="{{ route('perusahaan.lowongan') }}"
             class="mt-[27px] inline-flex w-fit items-center gap-2.5 text-sm text-[#3d444e] transition-colors hover:text-[#2563eb]">
             <img src="{{ asset('assets/image/perusahaan/arrow-left.svg') }}" alt="" class="size-[15px]" width="16"
@@ -39,8 +38,7 @@
                     </div>
                 </div>
 
-                {{-- div bergaris ini pengganti <hr>: preflight Tailwind memaksa margin elemen
-                     hr & p jadi 0, jadi jarak diatur lewat mt pada div dan pt pada p. --}}
+                                {{-- div pengganti <hr>: preflight Tailwind --}}
                 <div class="mt-[14px] border-t border-[#e9eef5]"></div>
 
                 <p class="pt-[15px] flex items-center gap-2.5 text-sm leading-5 text-[#6d798a]">
@@ -51,7 +49,6 @@
             </article>
         @endif
 
-        <!-- Ringkasan pengajuan -->
         <section class="mt-[21px] grid grid-cols-1 gap-6 sm:grid-cols-2">
             @foreach ($statistik as $stat)
                 <div
@@ -74,7 +71,6 @@
             @endforeach
         </section>
 
-        <!-- Pencarian, filter status, ekspor -->
         <div class="mt-[18px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label
@@ -85,7 +81,7 @@
                         class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
                 </label>
 
-                {{-- bg-none wajib: plugin @tailwindcss/forms menaruh chevron lewat background-image --}}
+                                {{-- bg-none wajib: plugin forms pasang chevron --}}
                 <div class="relative w-auto min-w-[130px]">
                     <select id="filter-status"
                         class="h-[33px] w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white bg-none pl-3 pr-9 text-sm text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
@@ -109,7 +105,6 @@
             </a>
         </div>
 
-        <!-- Daftar kandidat -->
         <section class="mt-[27px] rounded-xl border border-[#e0e7f0] bg-white px-6 pt-[23px] pb-[23px]">
             <h2 class="text-xl font-medium leading-[25px] text-[#233b56]">Daftar Kandidat PKL</h2>
 
@@ -193,7 +188,7 @@
 @endsection
 
 @push('scripts')
-    {{-- JSON_HEX_* mencegah nama siswa yang mengandung karakter khusus keluar dari tag script. --}}
+        {{-- JSON_HEX_* cegah nama keluar dari tag script --}}
     <script id="pengajuan-kandidat-data" type="application/json">{!! json_encode($kandidat, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script src="{{ asset('assets/js/lowongan/pengajuan-list.js') }}"></script>
 @endpush

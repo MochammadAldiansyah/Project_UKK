@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\NullIfBlank;
 use App\Support\StudentProfileCompleteness;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -64,9 +65,9 @@ class StudentProfileService
             }
 
             $profile->fill([
-                'no_hp' => $this->nullIfBlank($data['no_hp'] ?? null),
-                'alamat' => $this->nullIfBlank($data['alamat'] ?? null),
-                'portofolio' => $this->nullIfBlank($data['portofolio'] ?? null),
+                'no_hp' => NullIfBlank::value($data['no_hp'] ?? null),
+                'alamat' => NullIfBlank::value($data['alamat'] ?? null),
+                'portofolio' => NullIfBlank::value($data['portofolio'] ?? null),
             ]);
             $profile->save();
 
@@ -167,13 +168,4 @@ class StudentProfileService
         Storage::disk(self::DISK)->delete($path);
     }
 
-    /**
-     * Mengubah string kosong menjadi null agar kolom opsional tetap bersih.
-     */
-    private function nullIfBlank(mixed $value): ?string
-    {
-        $string = trim((string) ($value ?? ''));
-
-        return $string !== '' ? $string : null;
-    }
 }

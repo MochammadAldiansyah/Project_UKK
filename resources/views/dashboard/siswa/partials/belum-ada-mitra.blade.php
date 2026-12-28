@@ -1,4 +1,4 @@
-{{-- Empty-state card for a student without a partner. Props: $judul, $deskripsi, $tombol, $href. --}}
+{{-- kartu belum ada mitra --}}
 @php
     $tombol = $tombol ?? 'Cari Mitra PKL';
     $href = $href ?? route('dashboard.siswa.lowongan');

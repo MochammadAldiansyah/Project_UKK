@@ -1,13 +1,4 @@
-{{--
-    Modal "Detail Siswa" untuk role guru pembimbing.
-
-    Kerangkanya statis; isinya diisi `kelas.js` dari respons server saat modal
-    dibuka. Datanya dibaca dari sumber yang sama dengan halaman Profil Siswa,
-    jadi yang dilihat guru selalu sama dengan yang diisi siswanya. Kolom yang
-    belum diisi ditampilkan sebagai tanda kosong, bukan nilai karangan.
-
-    Bagian Mitra PKL disembunyikan selama siswa belum punya mitra.
---}}
+{{-- modal detail siswa --}}
 @php
     $label = 'text-sm font-medium leading-[19px] text-[#3d444e]';
     $nilai = 'text-sm font-normal leading-[19px] text-[#6d798a] break-words';
@@ -19,7 +10,6 @@
     <div tabindex="-1"
         class="no-scrollbar flex max-h-[calc(100vh-2rem)] w-full max-w-[800px] flex-col gap-5 overflow-y-auto rounded-2xl bg-white p-6 font-inter shadow-xl focus:outline-none">
 
-        {{-- Kepala: judul dan tombol tutup, dipisahkan garis. --}}
         <div class="flex flex-col gap-4">
             <div class="flex items-start justify-between gap-4">
                 <p id="pembimbing-detail-siswa-judul" class="text-2xl leading-[29px] font-medium text-[#3d444e]">
@@ -34,7 +24,6 @@
             <hr class="border-t border-[#dadfe6]">
         </div>
 
-        {{-- Identitas: foto (atau inisial), nama, sekolah, dan kelas. --}}
         <div class="flex items-center gap-4">
             <img data-siswa-avatar src="" alt=""
                 class="hidden size-16 shrink-0 rounded-full border border-[#e9eef5] object-cover" width="64"
@@ -50,7 +39,6 @@
             </div>
         </div>
 
-        {{-- Data profil siswa sendiri. --}}
         <div class="grid grid-cols-1 gap-x-6 gap-y-[10px] sm:grid-cols-2">
             <div class="flex flex-col gap-1">
                 <p class="{{ $label }}">NISN</p>
@@ -74,7 +62,6 @@
             </div>
         </div>
 
-        {{-- Mitra PKL: disembunyikan selama siswa belum punya mitra aktif. --}}
         <div data-siswa-mitra class="hidden flex-col gap-4 rounded-[15px] border border-[#e0e7f0] p-[18px]">
             <p class="text-base leading-[19px] font-bold text-[#172640]">Mitra PKL</p>
             <hr class="border-t border-[#e9eef5]">

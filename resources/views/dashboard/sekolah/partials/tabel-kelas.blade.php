@@ -1,13 +1,4 @@
-{{--
-    Tabel "Ringkasan Kelas".
-
-    Dipakai halaman Kelola Kelas untuk menampilkan daftar kelas beserta jumlah
-    siswanya.
-
-    Props:
-    - $kelas        : LengthAwarePaginator ringkasan per kelas
-    - $paginationIds: array id elemen paginasi (rootId, textId, prevId, nextId)
---}}
+{{-- tabel ringkasan kelas --}}
 @php
     $kolom = [
         'No',
@@ -43,10 +34,6 @@
                     <td class="border border-[#dadfe6] px-4 py-[9px] text-center">{{ $baris['belum_mitra'] }}</td>
                     <td class="border border-[#dadfe6] px-4 py-[9px]">
                         <div class="flex justify-center">
-                            {{-- Ikon mata memakai aset yang sudah dipakai halaman
-                                 perusahaan, bukan aset baru. Detail dibuka lewat
-                                 id kelas supaya nama kelas yang berisi spasi atau
-                                 garis miring tidak perlu di-encode di URL. --}}
                             <a href="{{ route('sekolah.kelas.detail', $baris['id']) }}"
                                 class="flex cursor-pointer items-center justify-center rounded-lg bg-[#e9effd] p-2 transition-all duration-200 hover:bg-[#dee8fc]"
                                 aria-label="Lihat detail kelas {{ $baris['kelas'] }}">
@@ -70,8 +57,7 @@
 </div>
 
 <div class="mt-5">
-    {{-- Data paginasi ditaruh lebih dulu, lalu id dari pemanggil, supaya id
-         yang dikirim pemanggil benar-benar dipakai oleh partial. --}}
+        {{-- data paginasi --}}
     @include('dashboard.partials.pagination', array_merge([
         'pagination' => [
             'current_page' => $kelas->currentPage(),

@@ -1,16 +1,4 @@
-{{--
-    Dropdown Kompetensi/Jurusan yang dipakai modal Tambah Kelas dan Edit Detail
-    Kelas.
-
-    Memakai kontrak `[data-pilih]` yang sama dengan dropdown lain (lihat
-    `components/dropdown-pilih.blade.php`), ditambah kotak pencarian dan
-    pengelompokan bidang keahlian. Nilai yang dikirim lewat input tersembunyi
-    bernama `deskripsi`, sehingga kontrak server tidak berubah.
-
-    Props:
-    - $id      : id pemicu, dipakai label `for` (bawaan `kelas-kompetensi`)
-    - $nilai   : nilai terpilih; bawaannya `old('deskripsi')`
---}}
+{{-- dropdown jurusan --}}
 @props([
     'id' => 'kelas-kompetensi',
     'nilai' => null,
@@ -30,7 +18,6 @@
             height="16" data-pilih-chevron>
     </button>
 
-    {{-- Panel melayang di atas isian berikutnya, bukan mendorongnya turun. --}}
     <div data-pilih-panel role="listbox" tabindex="-1"
         class="absolute top-full left-0 z-20 w-full overflow-hidden rounded-b-lg border border-[#8897ad] bg-white shadow-[0px_8px_20px_0px_rgba(15,38,82,0.12)]">
         <div class="flex max-h-[360px] flex-col overflow-y-auto">

@@ -11,11 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Class Perusahaan
- *
- * Merepresentasikan data mitra perusahaan tempat siswa melaksanakan PKL,
- * termasuk konfigurasi jam masuk dan jam pulang yang berlaku di perusahaan tersebut.
- *
  * @property int $id
  * @property int|null $user_id
  * @property string $nama
@@ -56,29 +51,16 @@ class Perusahaan extends Model
     use HasFactory;
 
     /**
-     * Nama tabel di database.
-     *
      * @var string
      */
     protected $table = 'perusahaans';
 
-    /**
-     * Nilai bawaan atribut.
-     *
-     * Status verifikasi ditetapkan di sini supaya model yang baru dibuat
-     * (sebelum dibaca ulang dari database) tetap memiliki enum yang sah,
-     * bukan null, saat ditampilkan. Nilainya ditulis sebagai string karena
-     * PHP tidak mengizinkan `Enum::Case->value` pada nilai bawaan properti.
-     *
-     * @var array<string, mixed>
-     */
+    // String karena PHP tidak mengizinkan Enum::Case->value di properti.
     protected $attributes = [
         'status_verifikasi' => 'belum',
     ];
 
     /**
-     * Atribut yang dapat diisi secara massal.
-     *
      * @var list<string>
      */
     protected $fillable = [
@@ -118,8 +100,6 @@ class Perusahaan extends Model
     ];
 
     /**
-     * Konversi tipe atribut model.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -135,8 +115,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Akun user pengelola/HRD perusahaan.
-     *
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
@@ -145,8 +123,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Daftar profil siswa PKL yang ditempatkan di perusahaan ini.
-     *
      * @return HasMany<SiswaProfile, $this>
      */
     public function siswaProfiles(): HasMany
@@ -155,8 +131,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Daftar unit kerja milik perusahaan ini.
-     *
      * @return HasMany<WorkUnit, $this>
      */
     public function workUnits(): HasMany
@@ -165,8 +139,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Daftar penempatan PKL siswa pada perusahaan ini.
-     *
      * @return HasMany<PklPlacement, $this>
      */
     public function placements(): HasMany
@@ -175,8 +147,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Seluruh catatan absensi siswa pada perusahaan ini.
-     *
      * @return HasMany<Absensi, $this>
      */
     public function absensis(): HasMany
@@ -185,8 +155,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Daftar hari libur khusus yang ditetapkan oleh perusahaan ini.
-     *
      * @return HasMany<HariLibur, $this>
      */
     public function hariLiburs(): HasMany
@@ -195,8 +163,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Daftar lowongan PKL yang dibuka oleh perusahaan ini.
-     *
      * @return HasMany<Lowongan, $this>
      */
     public function lowongans(): HasMany
@@ -205,8 +171,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Daftar pengajuan lamaran PKL yang masuk ke perusahaan ini.
-     *
      * @return HasMany<Pengajuan, $this>
      */
     public function pengajuans(): HasMany
@@ -214,34 +178,21 @@ class Perusahaan extends Model
         return $this->hasMany(Pengajuan::class, 'perusahaan_id');
     }
 
-    /**
-     * Mengambil format jam masuk mulai dalam format HH:MM (contoh: "05:00").
-     */
     public function jamMasukMulaiFormatted(): string
     {
         return substr((string) $this->jam_masuk_mulai, 0, 5);
     }
 
-    /**
-     * Mengambil format batas akhir jam masuk tepat waktu dalam format HH:MM (contoh: "07:00").
-     */
     public function jamMasukSelesaiFormatted(): string
     {
         return substr((string) $this->jam_masuk_selesai, 0, 5);
     }
 
-    /**
-     * Mengambil format jam pulang dalam format HH:MM (contoh: "15:00").
-     */
     public function jamPulangFormatted(): string
     {
         return substr((string) $this->jam_pulang, 0, 5);
     }
 
-    /**
-     * URL logo perusahaan. Mengembalikan null bila perusahaan belum mengunggah logo
-     * sehingga tampilan dapat memakai fallback inisial yang sudah disediakan desain.
-     */
     public function logoUrl(): ?string
     {
         return $this->logo !== null && trim($this->logo) !== ''
@@ -249,21 +200,12 @@ class Perusahaan extends Model
             : null;
     }
 
-    /**
-     * Status verifikasi sebagai enum yang selalu terisi.
-     *
-     * Baris yang dibuat sebelum kolom verifikasi ada dapat bernilai null di
-     * database; tanpa penjagaan ini tampilan akan memanggil method enum pada
-     * null. Nilai null diperlakukan sebagai "Belum Diverifikasi".
-     */
+    // Baris lama bisa null di DB; tanpa fallback tampilan memanggil method pada null.
     public function statusVerifikasi(): VerificationStatus
     {
         return $this->status_verifikasi ?? VerificationStatus::Belum;
     }
 
-    /**
-     * URL dokumen NIB yang diunggah perusahaan, atau null bila belum ada.
-     */
     public function dokumenNibUrl(): ?string
     {
         return $this->dokumen_nib !== null && trim($this->dokumen_nib) !== ''
@@ -271,9 +213,6 @@ class Perusahaan extends Model
             : null;
     }
 
-    /**
-     * Alamat satu baris untuk peta & kartu perusahaan: jalan, kota, provinsi.
-     */
     public function alamatLengkap(): string
     {
         return collect([$this->alamat, $this->kota, $this->provinsi])
@@ -283,8 +222,6 @@ class Perusahaan extends Model
     }
 
     /**
-     * Koordinat peta sebagai pasangan [lat, lng], atau null bila belum diatur.
-     *
      * @return array{0: float, 1: float}|null
      */
     public function koordinat(): ?array
@@ -296,51 +233,35 @@ class Perusahaan extends Model
         return [(float) $this->latitude, (float) $this->longitude];
     }
 
-    /**
-     * Mengambil format waktu istirahat dalam HH:MM, atau null bila belum diatur.
-     */
     public function istirahatMulaiFormatted(): ?string
     {
         return $this->istirahat_mulai !== null ? substr((string) $this->istirahat_mulai, 0, 5) : null;
     }
 
-    /**
-     * Mengambil format waktu selesai istirahat dalam HH:MM, atau null bila belum diatur.
-     */
     public function istirahatSelesaiFormatted(): ?string
     {
         return $this->istirahat_selesai !== null ? substr((string) $this->istirahat_selesai, 0, 5) : null;
     }
 
     /**
-     * Daftar hari kerja perusahaan. Bila belum diatur, dipakai Senin–Jumat
-     * sebagai bawaan agar jadwal tetap wajar.
-     *
      * @return list<string>
      */
+    // Bawaan Senin–Jumat saat kolom kosong agar jadwal tetap wajar.
     public function hariKerja(): array
     {
         return ! empty($this->hari_kerja) ? array_values($this->hari_kerja) : self::HARI_KERJA_DEFAULT;
     }
 
     /**
-     * Daftar hari kerja yang ditampilkan pada form, selalu tujuh hari penuh.
-     *
      * @var list<string>
      */
     public const HARI_KERJA_DEFAULT = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
     /**
-     * Seluruh nama hari yang dapat dipilih sebagai hari kerja.
-     *
      * @var list<string>
      */
     public const HARI_KERJA_PILIHAN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
-    /**
-     * Membentuk maksimal dua inisial huruf kapital dari nama perusahaan,
-     * dipakai sebagai fallback logo pada seluruh tampilan.
-     */
     public function inisial(): string
     {
         $initials = collect(explode(' ', (string) $this->nama))

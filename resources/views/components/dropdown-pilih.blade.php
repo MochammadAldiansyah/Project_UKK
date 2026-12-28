@@ -1,46 +1,4 @@
-{{--
-    Dropdown pilihan bergaya desain (Figma).
-
-    Dua bentuk pemakaian:
-
-    1. Dropdown isian (bawaan) — pemicu berupa kotak berchevron dengan lebar
-       penuh, panelnya menempel tepat di bawahnya tanpa jarak sehingga keduanya
-       menyatu jadi satu kotak. Saat terbuka, sudut bawah pemicu diratakan agar
-       garisnya bersambung, dan kembali membulat saat tertutup.
-
-    2. Menu aksi (`$aksi`) — pemicunya tombol biru berikon (bukan kotak isian),
-       panelnya berupa kartu terpisah dengan radius penuh, dan menempel ke kanan
-       pemicu supaya tidak meluber keluar tabel. Karena pemicunya sempit,
-       lebar panelnya diatur `$lebarPanel`.
-
-    Dipakai modal Tambah Kelas (Pilih Tingkat Kelas), filter pada Kelola Kelas
-    dan Detail Kelas (Semua Tingkat / Semua Status), serta menu aksi per baris
-    tabel siswa — semuanya tampil dan berperilaku sama.
-
-    Warna biru hanya muncul saat baris disorot (hover) atau terpilih berkat
-    fokus keyboard; keadaan diamnya netral, sesuai desain.
-
-    Nilai yang dikirim ke server disimpan pada input tersembunyi, jadi form tetap
-    bekerja seperti select biasa. Saat pilihan berubah, input itu memancarkan
-    event `change` biasa sehingga pengiriman otomatis pada filter tetap bisa
-    memakai satu listener yang sama.
-
-    Props:
-    - $name        : nama field yang dikirim ke server; kosongkan pada menu aksi
-    - $id          : id pemicu, dipakai label `for`
-    - $options     : peta nilai => label
-    - $value       : nilai terpilih saat ini
-    - $placeholder : teks kelabu saat belum ada pilihan
-    - $ukuran      : kelas tinggi pemicu, mis. `h-10` (bawaan) atau `h-8`
-    - $lebarPanel  : kelas lebar panel bila perlu berbeda dari lebar pemicu
-    - $aksi        : menu aksi — pemicunya tombol ikon, tidak punya nilai
-                     terpilih maupun input tersembunyi; tiap baris memancarkan
-                     event `pilih` dari pemicunya
-    - $tampil      : `tempel` (panel mendorong isi ke bawah; dipakai isian di
-                     dalam modal yang bisa digulir agar tidak terpotong batas
-                     gulirnya) atau `mengambang` (panel menumpuk di atas isi;
-                     dipakai filter pada toolbar agar tabel tidak terdorong)
---}}
+{{-- dropdown pilih --}}
 @props([
     'name' => null,
     'id',
@@ -69,8 +27,7 @@
 
 <div data-pilih @if (!$aksi) data-pilih-tempel @else data-pilih-aksi @endif data-pilih-placeholder="{{ $placeholder }}"
     class="relative {{ $aksi ? 'w-fit' : 'w-full' }}">
-    {{-- Nilai sebenarnya yang dikirim bersama form. Menu aksi tidak menyimpan
-         nilai, jadi tidak punya input tersembunyi. --}}
+        {{-- input nilai tersembunyi --}}
     @if (!$aksi)
         <input type="hidden" name="{{ $name }}" value="{{ $value }}" data-pilih-value>
     @endif
@@ -84,8 +41,7 @@
         @if ($aksi)
             {{ $slot }}
         @else
-            {{-- Satu label: kelabu saat masih berupa contoh, gelap saat sudah ada
-                 pilihan. JS mengubah kelas pada elemen ini. --}}
+                        {{-- label nilai terpilih --}}
             <span data-pilih-label
                 class="{{ $terpilih === null ? 'text-[#8897ad]' : 'text-[#3d444e]' }}">{{ $terpilih ?? $placeholder }}</span>
             <img src="{{ asset('assets/image/perusahaan/chevron-down.svg') }}" alt="" class="size-4 shrink-0"
@@ -93,10 +49,7 @@
         @endif
     </button>
 
-    {{-- Panel: menyatu dengan pemicu pada dropdown isian, dan berdiri sendiri
-         pada menu aksi. Tertutup/terbukanya diatur CSS lewat
-         `data-pilih-terbuka` (lihat base.css) supaya kemunculannya beranimasi,
-         bukan muncul mendadak. --}}
+        {{-- panel pilihan --}}
     <div data-pilih-panel role="listbox" tabindex="-1"
         class="{{ $kelasPanel }} {{ $lebarPanel ?? 'w-full' }} overflow-hidden border border-[#8897ad] bg-white shadow-[0px_8px_20px_0px_rgba(15,38,82,0.12)]">
         <div class="flex max-h-[400px] flex-col overflow-y-auto">

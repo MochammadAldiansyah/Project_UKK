@@ -12,7 +12,6 @@
 
     <div class="flex flex-col gap-6 font-inter">
 
-        {{-- Hero Welcome Card --}}
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] p-5 shadow-sm sm:p-7 lg:p-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -28,9 +27,6 @@
                     <span>{{ $profile?->sekolah ?? '-' }}</span>
                 </div>
 
-                {{-- Bubble status ditempatkan di kiri bawah kartu; merah saat belum
-                     punya mitra, biru saat PKL aktif. Ukuran mengikuti desain
-                     (tinggi 24px, sudut penuh). --}}
                 <div class="pt-2">
                     <span @class([
                         'inline-flex h-6 items-center rounded-full px-3 text-xs font-medium leading-4',
@@ -44,7 +40,6 @@
         </section>
 
         @if (! $placementActive)
-            {{-- Siswa belum punya mitra: kartu ajakan + pengajuan terbaru. --}}
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,745fr)_minmax(0,397fr)]">
                 @include('dashboard.siswa.partials.dashboard-cari-mitra', [
                     'profileCompleteness' => $profileCompleteness,
@@ -54,10 +49,8 @@
                 ])
             </div>
         @else
-            {{-- Mitra PKL & Aktivitas Hari Ini --}}
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,745fr)_minmax(0,397fr)]">
 
-                {{-- Mitra PKL Saya --}}
                 <section class="rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-sm">
                     <div class="flex flex-col gap-3 pb-3">
                         <div class="flex items-center gap-3">
@@ -115,7 +108,6 @@
                     </dl>
                 </section>
 
-                {{-- Aktivitas Hari Ini --}}
                 <section class="flex flex-col justify-between gap-6 rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-sm">
                     <div class="flex flex-col gap-3">
                         <div class="flex items-center justify-between gap-3">
@@ -179,11 +171,9 @@
                 </section>
             </div>
 
-            {{-- Rekapitulasi hanya ditampilkan saat siswa menjalani PKL, karena
-                 tanpa penempatan tidak ada absensi/jurnal yang bisa direkap. --}}
+                        {{-- rekap PKL --}}
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-            {{-- Rekapitulasi Absensi --}}
             <section class="rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-3 pb-3">
                     <div class="flex min-w-0 items-center gap-2">
@@ -230,7 +220,6 @@
                 </dl>
             </section>
 
-            {{-- Rekapitulasi Jurnal Harian --}}
             <section class="rounded-2xl border border-[#dadfe6] bg-white p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-3 pb-3">
                     <div class="flex min-w-0 items-center gap-2">

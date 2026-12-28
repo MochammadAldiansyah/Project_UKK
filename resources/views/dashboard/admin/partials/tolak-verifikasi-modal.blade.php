@@ -1,10 +1,4 @@
-{{--
-    Modal konfirmasi "Tolak Verifikasi" (desain 461x369).
-
-    Dibuka dari tombol "Tolak Verifikasi" pada modal Detail Perusahaan lewat
-    `data-modal-ganti`, sehingga modal detail tertutup lebih dulu dan tidak
-    bertumpuk (lihat AppShared.initModals).
---}}
+{{-- modal tolak verifikasi --}}
 @php
     $tombol = 'h-[34px] cursor-pointer rounded-lg text-sm font-medium tracking-[0.12px] transition-colors';
 @endphp

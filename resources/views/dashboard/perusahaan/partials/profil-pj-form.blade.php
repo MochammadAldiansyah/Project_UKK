@@ -1,12 +1,4 @@
-{{--
-    Isi form kartu "Penanggung Jawab PKL" pada Profil Perusahaan.
-
-    Penanggung jawab adalah orang (HRD/pembimbing) yang dihubungi sekolah,
-    jadi email & nomornya terpisah dari email perusahaan.
-
-    Props:
-    - $perusahaan : array data perusahaan dari CompanyProfileService::formatProfile()
---}}
+{{-- form penanggung jawab --}}
 @php
     $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
     $gayaInput = \App\Support\CompanyProfileStyles::INPUT;

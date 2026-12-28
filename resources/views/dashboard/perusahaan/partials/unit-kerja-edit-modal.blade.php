@@ -1,10 +1,4 @@
-{{--
-    "Edit Unit Kerja" popup (Figma node 1459:1882: 461x598).
-
-    Form yang sama dengan modal buat, diisi dari data unit yang dibawa tombol
-    kuning (lihat unit-kerja.js). Field diisi saat popup dibuka, jadi tidak ada
-    nilai contoh yang ditulis di markup.
---}}
+{{-- modal edit unit kerja --}}
 <div id="unit-kerja-edit" role="dialog" aria-modal="true" aria-labelledby="unit-kerja-edit-judul"
     data-unit-form="edit" data-update-url-template="{{ route('perusahaan.unit-kerja.update', ['workUnit' => '__ID__']) }}"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
@@ -49,8 +43,6 @@
                     class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
 
-            {{-- Jadwal unit disunting lewat partial yang sama dengan halaman & modal
-                 jam kerja, agar tampilan dan id field tetap konsisten. --}}
             <div data-unit-schedule>
                 @include('dashboard.perusahaan.partials.jam-kerja-fields', ['editable' => true])
             </div>

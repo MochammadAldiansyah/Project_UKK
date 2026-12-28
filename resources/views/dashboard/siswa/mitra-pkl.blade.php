@@ -22,7 +22,6 @@
 @section('content')
     <div class="flex flex-col gap-6 font-inter" id="mitra-pkl">
 
-        <!-- Hero section -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -39,7 +38,6 @@
             </div>
         </section>
 
-        {{-- Tab status mitra --}}
         <div class="flex items-center gap-4" role="tablist" aria-label="Status mitra PKL">
             <button type="button" role="tab" data-tab="aktif" aria-selected="true" aria-controls="panel-aktif"
                 class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Mitra
@@ -131,11 +129,9 @@
             @endif
         </div>
 
-        {{-- Panel pengajuan disembunyikan hanya bila siswa sudah punya mitra aktif
-             dan tidak ada pengajuan yang sedang diproses. --}}
+                {{-- panel pengajuan --}}
         <div id="panel-pengajuan" data-panel="pengajuan" role="tabpanel" class="flex flex-col gap-6"
             {{ (! $belumPunyaMitra && $pengajuanAktif === 0) ? 'hidden' : '' }}>
-            {{-- Pengajuan Aktif --}}
             <section class="{{ $kartu }}">
                 <h2 class="{{ $judul }}">Pengajuan Aktif</h2>
                 <div class="h-px w-full bg-[#e9eef5]"></div>
@@ -178,7 +174,6 @@
                 @endif
             </section>
 
-            {{-- Riwayat Pengajuan --}}
             <section class="{{ $kartu }}">
                 <h2 class="{{ $judul }}">Riwayat Pengajuan</h2>
                 <div class="h-px w-full bg-[#e9eef5]"></div>

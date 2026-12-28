@@ -1,19 +1,4 @@
-{{--
-    Form pengajuan verifikasi perusahaan (Nomor NIB, Bentuk Usaha, Dokumen NIB).
-
-    Satu partial dipakai dua tempat supaya isinya tidak pernah berbeda:
-    1. Kartu "Verifikasi Perusahaan" pada langkah 2 saat status Belum.
-    2. Modal "Ajukan Ulang Verifikasi Perusahaan" saat status Ditolak (image 23).
-
-    Props:
-    - $perusahaan  : array data perusahaan dari CompanyProfileService::formatProfile()
-    - $opsi        : daftar pilihan bentuk usaha
-    - $suffix      : akhiran id unik, karena form yang sama bisa tampil di dua tempat
-    - $tombolLabel : teks tombol kirim
-
-    Unggah dokumen memakai POST (bukan PUT) karena PHP tidak mengurai
-    multipart/form-data pada PUT.
---}}
+{{-- form verifikasi --}}
 @php
     $gayaLabel = \App\Support\CompanyProfileStyles::LABEL;
     $gayaInput = \App\Support\CompanyProfileStyles::INPUT;
@@ -50,8 +35,6 @@
     <div class="flex flex-col gap-[6px]">
         <span class="{{ $gayaLabel }}">Unggah Dokumen NIB</span>
 
-        {{-- Dokumen sudah tersimpan pada pengajuan sebelumnya: tampilkan tautan
-             lihat + tombol ganti. --}}
         <div data-nib-tersimpan
             class="{{ $dokumenUrl ? 'flex' : 'hidden' }} items-center justify-between gap-3 rounded-[8px] border border-[#e0e7f0] px-[14px] py-[10px]">
             <a href="{{ $dokumenUrl }}" target="_blank" rel="noopener"
@@ -60,7 +43,6 @@
                 class="inline-flex h-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[#2563eb] px-[14px] text-[12px] font-medium leading-4 text-white transition-colors hover:bg-[#1e4fbc]">Ganti</label>
         </div>
 
-        {{-- Belum ada dokumen: area unggah putus-putus sesuai desain. --}}
         <label for="dokumen-nib-{{ $suffix }}" data-nib-kosong
             class="{{ $dokumenUrl ? 'hidden' : 'flex' }} cursor-pointer flex-col items-center justify-center gap-[6px] rounded-[8px] border border-dashed border-[#c3c6d7] bg-white px-4 py-[22px] text-center transition-colors hover:border-[#2563eb]">
             <img src="{{ asset('assets/image/icon/upload_image.svg') }}" alt="" class="h-[24px] w-[36px]"

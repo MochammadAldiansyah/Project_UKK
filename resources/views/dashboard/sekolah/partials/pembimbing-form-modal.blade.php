@@ -1,18 +1,4 @@
-{{--
-    Modal formulir pembimbing: "Ganti Pembimbing" dan "Edit Detail Pembimbing".
-
-    Keduanya dibuka dari modal detail pembimbing. Karena modal tidak boleh
-    bertumpuk, pemicunya memakai `data-modal-ganti`: modal detail ditutup lebih
-    dulu, baru formulirnya dibuka (lihat AppShared.initModals).
-
-    Kedua form mengirim isian yang sama ke alamat yang sama, jadi keduanya
-    cukup memakai satu request validasi (`UpdatePembimbingRequest`). Yang
-    berbeda hanya judul dan ada/tidaknya pratinjau email — pada "Edit" emailnya
-    sudah diketahui, sehingga tidak perlu ditampilkan lagi.
-
-    Ukuran mengikuti desain 461x348 / 461x480: padding 24px menyisakan area
-    isian 413px, dua tombol 199px dengan jarak 15px.
---}}
+{{-- modal form pembimbing --}}
 @php
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
     $judul = 'text-2xl leading-[29px] font-medium text-[#3d444e]';
@@ -67,8 +53,7 @@
                 @enderror
             </div>
 
-            {{-- Email tidak bisa diketik: alamat akun guru sudah dibuat sistem saat
-                 kelas dibuat dan tidak diubah, supaya guru tetap bisa login. --}}
+                        {{-- email readonly dari sistem --}}
             <div class="flex flex-col gap-4">
                 <label for="ganti-pembimbing-email" class="{{ $label }}">Email akun Guru Pembimbing (Dibuat
                     otomatis)</label>

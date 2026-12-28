@@ -1,18 +1,4 @@
-{{--
-    Satu pasang label–nilai pada tampilan ringkas Profil Perusahaan.
-
-    Dipakai kartu Identitas, Kontak Dan Alamat, dan Penanggung Jawab PKL supaya
-    tipografi & jaraknya seragam. Bila tidak ada slot dan `$nilai` kosong,
-    nilainya ditampilkan sebagai "-".
-
-    Props:
-    - $label : judul kecil di atas nilai
-    - $nilai : teks nilai (di-escape otomatis)
-    - $penuh : true bila baris memakai lebar satu kolom penuh
-
-    Slot:
-    - default : isi nilai kaya (mis. tautan situs); menggantikan `$nilai`
---}}
+{{-- baris label-nilai --}}
 @props([
     'label',
     'nilai' => null,

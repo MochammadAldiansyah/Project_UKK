@@ -13,7 +13,6 @@
         @include('dashboard.pembimbing.partials.kartu-ringkasan', ['ringkasan' => $ringkasan])
 
         <div class="flex flex-col gap-5">
-            <!-- Filter and actions -->
             <form method="GET" action="{{ route('pembimbing.kelas') }}" data-kelas-filter
                 class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -25,10 +24,6 @@
                             class="w-full border-0 bg-transparent p-0 text-sm text-[#3d444e] placeholder:text-[#6d798a] focus:ring-0 focus:outline-none">
                     </label>
 
-                    {{-- Ukuran kotak tetap seperti desain (32px, selebar isinya). Teks duduk
-                         agak ke atas karena `line-height` 30px membuat baris lebih tinggi
-                         dari glyph-nya; `pt-0.5` (2px) menurunkannya ke tengah tanpa
-                         mengubah tinggi maupun lebar kotak. --}}
                     <div class="relative w-fit shrink-0">
                         <select id="kelas-filter-status" name="status"
                             class="h-[32px] w-full cursor-pointer appearance-none rounded-lg border border-[#8897ad] bg-white pt-0.5 pb-0 pr-8 pl-3 text-sm leading-[30px] text-[#3d444e] focus:border-[#2563eb] focus:outline-none">
@@ -43,7 +38,6 @@
                 </div>
             </form>
 
-            <!-- Siswa kelas table -->
             <section
                 class="rounded-2xl border border-[#edf0f5] bg-white p-4 shadow-[0px_8px_24px_0px_rgba(26,51,89,0.04)] sm:p-6">
                 <h2 class="text-2xl font-semibold text-[#233b56]">Siswa Kelas</h2>
@@ -82,8 +76,6 @@
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['nisn'] ?: '-' }}</td>
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $baris['email'] }}</td>
                                     <td class="border border-[#dadfe6] px-4 py-[9px] text-center">
-                                        {{-- Status mengikuti kolom kemitraan sebenarnya, bukan status
-                                             pengajuan: belum diterima = belum punya mitra. --}}
                                         <span
                                             class="inline-flex h-[29px] min-w-[84px] items-center justify-center rounded-[4px] px-3 text-[13px] font-medium {{ $baris['punya_mitra'] ? 'bg-[#e6fcee] text-[#00b242]' : 'bg-[#fff7e6] text-[#e69d00]' }}">
                                             {{ $baris['punya_mitra'] ? 'Aktif' : 'Belum Punya Mitra' }}

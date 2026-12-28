@@ -1,22 +1,4 @@
-{{--
-    Dua modal halaman Detail Kelas (Figma):
-
-    1. "Detail Kelas" (image 37) — dibuka dari tautan "Lihat Detail & Sandi
-       Awal". Menampilkan nama kelas, deskripsi, dan kata sandi awal akun siswa
-       kelas tersebut. Tombolnya Batal dan Edit, keduanya 199x32 radius 8.
-
-    2. "Detail Pembimbing" (image 36) — dibuka dari tautan "Lihat Detail" pada
-       kartu pembimbing. Menampilkan data wali kelas beserta kata sandi akun
-       pembimbing, dengan tombol Ganti Pembimbing dan Edit.
-
-    Keduanya memakai kontrak modal yang sama dengan halaman lain
-    (AppShared.initModals), jadi Escape, klik area gelap, dan pengembalian fokus
-    bekerja tanpa penanganan tambahan di sini.
-
-    Props:
-    - $kelas      : App\Models\Kelas
-    - $pembimbing : array{nama, hp, email, sandi}
---}}
+{{-- modal detail kelas --}}
 @php
     // Gaya bersama kedua modal: satu tempat untuk ukuran, warna, dan bobot huruf.
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
@@ -55,8 +37,7 @@
                 <p class="{{ $nilai }}">{{ $kelas->deskripsi ?: '-' }}</p>
             </div>
 
-            {{-- Kata sandi awal dipakai siswa untuk login pertama kali, jadi
-                 ditampilkan apa adanya agar bisa diteruskan sekolah. --}}
+                        {{-- kata sandi awal --}}
             <div class="flex flex-col gap-1">
                 <p class="{{ $label }}">Kata Sandi Awal</p>
                 <p class="{{ $nilai }}">{{ $kelas->sandiAwal() ?? 'Belum ditetapkan' }}</p>

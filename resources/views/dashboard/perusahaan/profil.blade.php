@@ -2,30 +2,7 @@
 
 @section('page_title', 'Profil Perusahaan')
 
-{{--
-    Halaman Profil Perusahaan.
-
-    Tiga tampilan dibedakan dari status verifikasi & parameter `bagian`:
-
-    1. Lengkapi (status Belum, tanpa `bagian`)
-       Langkah 1: kartu Identitas + Kontak Dan Alamat + Penanggung Jawab PKL
-       dalam satu form ("Simpan & Lanjut").
-       Langkah 2: kartu Verifikasi Perusahaan (Nomor NIB, Bentuk Usaha, Dokumen).
-
-    2. Ringkas (status Menunggu / Terverifikasi / Ditolak)
-       Seluruh kartu tampil sebagai data siap baca dengan badge status; tombol
-       pensil membuka card yang bersangkutan.
-
-    3. Ubah satu kartu (`?bagian=identitas|kontak|pj`)
-       Hanya kartu itu yang berubah menjadi form; kartu lain tetap ringkas.
-
-    Props dari PerusahaanProfilController:
-    - $perusahaan  : data perusahaan (CompanyProfileService::formatProfile)
-    - $kelengkapan : persen + daftar bagian yang menentukan centang
-    - $opsi        : pilihan bidang industri, ukuran, bentuk usaha
-    - $langkah     : 1 atau 2 saat masih melengkapi
-    - $bagian      : kartu yang sedang diubah, atau null
---}}
+{{-- halaman profil perusahaan --}}
 @php
     // Nama kelas lengkap dipakai langsung (tanpa `use`) karena view dikompilasi
     // Blade, bukan berkas PHP biasa.
@@ -93,18 +70,14 @@
             </div>
         @endif
 
-        {{-- Penunjuk langkah berada di kolom kiri, sejajar dengan kartu
-             kelengkapan di kanan — sama seperti desain. --}}
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,790fr)_minmax(0,384fr)]">
 
-            {{-- Kolom kiri --}}
             <div class="flex min-w-0 flex-col gap-6">
 
                 @if ($lengkapi)
                     @include('dashboard.perusahaan.partials.profil-langkah', ['aktif' => $langkah])
                 @endif
 
-                {{-- ============ Langkah 2: Verifikasi Perusahaan ============ --}}
                 @if ($lengkapi && $langkah === 2 && $bagianAktif === null)
                     <x-profil-kartu judul="Verifikasi Perusahaan"
                         :selesai="in_array(\App\Support\CompanyProfileCompleteness::VERIFIKASI, $terpenuhi, true)"
@@ -123,12 +96,11 @@
                             class="size-[18px] shrink-0"> Kembali ke Data Profil
                     </a>
                 @else
-                    {{-- ============ Ringkasan verifikasi ============ --}}
                     @if (! $lengkapi)
                         @include('dashboard.perusahaan.partials.profil-kartu-verifikasi')
                     @endif
 
-                    {{-- ============ Kartu profil ============ --}}
+                    {{-- kartu profil --}}
                     @if ($formGabungan)
                         <form method="POST" action="{{ route('perusahaan.profil.update') }}" enctype="multipart/form-data"
                             class="flex flex-col gap-6">
@@ -182,7 +154,6 @@
                 @endif
             </div>
 
-            {{-- Kolom kanan: Kelengkapan Profil Perusahaan --}}
             <section class="{{ $gayaKartu }} h-fit lg:mt-[6px]">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-[18px] font-bold leading-[23px] text-[#172640]">Kelengkapan Profil Perusahaan</h2>
@@ -216,14 +187,13 @@
         </div>
     </div>
 
-    {{-- Modal ajukan ulang verifikasi (hanya saat status Ditolak). --}}
     @if (! $lengkapi && $status === \App\Enums\VerificationStatus::Ditolak)
         @include('dashboard.perusahaan.partials.profil-verifikasi-modal')
     @endif
 @endsection
 
 @push('styles')
-    {{-- Leaflet dari CDN: pustaka peta ringan tanpa kunci API. --}}
+        {{-- Leaflet CDN --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
 @endpush
 

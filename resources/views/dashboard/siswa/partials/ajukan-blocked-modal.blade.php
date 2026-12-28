@@ -1,24 +1,4 @@
-{{--
-    Popup penahan pengajuan PKL di halaman Detail Lowongan.
-
-    Satu partial dipakai dua keadaan supaya tampilannya identik:
-    1. Siswa sudah punya mitra aktif.
-    2. Profil siswa belum lengkap (ada tombol menuju halaman Profil).
-
-    Dipicu & ditutup oleh public/assets/js/lowongan/ajukan-blocked-modal.js
-    lewat `data-ajukan-blocked="<id modal>"`. Patuh kontrak modal: backdrop
-    transparan, scroll dikunci, fokus kembali ke tombol pemicu.
-
-    Props:
-    - $id        : id elemen dialog (unik per keadaan)
-    - $judul     : judul popup
-    - $deskripsi : penjelasan singkat
-    - $aksiLabel : label tombol aksi (opsional)
-    - $aksiUrl   : tujuan tombol aksi (opsional; tombol disembunyikan bila kosong)
-
-    Spacing memakai gap/padding pada induk, bukan mt-* — preflight Tailwind v4
-    menolkan margin elemen teks.
---}}
+{{-- popup penahan pengajuan --}}
 @php
     $aksiLabel = $aksiLabel ?? null;
     $aksiUrl = $aksiUrl ?? null;

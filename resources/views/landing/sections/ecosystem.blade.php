@@ -1,8 +1,5 @@
-<!-- Ecosystem section -->
 <section id="ekosistem" class="relative w-full py-16 sm:py-20 lg:py-24">
-    <!-- Main container -->
     <div class="w-full max-w-[1512px] mx-auto px-4 sm:px-6 lg:px-8 xl:pl-[117px] xl:pr-[115px] relative z-10">
-        <!-- Section header -->
         <div class="text-center max-w-[760px] mx-auto mb-10 lg:mb-12 scroll-reveal">
             <span
                 class="inline-flex px-4 py-1.5 rounded-full text-xs font-bold tracking-wider text-blue-600 bg-[#1F5EFF1A] border border-[#1F5EFF33] uppercase shadow-2xs mb-4">
@@ -19,7 +16,6 @@
             </p>
         </div>
 
-        <!-- Tab navigation -->
         <div class="flex items-center justify-center mb-10 lg:mb-14 scroll-reveal delay-100">
             <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200/80 gap-1 sm:gap-1.5">
                 <button type="button" data-tab-target="panel-siswa"
@@ -37,12 +33,11 @@
             </div>
         </div>
 
-        <!-- Tab panel: Student -->
+        <!-- tab panel siswa -->
         <div id="panel-siswa" class="tab-panel transition-all duration-300 opacity-100 translate-y-0">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch scroll-reveal delay-200">
-                <!-- Feature list -->
                 <div class="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-5">
-                    <!-- Feature: Online application -->
+                    <!-- feature siswa -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -61,7 +56,7 @@
                         </div>
                     </div>
 
-                    <!-- Feature: Digital journal -->
+                    <!-- feature siswa -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -80,7 +75,7 @@
                         </div>
                     </div>
 
-                    <!-- Feature: VocatiBot AI -->
+                    <!-- feature siswa -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -100,13 +95,11 @@
                     </div>
                 </div>
 
-                <!-- Media card & testimonial quote -->
                 <div class="lg:col-span-6 flex">
                     <div
                         class="relative w-full min-h-[360px] sm:min-h-[420px] rounded-3xl overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50/40 to-slate-200/70 border border-slate-200/80 p-5 sm:p-7 flex flex-col justify-end shadow-sm group">
                         <img src="{{ asset('assets/image/ecosystem-preview.svg') }}" alt="Foto Siswa"
                             class="rounded-2xl w-full h-full object-cover absolute top-0 left-0 select-none" loading="lazy" decoding="async">
-                        <!-- Quote card -->
                         <div
                             class="relative z-10 p-5 sm:p-6 rounded-2xl bg-[#F0F2F4] backdrop-blur-md border border-white/10 shadow-xl transition-all duration-200 group-hover:bg-slate-100">
                             <span class="text-xs font-bold tracking-wider text-blue-400 uppercase mb-2 block">
@@ -122,12 +115,11 @@
             </div>
         </div>
 
-        <!-- Tab panel: School & Teacher -->
+        <!-- tab panel sekolah -->
         <div id="panel-sekolah" class="tab-panel hidden opacity-0 translate-y-2 transition-all duration-300">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-                <!-- Feature list -->
                 <div class="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-5">
-                    <!-- Feature: Student internship monitoring -->
+                    <!-- feature sekolah -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -146,7 +138,6 @@
                         </div>
                     </div>
 
-                    <!-- Feature: Journal validation & integrated assessment -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -165,7 +156,7 @@
                         </div>
                     </div>
 
-                    <!-- Feature: Industry partner database -->
+                    <!-- feature sekolah -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -185,13 +176,11 @@
                     </div>
                 </div>
 
-                <!-- Media card & testimonial quote -->
                 <div class="lg:col-span-6 flex">
                     <div
                         class="relative w-full min-h-[360px] sm:min-h-[420px] rounded-3xl overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50/40 to-slate-200/70 border border-slate-200/80 p-5 sm:p-7 flex flex-col justify-end shadow-sm group">
                         <img src="{{ asset('assets/image/ecosystem-preview.svg') }}" alt="Foto Sekolah & Guru"
                             class="rounded-2xl w-full h-full object-cover absolute top-0 left-0 select-none" loading="lazy" decoding="async">
-                        <!-- Quote card -->
                         <div
                             class="relative z-10 p-5 sm:p-6 rounded-2xl bg-[#F0F2F4] backdrop-blur-md border border-white/10 shadow-xl transition-all duration-200 group-hover:bg-slate-100">
                             <span class="text-xs font-bold tracking-wider text-blue-400 uppercase mb-2 block">
@@ -207,12 +196,11 @@
             </div>
         </div>
 
-        <!-- Tab panel: Company -->
+        <!-- tab panel perusahaan -->
         <div id="panel-perusahaan" class="tab-panel hidden opacity-0 translate-y-2 transition-all duration-300">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-                <!-- Feature list -->
                 <div class="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-5">
-                    <!-- Feature: Intern talent access -->
+                    <!-- feature perusahaan -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -231,7 +219,7 @@
                         </div>
                     </div>
 
-                    <!-- Feature: Digital assessment -->
+                    <!-- feature perusahaan -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -249,7 +237,7 @@
                         </div>
                     </div>
 
-                    <!-- Feature: Contribution to education -->
+                    <!-- feature perusahaan -->
                     <div
                         class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex items-start gap-4 sm:gap-5 group cursor-default">
                         <div
@@ -269,13 +257,11 @@
                     </div>
                 </div>
 
-                <!-- Media card & testimonial quote -->
                 <div class="lg:col-span-6 flex">
                     <div
                         class="relative w-full min-h-[360px] sm:min-h-[420px] rounded-3xl overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50/40 to-slate-200/70 border border-slate-200/80 p-5 sm:p-7 flex flex-col justify-end shadow-sm group">
                         <img src="{{ asset('assets/image/ecosystem-preview.svg') }}" alt="Foto Perusahaan & DUDI"
                             class="rounded-2xl w-full h-full object-cover absolute top-0 left-0 select-none" loading="lazy" decoding="async">
-                        <!-- Quote card -->
                         <div
                             class="relative z-10 p-5 sm:p-6 rounded-2xl bg-[#F0F2F4] backdrop-blur-md border border-white/10 shadow-xl transition-all duration-200 group-hover:bg-slate-100">
                             <span class="text-xs font-bold tracking-wider text-blue-400 uppercase mb-2 block">

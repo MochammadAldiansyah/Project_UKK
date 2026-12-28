@@ -1,9 +1,7 @@
 <nav id="main-navbar" class="w-full bg-transparent fixed top-0 left-0 right-0 z-50">
 
-    <!-- Navbar container -->
     <div id="navbar-container" class="w-full max-w-[1512px] mx-auto px-4 sm:px-6 lg:px-8 xl:pl-[117px] xl:pr-[115px]">
         <div id="navbar-inner" class="flex items-center justify-between h-20">
-            <!-- Brand Logo -->
             <a href="{{ route('landing') }}" class="flex items-center gap-2 group">
                 <img src="{{ asset('assets/image/logo/logo.svg') }}" alt="Logo Portal PKL" class="select-none">
             </a>
@@ -18,7 +16,6 @@
                     class="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">Tentang Kami</a>
             </div>
 
-            <!-- Action Buttons -->
             <div class="hidden lg:flex items-center gap-4">
                 @auth
                     <a href="{{ route('dashboard') }}" class="px-4 py-2.5 bg-[#2563EB] text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold">
@@ -37,7 +34,6 @@
                 @endauth
             </div>
 
-            <!-- Mobile menu button -->
             <div class="flex lg:hidden">
                 <button id="mobile-menu-btn" type="button"
                     class="relative w-10 h-10 flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 active:scale-95 transition-all duration-200 focus:outline-none"
@@ -58,7 +54,6 @@
         </div>
     </div>
 
-    <!-- Mobile navigation dropdown -->
     <div id="mobile-menu-wrapper" class="lg:hidden">
         <div id="mobile-menu" class="px-5 pt-3 pb-6 space-y-1.5">
             <a href="{{ url('/') }}"

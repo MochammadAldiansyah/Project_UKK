@@ -14,7 +14,6 @@
 @section('content')
     <div class="flex flex-col gap-6 font-inter">
 
-        <!-- Hero section -->
         <section
             class="relative overflow-clip rounded-2xl border border-[#dadfe6] bg-[#e9effd] px-5 py-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] sm:px-8 sm:py-8">
             <div class="relative z-10 flex flex-col gap-2">
@@ -33,7 +32,6 @@
             </div>
         </section>
 
-        {{-- Kembali --}}
         <a href="{{ route('dashboard.siswa.perusahaan') }}"
             class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-medium tracking-[0.12px] text-[#3d444e]">
             <img src="{{ asset('assets/image/lowongan/icon-arrow-left.svg') }}" alt="" class="size-[18px] shrink-0"
@@ -43,10 +41,8 @@
 
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
 
-            {{-- Kolom kiri --}}
             <div class="flex flex-col gap-4 lg:flex-1 lg:min-w-0">
 
-                {{-- Kartu perusahaan --}}
                 <article
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[19px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <div class="flex items-start gap-[14px]">
@@ -81,14 +77,12 @@
                     </div>
                 </article>
 
-                {{-- Deskripsi perusahaan --}}
                 <section
                     class="flex flex-col gap-[6px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[21px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
                     <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Deskripsi Perusahaan</h2>
                     <p class="text-sm leading-[22px] text-[#667182]">{{ $perusahaan['deskripsi'] ?: 'Belum ada deskripsi perusahaan.' }}</p>
                 </section>
 
-                {{-- Statistik perusahaan --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($statistik as $item)
                         <section
@@ -113,7 +107,6 @@
                     @endforeach
                 </div>
 
-                {{-- Daftar lowongan perusahaan --}}
                 <div class="mt-2 flex flex-col gap-4">
                     <h2 class="text-[20px] font-bold leading-[28px] text-[#172640]">Lowongan di
                         {{ $perusahaan['nama'] }}</h2>
@@ -195,7 +188,6 @@
                 </div>
             </div>
 
-            {{-- Kolom kanan --}}
             <aside
                 class="flex flex-col gap-[10px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[19px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)] lg:w-[383px] lg:shrink-0">
                 <h2 class="text-[16px] font-bold leading-[23px] text-[#172640]">Lokasi Perusahaan</h2>

@@ -1,5 +1,4 @@
-{{-- Kartu "Data Profil" + "Dokumen" -- dipakai di langkah 1 dan 3.
-     Parameter: $profilSiswa (array datar dari controller). --}}
+{{-- kartu data profil --}}
 @php
     $profilSiswa = $profilSiswa ?? [];
     $profil = [
@@ -61,7 +60,6 @@
     <div class="flex items-center justify-between gap-3">
         <span class="text-[16px] leading-[22px] text-[#3d444e]">CV</span>
         @if ($profilSiswa['cv_url'] ?? null)
-            {{-- CV sudah diunggah siswa pada halaman Profil Siswa. --}}
             <a href="{{ $profilSiswa['cv_url'] }}" target="_blank" rel="noopener"
                 class="text-[14px] leading-[21px] text-[#1e4fbc] underline">Lihat</a>
         @else

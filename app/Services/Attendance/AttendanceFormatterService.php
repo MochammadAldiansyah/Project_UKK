@@ -8,8 +8,8 @@ use App\Models\Absensi;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use App\Support\PaginationExport;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -30,14 +30,7 @@ class AttendanceFormatterService
      */
     public function formatPagination(LengthAwarePaginator $paginator): array
     {
-        return [
-            'current_page' => $paginator->currentPage(),
-            'last_page' => $paginator->lastPage(),
-            'per_page' => $paginator->perPage(),
-            'total' => $paginator->total(),
-            'from' => $paginator->firstItem() ?? 0,
-            'to' => $paginator->lastItem() ?? 0,
-        ];
+        return PaginationExport::metadata($paginator);
     }
 
     /**
@@ -48,28 +41,7 @@ class AttendanceFormatterService
      */
     public function streamCsvDownload(string $filename, array $headers, iterable $rows): StreamedResponse
     {
-        /** @var ResponseFactory $responseFactory */
-        $responseFactory = app(ResponseFactory::class);
-
-        return $responseFactory->streamDownload(function () use ($headers, $rows): void {
-            $handle = fopen('php://output', 'w');
-
-            if ($handle === false) {
-                return;
-            }
-
-            // UTF-8 BOM agar Excel membaca karakter Indonesia dengan tepat
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, $headers);
-
-            foreach ($rows as $row) {
-                fputcsv($handle, $row);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return PaginationExport::streamCsv($filename, $headers, $rows);
     }
 
     /**

@@ -1,7 +1,6 @@
 /**
  * @file shared.js
  * @description Utilitas bersama lintas modul dashboard: escape HTML, penulisan teks,
- * token CSRF, kontrol paginasi bernomor, dan tab panel berbasis role ARIA.
  */
 
 (() => {
@@ -10,8 +9,6 @@
     const shared = (window.AppShared = window.AppShared || {});
 
     /**
-     * Escape HTML untuk mencegah XSS saat merender data dinamis ke DOM.
-     *
      * @param {string|number|null|undefined} value
      * @returns {string}
      */
@@ -29,8 +26,6 @@
     };
 
     /**
-     * Mengatur textContent sebuah elemen berdasarkan selector.
-     *
      * @param {string} selector
      * @param {string|number} value
      */
@@ -40,8 +35,6 @@
     };
 
     /**
-     * Mengambil token CSRF dari meta tag halaman.
-     *
      * @returns {string}
      */
     shared.csrfToken = function csrfToken() {
@@ -49,11 +42,6 @@
     };
 
     /**
-     * Memperbarui teks ringkasan, tombol angka halaman, dan tombol prev/next.
-     *
-     * Tombol angka di-render ulang di dalam `root`, sehingga pemanggil harus memakai
-     * event delegation pada container tersebut.
-     *
      * @param {{current_page?: number, last_page?: number, total?: number, from?: number, to?: number}} pagination
      * @param {{text?: HTMLElement|null, root?: HTMLElement|null, prev?: HTMLButtonElement|null, next?: HTMLButtonElement|null}} elements
      * @returns {{currentPage: number, lastPage: number}}
@@ -105,13 +93,6 @@
     };
 
     /**
-     * Mencari elemen leluhur terdekat yang memuat seluruh panel tab.
-     *
-     * Tablist dan panel tidak selalu bersaudara langsung — misalnya saat tombol tab
-     * dibungkus baris tersendiri bersama tombol aksi. Naik dari container tablist
-     * sampai semua key ketemu dalam satu scope, supaya tablist lain di halaman
-     * yang sama tidak ikut tertarik.
-     *
      * @param {Element} list
      * @param {Set<string>} keys
      * @returns {Element|null}
@@ -130,14 +111,6 @@
         return null;
     };
 
-    /**
-     * Menyalakan seluruh tab panel di halaman. Kontrak markup:
-     * container `[role="tablist"]` berisi tombol `[data-tab]`, tiap panel
-     * `[data-panel][role="tabpanel"]` dengan `data-panel` yang sama.
-     *
-     * Gaya aktif/idle diatur CSS lewat `aria-selected` (lihat `.tab-pill` di base.css),
-     * jadi JS hanya mengurus state, bukan warna.
-     */
     shared.initTabs = function initTabs() {
         document.querySelectorAll('[role="tablist"]').forEach((list) => {
             const tabs = list.querySelectorAll('[data-tab]');
@@ -169,29 +142,11 @@
     };
 
     /**
-     * Menyalakan perilaku modal pada halaman: buka/tutup, Escape, klik area
-     * gelap, kunci scroll, dan mengembalikan fokus ke tombol pemicu.
-     *
-     * Dipanggil halaman yang memakai kontrak markup ini (lihat
-     * `assets/js/sekolah/detail-kelas.js`). Aman dipanggil berulang: pendengar
-     * klik hanya dipasang sekali, sehingga halaman yang sudah punya penangan
-     * modalnya sendiri tidak memproses satu klik dua kali.
-     *
-     * Kontrak markup:
-     * - pemicu  : `[data-modal-open="<id modal>"]`
-     * - penutup : `[data-modal-close]` di dalam modal
-     * - modal   : `[role="dialog"]` dengan satu elemen `[tabindex="-1"]` sebagai
-     *             titik fokus pertama
-     *
-     * Modal bertumpuk ditangani lewat tumpukan: Escape menutup yang paling atas.
-     *
      * @param {{onOpen?: (modal: HTMLElement, pemicu: HTMLElement|null) => void}} [options]
      * @returns {{open: (modal: HTMLElement|null, pemicu?: HTMLElement|null) => void, close: (modal: HTMLElement|null) => void}}
      */
     shared.initModals = function initModals({ onOpen } = {}) {
-        // Halaman boleh memanggil initModals() berulang (mis. untuk mengambil
-        // `open`); pendengar klik hanya dipasang sekali supaya satu klik tidak
-        // diproses dua kali.
+        // Aman dipanggil berulang; pendengar klik hanya dipasang sekali.
         if (shared.modal) return shared.modal;
 
         const tumpukan = [];
@@ -238,10 +193,7 @@
                 return;
             }
 
-            // Pindah modal: yang terbuka ditutup lebih dulu, lalu yang baru
-            // dibuka. Modal tidak boleh bertumpuk, jadi tumpukan tetap satu.
-            // Pemicunya tidak diingat karena ia ikut tersembunyi bersama modal
-            // lama; fokus dikembalikan ke elemen pemicu modal pertama saja.
+            // Pindah modal: tutup yang lama dulu agar tumpukan tetap satu.
             const ganti = event.target.closest('[data-modal-ganti]');
             if (ganti) {
                 const asal = ganti.closest('[role="dialog"]');
@@ -253,7 +205,6 @@
             }
         });
 
-        // Klik tepat pada area gelap — bukan pada panelnya — ikut menutup modal.
         document.querySelectorAll('[role="dialog"]').forEach((modal) => {
             modal.addEventListener('click', (event) => {
                 if (event.target === modal) close(modal);
@@ -270,23 +221,10 @@
         return shared.modal;
     };
 
-    /**
-     * Menyalakan form pencarian dan penyaringan (`[data-kelas-filter]`).
-     *
-     * Dipakai halaman Kelola Kelas dan Detail Kelas, yang keduanya memakai form
-     * GET dengan pola markup yang sama:
-     * - memilih nilai pada dropdown penyaring langsung mengirim form;
-     * - menekan Enter di kolom pencarian juga mengirim form.
-     *
-     * Nilai pencarian dan penyaring ikut terkirim bersamaan karena keduanya
-     * berada pada form yang sama, jadi hasilnya selalu gabungan keduanya.
-     */
     shared.initFilter = function initFilter() {
         const form = document.querySelector('[data-kelas-filter]');
         if (!form) return;
 
-        // Dropdown memancarkan event `change` dari inputnya. Kolom pencarian
-        // tidak, jadi ia tidak memicu pengiriman saat diketik.
         form.addEventListener('change', (event) => {
             if (event.target.matches('select, [data-pilih-value]')) form.submit();
         });
@@ -299,35 +237,11 @@
         });
     };
 
-    /**
-     * Menyalakan seluruh dropdown pilihan bergaya desain pada halaman.
-     *
-     * Kontrak markup (lihat `components/dropdown-pilih.blade.php`):
-     * - `[data-pilih]`         : pembungkus
-     * - `[data-pilih-trigger]` : tombol yang membuka panel
-     * - `[data-pilih-panel]`   : daftar pilihan
-     * - `[data-pilih-opsi]`    : tiap baris, nilai pada `data-nilai`
-     * - `[data-pilih-value]`   : input tersembunyi pengirim nilai (tidak ada
-     *                            pada menu aksi)
-     * - `[data-pilih-label]`   : teks nilai terpilih pada pemicu
-     *
-     * Dua pemakaian:
-     * - Dropdown isian: baris yang diambil mengubah input tersembunyi lalu
-     *   memancarkan `change` dari input itu, sehingga pemanggil cukup
-     *   mendengarkan `change` seperti pada `<select>` biasa. Itulah yang dipakai
-     *   filter untuk mengirim form.
-     * - Menu aksi (tanpa input tersembunyi): tiap baris memancarkan `pilih` dari
-     *   pemicunya, karena nilainya ditangani pemanggil sendiri.
-     */
     shared.initPilih = function initPilih() {
         const dropdown = [...document.querySelectorAll('[data-pilih]')];
         if (!dropdown.length) return;
 
         /**
-         * Menu aksi diposisikan `fixed` dari kotak pemicunya, sehingga tidak
-         * dipotong pembungkus tabel yang bisa digulir. Panel dibuka ke bawah
-         * bila muat, ke atas bila lebih baik.
-         *
          * @param {HTMLElement} item
          */
         const aturPanel = (item) => {
@@ -335,8 +249,6 @@
             const panel = item.querySelector('[data-pilih-panel]');
             if (!trigger || !panel) return;
 
-            // Tinggi panel tumbuh dari 0 saat dibuka, jadi diukur tanpa
-            // `max-height: 0` — pakai tinggi isinya.
             const isi = panel.firstElementChild;
             const tinggi = Math.min(isi?.scrollHeight || panel.scrollHeight, 400);
             const kotak = trigger.getBoundingClientRect();
@@ -350,7 +262,6 @@
                 ? kotak.top - jarak - tinggi
                 : Math.min(kotak.bottom + jarak, window.innerHeight - tinggi - 8);
 
-            // Rata kanan dengan pemicu, tapi jangan sampai keluar layar.
             const kiri = Math.max(8, Math.min(kotak.right - lebar, window.innerWidth - lebar - 8));
 
             item.toggleAttribute('data-pilih-atas', bukaAtas);
@@ -359,10 +270,6 @@
             panel.style.width = `${Math.round(lebar)}px`;
         };
 
-        /**
-         * Saat tabel digulir ke samping, `fixed` tidak ikut bergeser. Panel
-         * ditutup supaya tidak melayang di tempat yang salah.
-         */
         const pantauGulir = (item) => {
             const gulir = item.closest('[data-tabel-gulir]');
             if (!gulir) return null;
@@ -382,7 +289,6 @@
             if (sudahTertutup) return;
         };
 
-        /** Menutup seluruh panel; dipakai sebelum membuka yang lain. */
         const tutupSemua = () => dropdown.forEach(tutup);
 
         dropdown.forEach((item) => {
@@ -395,9 +301,7 @@
 
             if (!trigger || !panel) return;
 
-            // Kotak pencarian di dalam panel (dipakai dropdown bertingkat
-            // seperti Kompetensi/Jurusan): menyaring baris dan menyembunyikan
-            // judul kelompok yang tidak punya baris tersisa.
+            // Pencarian tidak dikosongkan saat panel ditutup, reset setiap dibuka.
             const kotakCari = panel.querySelector('[data-pilih-cari]');
             if (kotakCari) {
                 kotakCari.addEventListener('input', () => {
@@ -416,8 +320,6 @@
                     });
                 });
 
-                // Panel ditutup tanpa mengosongkan pencarian, jadi kotaknya
-                // direset setiap kali dibuka agar daftarnya tampil utuh.
                 trigger.addEventListener('click', () => {
                     if (item.dataset.pilihTerbuka === undefined) {
                         kotakCari.value = '';
@@ -434,10 +336,7 @@
                 if (terbuka) {
                     tutupSemua();
 
-                    // Posisi dipasang lebih dulu, baru state terbuka dipasang.
-                    // Bila urutannya terbalik, transisi mulai dari posisi lama
-                    // dan Chromium tidak pernah melukis ulang teks panelnya
-                    // (panel tampak kosong sampai ada yang memicu repaint).
+                    // Posisi dipasang dulu: urutan terbalik bikin Chromium tak melukis teks panel.
                     if (menuAksi) aturPanel(item);
 
                     item.dataset.pilihTerbuka = '';
@@ -457,8 +356,6 @@
                 if (label) {
                     label.textContent = baris.textContent.trim() || contoh;
 
-                    // Kembali kelabu bila pilihannya dikosongkan lagi (mis.
-                    // "Semua Tingkat" pada filter).
                     label.classList.toggle('text-[#8897ad]', nilai === '');
                     label.classList.toggle('text-[#3d444e]', nilai !== '');
                 }
@@ -468,8 +365,6 @@
                 buka(false);
                 trigger.focus({ preventScroll: true });
 
-                // Dropdown isian: pemanggil mendengarkannya seperti <select>.
-                // Menu aksi: pemanggil mendengarkan `pilih` dari pemicunya.
                 if (input) {
                     input.dispatchEvent(new Event('change', { bubbles: true }));
                 } else {
@@ -477,7 +372,6 @@
                 }
             };
 
-            // Klik pemicu membuka bila sedang tertutup, dan menutup bila terbuka.
             trigger.addEventListener('click', () => buka(item.dataset.pilihTerbuka === undefined));
 
             opsi.forEach((baris) => baris.addEventListener('click', () => pilih(baris)));
@@ -485,7 +379,6 @@
             trigger.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') buka(false);
 
-                // Panah bawah dari pemicu langsung masuk ke baris pertama.
                 if (event.key === 'ArrowDown') {
                     event.preventDefault();
                     buka(true);
@@ -493,7 +386,6 @@
                 }
             });
 
-            // Panah atas/bawah memindahkan sorotan antar baris.
             panel.addEventListener('keydown', (event) => {
                 if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 
@@ -506,9 +398,6 @@
             });
         });
 
-        // Satu pendengar untuk seluruh halaman: klik di luar panel menutupnya.
-        // Panel yang memuat elemen yang diklik dibiarkan — penanganan pada
-        // tombolnya sendiri yang menutup.
         document.addEventListener('click', (event) => {
             dropdown.forEach((item) => {
                 if (!item.contains(event.target)) tutup(item);
@@ -523,14 +412,7 @@
     let jumlahKunciScroll = 0;
     let posisiScrollTerkunci = 0;
 
-    /**
-     * Kunci scroll halaman selama modal terbuka.
-     *
-     * Wajib dipanggil setiap modal dibuka dan `unlockScroll` saat ditutup, supaya
-     * halaman di belakang tidak ikut bergeser. Scrollbar yang hilang diganti
-     * padding-right selebar scrollbar agar konten tidak melompat ke kanan.
-     * Memakai penghitung supaya modal bertumpuk tidak saling membuka kunci.
-     */
+    // Penghitung agar modal bertumpuk tidak saling membuka kunci scroll.
     shared.lockScroll = function lockScroll() {
         if (jumlahKunciScroll === 0) {
             posisiScrollTerkunci = window.scrollY;
@@ -545,10 +427,6 @@
         jumlahKunciScroll += 1;
     };
 
-    /**
-     * Buka kembali scroll halaman setelah modal terakhir ditutup, lalu pulihkan
-     * posisi scroll sebelum modal dibuka.
-     */
     shared.unlockScroll = function unlockScroll() {
         if (jumlahKunciScroll === 0) return;
 

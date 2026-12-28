@@ -1,11 +1,4 @@
-{{--
-    Modal konfirmasi hapus siswa (desain 461x237).
-
-    Pemicunya menu aksi "Hapus Siswa" pada tabel; detail-kelas.js mengisi nama
-    siswa serta alamat tujuannya, lalu membukanya. Penghapusan permanen, jadi
-    nama siswanya ditampilkan pada kalimat konfirmasi supaya jelas siapa yang
-    akan dihapus.
---}}
+{{-- modal hapus siswa --}}
 @php
     $tombol = 'h-[34px] w-[105px] shrink-0 cursor-pointer rounded-lg text-sm font-medium tracking-[0.12px] transition-colors';
 @endphp

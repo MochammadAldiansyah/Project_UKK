@@ -1,13 +1,4 @@
-{{--
-    Header kartu halaman dashboard (judul + breadcrumb + ilustrasi).
-
-    Satu implementasi untuk seluruh role: sebelumnya markup yang sama disimpan
-    di partial milik perusahaan sehingga halaman siswa harus menyalinnya.
-
-    Props:
-    - $judul      : judul halaman
-    - $breadcrumb : label breadcrumb setelah "Dashboard"
---}}
+{{-- header kartu dashboard --}}
 @php
     $breadcrumb = $breadcrumb ?? [];
 @endphp
@@ -26,7 +17,7 @@
         </div>
     </div>
 
-    {{-- Aura samar di sudut kanan atas kartu. --}}
+    {{-- aura sudut kartu --}}
     <div
         class="pointer-events-none absolute -top-24 -right-10 size-[323px] rounded-full bg-[linear-gradient(10.6deg,rgba(0,74,198,0.014)_10.66%,rgba(0,74,198,0.082)_74.09%)] blur-[64px]">
     </div>

@@ -1,13 +1,4 @@
-{{--
-    Modal "Detail Siswa" (desain 750x745).
-
-    Kerangkanya statis; isinya diisi detail-kelas.js dari respons server saat
-    modal dibuka. Datanya dibaca dari sumber yang sama dengan halaman Profil
-    Siswa, sehingga yang dilihat sekolah selalu sama dengan yang diisi siswanya.
-
-    Kolom yang belum diisi ditampilkan sebagai tanda kosong yang netral, bukan
-    nilai karangan, karena sekolah perlu tahu bagian mana yang masih kosong.
---}}
+{{-- modal detail siswa --}}
 @php
     $label = 'text-sm font-medium leading-[19px] text-[#3d444e]';
     $nilai = 'text-sm font-normal leading-[19px] text-[#6d798a] break-words';
@@ -19,7 +10,6 @@
     <div tabindex="-1"
         class="no-scrollbar flex max-h-[calc(100vh-2rem)] w-full max-w-[750px] flex-col gap-5 overflow-y-auto rounded-2xl bg-white p-6 font-inter shadow-xl focus:outline-none">
 
-        {{-- Kepala: judul dan tombol tutup, dipisahkan garis. --}}
         <div class="flex flex-col gap-4">
             <div class="flex items-start justify-between gap-4">
                 <p id="detail-siswa-judul" class="text-2xl leading-[29px] font-medium text-[#3d444e]">Detail Siswa</p>
@@ -33,7 +23,6 @@
             <hr class="border-t border-[#dadfe6]">
         </div>
 
-        {{-- Identitas: foto, nama, sekolah, dan kelas. --}}
         <div class="flex items-center gap-4">
             <img data-siswa-detail-avatar src="" alt="" class="hidden size-16 shrink-0 rounded-full border border-[#e9eef5] object-cover"
                 width="64" height="64">
@@ -48,7 +37,6 @@
             </div>
         </div>
 
-        {{-- Mitra PKL --}}
         <div class="flex flex-col gap-4 rounded-[15px] border border-[#e0e7f0] p-[18px]">
             <p class="text-base leading-[19px] font-bold text-[#172640]">Mitra PKL</p>
             <hr class="border-t border-[#e9eef5]">
@@ -99,7 +87,6 @@
                         <p data-siswa-detail-mitra-telepon class="{{ $nilai }}">-</p>
                     </div>
 
-                    {{-- Durasi PKL: dua tanggal dalam kotak berikon kalender. --}}
                     <div class="flex flex-col gap-[6px] sm:col-span-2">
                         <p class="{{ $label }}">Durasi PKL</p>
 

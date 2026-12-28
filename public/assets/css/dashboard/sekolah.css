@@ -1,7 +1,4 @@
-/*
-   Project UKK - Gaya khusus role Sekolah.
-   Hanya ikon sidebar role ini. Diubah di sini tidak menyentuh role lain.
-   */
+/* sekolah css */
 
 .menu-icon-kelas-sekolah {
     -webkit-mask-image: url('../../image/sekolah/kelola-kelas.svg');

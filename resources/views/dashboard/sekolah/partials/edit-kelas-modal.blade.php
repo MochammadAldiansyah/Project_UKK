@@ -1,12 +1,4 @@
-{{--
-    Modal "Edit Detail Kelas" (desain 461x400), dibuka dari tombol Edit pada
-    modal Detail Kelas. Memakai `data-modal-ganti` supaya modal detail ditutup
-    lebih dulu — modal tidak boleh bertumpuk.
-
-    Hanya nama dan deskripsi yang dapat diubah. Tingkat tidak ada pada desain
-    modal ini dan mengubahnya akan memutus kaitan siswa ke kelasnya, sedangkan
-    kata sandi awal dipakai akun siswa yang sudah ada.
---}}
+{{-- modal edit kelas --}}
 @php
     $kartu = 'flex w-full max-w-[461px] flex-col rounded-2xl bg-white p-6 font-inter shadow-xl';
     $judul = 'text-2xl leading-[29px] font-medium text-[#3d444e]';
