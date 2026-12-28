@@ -27,6 +27,12 @@
         'refresh' => [null, 'h-[22px] w-[22px]', 'gap-[11px]'],
         default => ['assets/image/icon/arrow-left-white.svg', 'h-4 w-4', 'gap-[12px]'],
     };
+    // Pengguna yang sudah login dikembalikan ke dashboard sesuai rolenya
+    // (lewat route `dashboard`), tamu ke halaman beranda. Request tanpa sesi
+    // (mis. URL yang tidak cocok dengan route mana pun) tetap aman ke `/`.
+    $berandaUrl = request()->hasSession() && auth()->check()
+        ? route('dashboard')
+        : url('/');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -50,7 +56,10 @@
 
     <link rel="stylesheet" href="{{ asset('assets/css/base.css') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Jangan sampai halaman error ikut gagal bila aset Vite belum dibangun. --}}
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 </head>
 
 <body class="bg-white font-['Plus_Jakarta_Sans'] text-slate-900 antialiased">
@@ -86,7 +95,7 @@
                     <span>Coba Lagi</span>
                 </button>
             @else
-                <a href="{{ $aksi === 'login' ? route('login') : url('/') }}"
+                <a href="{{ $aksi === 'login' ? route('login') : $berandaUrl }}"
                     class="inline-flex {{ $tinggiTombol }} items-center {{ $ikon[2] }} rounded-[8px] bg-[#2563eb] px-[13px] text-sm font-medium text-white transition-colors hover:bg-[#316ef3] active:bg-[#3809b5]">
                     <img src="{{ asset($ikon[0]) }}" alt="" width="16" height="16" class="{{ $ikon[1] }}">
                     <span>{{ $aksi === 'login' ? 'Masuk Sekarang' : 'Kembali Ke Beranda' }}</span>
