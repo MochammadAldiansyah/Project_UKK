@@ -90,25 +90,6 @@
 
         // ID unit disimpan untuk menentukan URL PUT saat menyimpan.
         modal.dataset.unitId = pemicu.dataset.unitId || '';
-
-        // Jadwal unit ikut diisi agar popup edit dapat mengubah jadwalnya juga.
-        const jadwal = {
-            jam_masuk_mulai: pemicu.dataset.unitJamMasuk,
-            jam_masuk_selesai: pemicu.dataset.unitJamMasukSelesai,
-            jam_pulang: pemicu.dataset.unitJamPulang,
-            istirahat_mulai: pemicu.dataset.unitIstirahatMulai,
-            istirahat_selesai: pemicu.dataset.unitIstirahatSelesai,
-        };
-
-        Object.entries(jadwal).forEach(([nama, nilai]) => {
-            const field = modal.querySelector(`[data-jam-field="${nama}"]`);
-            if (field) field.value = nilai || '';
-        });
-
-        const dipilih = (pemicu.dataset.unitHariKerja || '').split(',').filter(Boolean);
-        modal.querySelectorAll('[data-hari-kerja]').forEach((checkbox) => {
-            checkbox.checked = dipilih.includes(checkbox.value);
-        });
     };
 
     /**
@@ -175,30 +156,12 @@
      * @param {HTMLElement} modal
      * @returns {Object}
      */
-    const payloadUnit = (modal) => {
-        const payload = {
-            nama: modal.querySelector('[data-unit-nama]')?.value.trim() || '',
-            deskripsi: modal.querySelector('[data-unit-deskripsi]')?.value.trim() || '',
-            pembimbing_nama: modal.querySelector('[data-unit-pembimbing]')?.value.trim() || '',
-            pembimbing_hp: modal.querySelector('[data-unit-hp]')?.value.trim() || '',
-        };
-
-        // Jadwal hanya ikut dikirim untuk mode edit, karena modal edit memuatnya.
-        if (modal.dataset.unitForm === 'edit') {
-            const jam = (nama) => modal.querySelector(`[data-jam-field="${nama}"]`)?.value || null;
-
-            Object.assign(payload, {
-                jam_masuk_mulai: jam('jam_masuk_mulai'),
-                jam_masuk_selesai: jam('jam_masuk_selesai'),
-                jam_pulang: jam('jam_pulang'),
-                istirahat_mulai: jam('istirahat_mulai'),
-                istirahat_selesai: jam('istirahat_selesai'),
-                hari_kerja: [...modal.querySelectorAll('[data-hari-kerja]:checked')].map((el) => el.value),
-            });
-        }
-
-        return payload;
-    };
+    const payloadUnit = (modal) => ({
+        nama: modal.querySelector('[data-unit-nama]')?.value.trim() || '',
+        deskripsi: modal.querySelector('[data-unit-deskripsi]')?.value.trim() || '',
+        pembimbing_nama: modal.querySelector('[data-unit-pembimbing]')?.value.trim() || '',
+        pembimbing_hp: modal.querySelector('[data-unit-hp]')?.value.trim() || '',
+    });
 
     /**
      * Menyimpan form unit (buat atau perbarui).

@@ -18,21 +18,22 @@
         <div class="flex flex-col gap-6">
             <div class="flex flex-col gap-4">
                 <label for="unit-edit-nama" class="text-base font-medium leading-[19px] text-[#3d444e]">Nama Unit Kerja</label>
-                <input id="unit-edit-nama" data-unit-nama type="text"
-                    class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
+                <input id="unit-edit-nama" data-unit-nama type="text" placeholder="Tulis nama unit kerja"
+                    class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="unit-edit-deskripsi" class="text-base font-medium leading-[19px] text-[#3d444e]">Deskripsi</label>
                 <textarea id="unit-edit-deskripsi" data-unit-deskripsi rows="4"
-                    class="h-[92px] resize-none rounded-lg border border-[#8897ad] px-2 py-2 text-sm leading-[17px] tracking-[0.14px] text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none"></textarea>
+                    placeholder="Tuliskan deskripsi singkat terkait Unit ini"
+                    class="h-[92px] resize-none rounded-lg border border-[#8897ad] px-2 py-2 text-sm leading-[17px] tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none"></textarea>
             </div>
 
             <div class="flex flex-col gap-4">
                 <label for="unit-edit-pembimbing" class="text-base font-medium leading-[19px] text-[#3d444e]">Nama Pembimbing
                     Industri</label>
-                <input id="unit-edit-pembimbing" data-unit-pembimbing type="text"
-                    class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
+                <input id="unit-edit-pembimbing" data-unit-pembimbing type="text" placeholder="Tulis nama pembimbing"
+                    class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
 
             <div class="flex flex-col gap-4">
@@ -40,11 +41,8 @@
                     Industri</label>
                 <input id="unit-edit-hp" data-unit-hp data-hanya-angka type="tel" inputmode="numeric"
                     pattern="[0-9+\-() ]*" maxlength="20" autocomplete="tel"
-                    class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
-            </div>
-
-            <div data-unit-schedule>
-                @include('dashboard.perusahaan.partials.jam-kerja-fields', ['editable' => true])
+                    placeholder="Tulis nomor hp pembimbing"
+                    class="h-10 rounded-lg border border-[#8897ad] px-2 text-sm tracking-[0.14px] text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
             </div>
         </div>
 
