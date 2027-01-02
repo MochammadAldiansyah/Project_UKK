@@ -3,6 +3,28 @@
     $kartu = 'flex flex-col gap-[14px] rounded-[15px] border border-[#e0e7f0] bg-white p-[18px]';
     $label = 'text-sm font-medium leading-[18px] text-[#3d444e]';
     $nilai = 'text-sm font-normal leading-[18px] break-words text-[#6d798a]';
+    $data = [
+        'nama' => 'PT Arunika Digital Nusantara',
+        'industri' => 'Teknologi Informasi',
+        'deskripsi' => 'Perusahaan pengembang aplikasi web untuk UMKM dan lembaga pendidikan di Jawa Timur.',
+        'didirikan' => '2002',
+        'ukuran' => '11-50',
+        'nib' => '01234567891234',
+        'bentuk_usaha' => 'Perseroan Terbatas (PT)',
+        'alamat_lengkap' => 'Jl. Raya Jemursari 76, Surabaya',
+        'kota' => 'Surabaya',
+        'provinsi' => 'Jawa Timur',
+        'kode_pos' => '60237',
+        'telepon' => '0897654321',
+        'email' => 'arunikadigitalnusantara@gmail.com',
+        'situs' => 'Situs PT Arunika Digital Nusantara',
+        'pj_nama' => 'Boby Gunawan',
+        'pj_jabatan' => 'HRD',
+        'pj_hp' => '0877777777',
+        'pj_email' => 'bobygunaan@gmail.com',
+        'tanggal' => '10/11/2026',
+        'alasan' => 'Mohon cek ulang gambar NIB karena tidak sesuai dengan nama perusahaan',
+    ];
 @endphp
 
 <div id="admin-detail-perusahaan" role="dialog" aria-modal="true" aria-labelledby="admin-detail-perusahaan-judul"
@@ -27,37 +49,32 @@
             <p class="text-base leading-[19px] font-bold text-[#172640]">Identitas</p>
             <hr class="border-t border-[#e9eef5]">
 
-            <img data-detail="logo" src="" alt=""
-                class="hidden size-[100px] shrink-0 rounded-full border border-[#e9eef5] object-cover" width="100"
+            <img src="{{ asset('assets/image/lowongan/arunika.png') }}" alt="Logo {{ $data['nama'] }}"
+                class="size-[100px] shrink-0 rounded-full border border-[#e9eef5] object-cover" width="100"
                 height="100">
-            <span data-detail="logo-kosong" aria-hidden="true"
-                class="flex size-[100px] shrink-0 items-center justify-center rounded-full bg-[#eaf1ff]">
-                <img src="{{ asset('assets/image/perusahaan/icon-building.svg') }}" alt="" class="size-[42px]"
-                    width="42" height="42">
-            </span>
 
             <div class="grid grid-cols-1 gap-x-6 gap-y-[10px] sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Nama Perusahaan</p>
-                    <p data-detail="nama" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['nama'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Bidang Industri</p>
-                    <p data-detail="industri" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['industri'] }}</p>
                 </div>
 
                 <div class="flex flex-col gap-1 sm:col-span-2">
                     <p class="{{ $label }}">Deskripsi Perusahaan</p>
-                    <p data-detail="deskripsi" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['deskripsi'] }}</p>
                 </div>
 
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Tahun Didirikan</p>
-                    <p data-detail="didirikan" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['didirikan'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Ukuran Perusahaan</p>
-                    <p data-detail="ukuran" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['ukuran'] }}</p>
                 </div>
             </div>
         </section>
@@ -68,18 +85,17 @@
 
             <div class="flex flex-col gap-1">
                 <p class="{{ $label }}">Nomor NIB</p>
-                <p data-detail="nib" class="{{ $nilai }}">-</p>
+                <p class="{{ $nilai }}">{{ $data['nib'] }}</p>
             </div>
             <div class="flex flex-col gap-1">
                 <p class="{{ $label }}">Bentuk Usaha</p>
-                <p data-detail="bentuk_usaha" class="{{ $nilai }}">-</p>
+                <p class="{{ $nilai }}">{{ $data['bentuk_usaha'] }}</p>
             </div>
 
             <div class="flex items-center justify-between gap-4">
                 <p class="{{ $label }}">Dokumen NIB</p>
-                <a data-detail="dokumen_nib" href="#" target="_blank" rel="noopener"
-                    class="hidden cursor-pointer text-sm font-normal text-[#2563eb] underline underline-offset-2">Lihat</a>
-                <span data-detail="dokumen_nib-kosong" class="text-sm text-[#8897ad]">Belum diunggah</span>
+                <a href="#" target="_blank" rel="noopener"
+                    class="cursor-pointer text-sm font-normal text-[#2563eb] underline underline-offset-2">Lihat</a>
             </div>
         </section>
 
@@ -90,46 +106,42 @@
 
             <div class="flex flex-col gap-1">
                 <p class="{{ $label }}">Alamat Lengkap Perusahaan</p>
-                <p data-detail="alamat_lengkap" class="{{ $nilai }}">-</p>
+                <p class="{{ $nilai }}">{{ $data['alamat_lengkap'] }}</p>
             </div>
 
             <div class="flex flex-col gap-[6px]">
                 <p class="{{ $label }}">Titik Perusahaan</p>
                 <div class="overflow-clip rounded-lg border border-[#e0e7f0]">
-                    <iframe data-detail="peta" src="" title="Peta lokasi perusahaan"
-                        class="hidden h-[180px] w-full border-0" width="688" height="180" loading="lazy"></iframe>
-                    <p data-detail="peta-kosong"
-                        class="flex h-[120px] items-center justify-center px-4 text-center text-[13px] text-[#566984]">
-                        Titik perusahaan belum diatur.</p>
+                    <img src="{{ asset('assets/image/lowongan/map-perusahaan.png') }}" alt="Peta lokasi perusahaan"
+                        class="aspect-[688/160] w-full object-cover" width="688" height="160">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-x-6 gap-y-[10px] sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Kota</p>
-                    <p data-detail="kota" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['kota'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Provinsi</p>
-                    <p data-detail="provinsi" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['provinsi'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Kode Pos</p>
-                    <p data-detail="kode_pos" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['kode_pos'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Nomor Telepon</p>
-                    <p data-detail="telepon" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['telepon'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Email Perusahaan</p>
-                    <p data-detail="email" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['email'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Link Situs Website</p>
-                    <a data-detail="situs" href="#" target="_blank" rel="noopener"
-                        class="hidden text-sm font-normal leading-[18px] text-[#2563eb] underline underline-offset-2"></a>
-                    <span data-detail="situs-kosong" class="{{ $nilai }}">-</span>
+                    <a href="#" target="_blank" rel="noopener"
+                        class="text-sm font-normal leading-[18px] text-[#2563eb] underline underline-offset-2">{{ $data['situs'] }}</a>
                 </div>
             </div>
         </section>
@@ -141,36 +153,63 @@
             <div class="grid grid-cols-1 gap-x-6 gap-y-[10px] sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Nama</p>
-                    <p data-detail="pj_nama" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['pj_nama'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Jabatan</p>
-                    <p data-detail="pj_jabatan" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['pj_jabatan'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Nomor HP</p>
-                    <p data-detail="pj_hp" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['pj_hp'] }}</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="{{ $label }}">Email</p>
-                    <p data-detail="pj_email" class="{{ $nilai }}">-</p>
+                    <p class="{{ $nilai }}">{{ $data['pj_email'] }}</p>
                 </div>
             </div>
         </section>
 
-        <!-- Footer actions -->
-        <div data-detail-aksi class="flex flex-wrap items-center justify-end gap-[10px]">
-            <button type="button" data-modal-ganti="admin-tolak-verifikasi" data-detail-tolak
+        <!-- status terverifikasi -->
+        <section data-detail-state="terverifikasi" class="{{ $kartu }}">
+            <div class="flex items-center justify-between gap-4">
+                <p class="text-base leading-[19px] font-bold text-[#172640]">Status Verifikasi</p>
+                <span class="rounded-lg bg-[#e6fcee] px-3 py-1 text-xs font-medium leading-4 text-[#00b242]">Diterima</span>
+            </div>
+            <hr class="border-t border-[#e9eef5]">
+            <div class="flex flex-col gap-1">
+                <p class="{{ $label }}">Tanggal Diterima</p>
+                <p class="{{ $nilai }}">{{ $data['tanggal'] }}</p>
+            </div>
+        </section>
+
+        <!-- status ditolak -->
+        <section data-detail-state="ditolak" class="{{ $kartu }}">
+            <div class="flex items-center justify-between gap-4">
+                <p class="text-base leading-[19px] font-bold text-[#172640]">Status Verifikasi</p>
+                <span class="rounded-lg bg-[#fde6e6] px-3 py-1 text-xs font-medium leading-4 text-[#ee0202]">Ditolak</span>
+            </div>
+            <hr class="border-t border-[#e9eef5]">
+            <div class="grid grid-cols-1 gap-x-6 gap-y-[10px] sm:grid-cols-2">
+                <div class="flex flex-col gap-1">
+                    <p class="{{ $label }}">Tanggal Ditolak</p>
+                    <p class="{{ $nilai }}">{{ $data['tanggal'] }}</p>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <p class="{{ $label }}">Alasan</p>
+                    <p class="{{ $nilai }}">{{ $data['alasan'] }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- footer actions -->
+        <div data-detail-state="menunggu" class="flex flex-wrap items-center justify-end gap-[10px]">
+            <button type="button" data-modal-ganti="admin-tolak-verifikasi"
                 class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#ee0202] px-[18px] text-sm font-medium leading-4 text-white transition-colors hover:bg-[#c70000]">Tolak
                 Verifikasi</button>
-            <form method="POST" data-detail-terima-form>
-                @csrf
-                @method('PATCH')
-                <input type="hidden" name="status" value="{{ \App\Enums\VerificationStatus::Terverifikasi->value }}">
-                <button type="submit"
-                    class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#00df52] px-[18px] text-sm font-medium leading-4 text-white transition-colors hover:bg-[#00c948]">Terima
-                    Verifikasi</button>
-            </form>
+            <button type="button"
+                class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#00df52] px-[18px] text-sm font-medium leading-4 text-white transition-colors hover:bg-[#00c948]">Terima
+                Verifikasi</button>
         </div>
     </div>
 </div>

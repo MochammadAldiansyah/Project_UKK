@@ -23,7 +23,7 @@
         // Lowongan dengan pelamar membekukan field inti lewat `inert` di server.
         const terkunci = root.dataset.adaPelamar === '1';
 
-        initDepartemenSelect();
+        initUnitKerjaSelect();
 
         if (terkunci) {
             // Field inti dibekukan oleh server; hanya deskripsi dan kuota yang dikirim.
@@ -38,10 +38,10 @@
     });
 
     /**
-     * Sinkronisasi warna teks placeholder pada dropdown departemen saat dipilih.
+     * Sinkronisasi warna teks placeholder pada dropdown unit kerja saat dipilih.
      */
-    function initDepartemenSelect() {
-        const select = document.getElementById('departemen');
+    function initUnitKerjaSelect() {
+        const select = document.getElementById('unit-kerja');
         if (!select) return;
 
         const syncColor = () => {
@@ -481,8 +481,8 @@
             }
 
             const posisi = document.getElementById('posisi')?.value.trim() || '';
-            // Dropdown Departemen memakai ID unit kerja; backend menurunkan divisi & jadwal.
-            const workUnitId = document.getElementById('departemen')?.value || '';
+            // Dropdown unit kerja; backend menurunkan divisi & jadwal.
+            const workUnitId = document.getElementById('unit-kerja')?.value || '';
             const lokasiSama = Boolean(root.querySelector('input[name="lokasi_sama"]')?.checked);
             const lokasiCustom = root.querySelector('[data-lokasi-custom]')?.value.trim() || '';
             const tanggalMulai = root.querySelector('[data-date-value="tanggal-mulai"]')?.value || null;
@@ -490,7 +490,7 @@
 
             const clientErrors = [];
             if (!posisi) clientErrors.push('Posisi PKL wajib diisi.');
-            if (!workUnitId) clientErrors.push('Departemen (unit kerja) wajib dipilih.');
+            if (!workUnitId) clientErrors.push('Unit kerja wajib dipilih.');
             if (!kuotaRaw || Number(kuotaRaw) < 1) clientErrors.push('Kuota siswa minimal 1.');
             if (!lokasiSama && !lokasiCustom) {
                 clientErrors.push('Lokasi PKL wajib diisi jika alamat berbeda dari perusahaan.');

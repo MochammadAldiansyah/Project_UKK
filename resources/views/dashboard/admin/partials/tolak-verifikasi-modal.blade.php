@@ -5,11 +5,8 @@
 
 <div id="admin-tolak-verifikasi" role="dialog" aria-modal="true" aria-labelledby="admin-tolak-verifikasi-judul"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-    <form method="POST" action="#" tabindex="-1" data-tolak-form
+    <div tabindex="-1"
         class="flex w-full max-w-[461px] flex-col items-center gap-[18px] rounded-2xl border border-[#e0e7f0] bg-white px-6 py-6 text-center shadow-xl focus:outline-none">
-        @csrf
-        @method('PATCH')
-        <input type="hidden" name="status" value="{{ \App\Enums\VerificationStatus::Ditolak->value }}">
 
         <div class="flex size-[53px] shrink-0 items-center justify-center rounded-[15px] bg-[#fde6e6]">
             <img src="{{ asset('assets/image/sekolah/hapus.svg') }}" alt="" class="size-6" width="24"
@@ -29,17 +26,16 @@
         <div class="flex w-full flex-col gap-[6px] text-left">
             <label for="admin-alasan-penolakan"
                 class="text-sm font-medium leading-[19px] text-[#3d444e]">Alasan Penolakan</label>
-            <textarea id="admin-alasan-penolakan" name="catatan_verifikasi" rows="1" maxlength="500"
-                placeholder="Tulis alasan penolakan..."
-                class="h-10 w-full resize-none rounded-lg border border-[#8897ad] bg-white px-3 py-2 text-sm leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none"></textarea>
+            <input id="admin-alasan-penolakan" type="text" maxlength="500" placeholder="Nathan Grisella"
+                class="h-10 w-full rounded-lg border border-[#8897ad] bg-white px-3 py-2 text-sm leading-5 text-[#3d444e] placeholder:text-[#8897ad] focus:border-[#2563eb] focus:ring-0 focus:outline-none">
         </div>
 
         <div class="flex items-center justify-center gap-[10px]">
             <button type="button" data-modal-close
                 class="{{ $tombol }} w-[94px] border border-[#8897ad] text-[#667182] hover:bg-[#f4f7fb]">Batal</button>
-            <button type="submit"
+            <button type="button"
                 class="{{ $tombol }} w-[122px] bg-[#ee0202] text-white hover:bg-[#c70000]">Tolak
                 Verifikasi</button>
         </div>
-    </form>
+    </div>
 </div>

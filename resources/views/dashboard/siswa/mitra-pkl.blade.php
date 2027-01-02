@@ -8,6 +8,7 @@
     $belumPunyaMitra = $mitra === null;
     $pengajuanAktif = $pengajuanAktif ?? 0;
     $pengajuans = $pengajuans ?? collect();
+    $tabAktif = $pengajuanAktif > 0 ? 'pengajuan' : 'aktif';
 
     $badge = [
         'Diterima' => 'bg-[#e6fcee] text-[#00b242]',
@@ -39,15 +40,15 @@
         </section>
 
         <div class="flex items-center gap-4" role="tablist" aria-label="Status mitra PKL">
-            <button type="button" role="tab" data-tab="aktif" aria-selected="true" aria-controls="panel-aktif"
+            <button type="button" role="tab" data-tab="aktif" aria-selected="{{ $tabAktif === 'aktif' ? 'true' : 'false' }}" aria-controls="panel-aktif"
                 class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Mitra
                 Aktif</button>
-            <button type="button" role="tab" data-tab="pengajuan" aria-selected="false" aria-controls="panel-pengajuan"
+            <button type="button" role="tab" data-tab="pengajuan" aria-selected="{{ $tabAktif === 'pengajuan' ? 'true' : 'false' }}" aria-controls="panel-pengajuan"
                 class="tab-pill cursor-pointer rounded-lg px-4 py-3 text-[14px] font-medium leading-4 tracking-[0.12px] transition-colors">Dalam
                 Pengajuan</button>
         </div>
 
-        <div id="panel-aktif" data-panel="aktif" role="tabpanel">
+        <div id="panel-aktif" data-panel="aktif" role="tabpanel" @if ($tabAktif !== 'aktif') hidden @endif>
             @if ($mitra)
                 <article
                     class="flex flex-col gap-[14px] overflow-clip rounded-[15px] border border-[#e0e7f0] bg-white p-[18px] shadow-[0px_3px_12px_0px_rgba(15,38,82,0.05)]">
@@ -131,7 +132,7 @@
 
                 {{-- panel pengajuan --}}
         <div id="panel-pengajuan" data-panel="pengajuan" role="tabpanel" class="flex flex-col gap-6"
-            {{ (! $belumPunyaMitra && $pengajuanAktif === 0) ? 'hidden' : '' }}>
+            @if ($tabAktif !== 'pengajuan') hidden @endif>
             <section class="{{ $kartu }}">
                 <h2 class="{{ $judul }}">Pengajuan Aktif</h2>
                 <div class="h-px w-full bg-[#e9eef5]"></div>

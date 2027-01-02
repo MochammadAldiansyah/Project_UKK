@@ -77,7 +77,7 @@ class Lowongan extends Model
     public const LOCKED_FIELD_LABELS = [
         'work_unit_id' => 'unit kerja',
         'posisi' => 'posisi PKL',
-        'divisi' => 'departemen',
+        'divisi' => 'unit kerja',
         'mode_kerja' => 'tempat kerja',
         'lokasi' => 'lokasi PKL',
         'tugas' => 'tugas dan tanggung jawab',

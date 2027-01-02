@@ -79,7 +79,7 @@
                             <tr>
                                 <th class="w-[6%] border border-[#dadfe6] px-4 py-[7px] font-medium">No</th>
                                 <th class="w-[21%] border border-[#dadfe6] px-4 py-[7px] font-medium">Nama</th>
-                                <th class="w-[17%] border border-[#dadfe6] px-4 py-[7px] font-medium">Departemen</th>
+                                <th class="w-[17%] border border-[#dadfe6] px-4 py-[7px] font-medium">Unit Kerja</th>
                                 <th class="w-[21%] border border-[#dadfe6] px-4 py-[7px] font-medium">Sekolah</th>
                                 <th class="w-[15%] border border-[#dadfe6] px-4 py-[7px] font-medium">Nomor HP</th>
                                 <th class="border border-[#dadfe6] px-4 py-[7px] text-center font-medium">Aksi</th>
@@ -91,7 +91,7 @@
                                 <tr>
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $nomor + 1 }}</td>
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $row['nama'] }}</td>
-                                    <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $row['departemen'] }}</td>
+                                    <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $row['unit_kerja'] }}</td>
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $row['sekolah'] }}</td>
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">{{ $row['hp'] }}</td>
                                     <td class="border border-[#dadfe6] px-4 py-[9px]">

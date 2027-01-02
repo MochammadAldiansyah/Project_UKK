@@ -58,7 +58,7 @@ class PerusahaanSiswaController extends Controller
             $row = [
                 'id' => $placement->user_id,
                 'nama' => $placement->user?->name ?? '-',
-                'departemen' => $placement->workUnit?->nama ?? $placement->lowongan?->divisi ?? $profile?->divisi ?? '-',
+                'unit_kerja' => $placement->workUnit?->nama ?? $placement->lowongan?->divisi ?? $profile?->divisi ?? '-',
                 'sekolah' => $profile?->sekolah ?? '-',
                 'hp' => $profile?->no_hp ?? '-',
             ];
@@ -142,7 +142,7 @@ class PerusahaanSiswaController extends Controller
 
         return $this->attendanceService->streamCsvDownload(
             $filename,
-            ['No', 'Nama', 'Departemen', 'Sekolah', 'Nomor HP'],
+            ['No', 'Nama', 'Unit Kerja', 'Sekolah', 'Nomor HP'],
             $rows
         );
     }

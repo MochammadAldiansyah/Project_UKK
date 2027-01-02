@@ -7,7 +7,7 @@
     $modeHalaman = $modeHalaman ?? 'buat';
     $lowongan = $lowongan ?? null;
     $adaPelamar = $adaPelamar ?? false;
-    // Unit kerja milik perusahaan, dipakai mengisi dropdown Departemen.
+    // Unit kerja milik perusahaan, dipakai mengisi dropdown Unit kerja.
     $units = $units ?? collect();
 
     $judulHalaman = $modeHalaman === 'edit' ? 'Edit Lowongan PKL' : 'Buat Lowongan PKL';
@@ -105,16 +105,16 @@
 
                     <div class="flex flex-col gap-4" @if ($adaPelamar) inert @endif>
                         @include('dashboard.perusahaan.partials.lowongan-field-label', [
-                            'teks' => 'Departemen',
-                            'untuk' => 'departemen',
+                            'teks' => 'Unit Kerja',
+                            'untuk' => 'unit-kerja',
                             'terkunci' => $adaPelamar,
                         ])
                         <div class="relative">
                                                         {{-- bg-none wajib: plugin forms pasang chevron --}}
-                            <select id="departemen" name="work_unit_id"
+                            <select id="unit-kerja" name="work_unit_id"
                                 class="{{ $inputClass }} cursor-pointer appearance-none bg-none pr-10 {{ $workUnitTerpilih === '' ? 'text-[#8897ad]' : 'text-[#3d444e]' }}"
                                >
-                                <option value="">Pilih Departemen</option>
+                                <option value="">Pilih Unit Kerja</option>
                                 @forelse ($units as $unit)
                                     <option value="{{ $unit->id }}" @selected((string) $workUnitTerpilih === (string) $unit->id)>{{ $unit->nama }}</option>
                                 @empty

@@ -24,7 +24,52 @@
         initPasswordVisibilityToggles();
         initPasswordCriteriaChecker();
         initOtpResendCooldown();
+        initRegisterAccountTypeToggle();
     });
+
+    /** Toggle jenis akun (Siswa/Perusahaan) pada halaman register. */
+    function initRegisterAccountTypeToggle() {
+        const switcher = document.getElementById('akun-switch');
+        if (!switcher) return;
+
+        const hidden = document.getElementById('register-akun');
+        const labelNama = document.getElementById('akun-label-nama');
+        const labelEmail = document.getElementById('akun-label-email');
+        const inputNama = document.getElementById('name');
+        const opsi = switcher.querySelectorAll('[data-akun-opsi]');
+        const teks = {
+            siswa: { nama: 'Nama', email: 'Email', placeholder: 'Nama' },
+            perusahaan: { nama: 'Nama Perusahaan', email: 'Email Perusahaan', placeholder: 'Nama Perusahaan' },
+        };
+
+        const pilih = (jenis) => {
+            const aktif = teks[jenis] ? jenis : 'siswa';
+            if (hidden) hidden.value = aktif;
+
+            opsi.forEach((tombol) => {
+                const dipilih = tombol.dataset.akunOpsi === aktif;
+                tombol.setAttribute('aria-pressed', String(dipilih));
+                tombol.classList.toggle('border-[#2563eb]', dipilih);
+                tombol.classList.toggle('shadow-[0px_3px_12px_0px_#2563eb29]', dipilih);
+                tombol.classList.toggle('border-[#dadfe6]', !dipilih);
+                tombol.classList.toggle('shadow-[0px_3px_12px_0px_#0f26520d]', !dipilih);
+                const ikon = tombol.querySelector('svg');
+                ikon?.classList.toggle('text-[#2563eb]', dipilih);
+                ikon?.classList.toggle('text-[#667182]', !dipilih);
+            });
+
+            if (labelNama) labelNama.textContent = teks[aktif].nama;
+            if (labelEmail) labelEmail.textContent = teks[aktif].email;
+            if (inputNama) inputNama.placeholder = teks[aktif].placeholder;
+        };
+
+        switcher.addEventListener('click', (event) => {
+            const tombol = event.target.closest('[data-akun-opsi]');
+            if (tombol) pilih(tombol.dataset.akunOpsi);
+        });
+
+        pilih(switcher.dataset.akun || 'siswa');
+    }
 
     // =========================================================================
     // 1. RATE LIMITER & SUBMIT BUTTON COOLDOWN
